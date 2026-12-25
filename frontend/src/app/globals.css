@@ -4517,3 +4517,479 @@ a {
   padding: 20px;
   z-index: 10;
 }
+
+/* ==========================================================================
+   MODEL ATTENTION (GRAD-CAM / LAYERCAM) PANEL
+   ========================================================================== */
+
+.attention-panel-card {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+.attention-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.attention-attribution {
+  margin: 2px 0 0 0;
+  font-size: 12px;
+  color: #94b8cc;
+  line-height: 1.4;
+}
+
+.attention-lung-badge-wrap {
+  position: relative;
+}
+
+.attention-lung-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(2, 255, 224, 0.08);
+  border: 1.5px solid rgba(2, 255, 224, 0.42);
+  font-size: 12px;
+  color: #e8f4f8;
+  flex-wrap: wrap;
+}
+
+.attention-lung-badge-label {
+  color: #94b8cc;
+}
+
+.attention-lung-badge-val {
+  color: #02ffe0;
+  font-family: var(--font-mono);
+}
+
+.attention-lung-baseline {
+  color: #94b8cc;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.attention-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(2, 255, 224, 0.35);
+  background: #0c1825;
+  color: #02ffe0;
+  cursor: pointer;
+}
+
+.attention-info-btn:focus-visible {
+  outline: 2px solid #02ffe0;
+  outline-offset: 2px;
+}
+
+.attention-tooltip {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 30;
+  width: min(320px, 85vw);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #07131f;
+  border: 1.5px solid rgba(2, 255, 224, 0.5);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+  color: #e8f4f8;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.attention-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #081320;
+  border: 1px solid rgba(2, 255, 224, 0.22);
+}
+
+.attention-control-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border-radius: 8px;
+  border: 1.5px solid #2a4d70;
+  background: #050d16;
+  overflow: hidden;
+}
+
+.attention-seg-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #cbd5e1;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.attention-seg-btn:hover {
+  background: #14283c;
+  color: #ffffff;
+}
+
+.attention-seg-btn.is-active {
+  background: rgba(2, 255, 224, 0.16);
+  color: #02ffe0;
+}
+
+.attention-seg-btn:focus-visible {
+  outline: 2px solid #02ffe0;
+  outline-offset: -2px;
+}
+
+.attention-control-field,
+.attention-opacity-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.attention-field-label {
+  color: #94b8cc;
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.attention-opacity-val {
+  color: #02ffe0;
+  font-family: var(--font-mono);
+  min-width: 34px;
+  display: inline-block;
+}
+
+.attention-select {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1.5px solid #2a4d70;
+  background: #050d16;
+  color: #e8f4f8;
+  font-size: 12px;
+  max-width: 240px;
+}
+
+.attention-select:focus-visible {
+  outline: 2px solid #02ffe0;
+  outline-offset: 2px;
+}
+
+.attention-slider {
+  width: 112px;
+  accent-color: #02ffe0;
+  cursor: pointer;
+}
+
+.attention-slider:focus-visible {
+  outline: 2px solid #02ffe0;
+  outline-offset: 3px;
+}
+
+.attention-advanced-toggle {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1.5px solid #2a4d70;
+  background: #0c1825;
+  color: #e8f4f8;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.attention-advanced-toggle:hover {
+  border-color: #02ffe0;
+  color: #02ffe0;
+}
+
+.attention-advanced-toggle:focus-visible {
+  outline: 2px solid #02ffe0;
+  outline-offset: 2px;
+}
+
+.attention-advanced-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #06101b;
+  border: 1px dashed rgba(2, 255, 224, 0.35);
+}
+
+.attention-advanced-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.attention-meta-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: #94b8cc;
+}
+
+.attention-meta-grid strong {
+  color: #e8f4f8;
+}
+
+.attention-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.attention-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  justify-items: center;
+}
+
+.attention-stage-grid.is-split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.attention-figure {
+  margin: 0;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.attention-frame {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #02070d;
+  border-radius: 12px;
+  border: 1.5px solid rgba(2, 255, 224, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.attention-media {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.attention-caption {
+  text-align: center;
+  font-size: 12px;
+  color: #94b8cc;
+}
+
+.attention-legend-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.attention-legend-bar {
+  width: min(440px, 100%);
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 244, 248, 0.25);
+}
+
+.attention-legend-bar.is-turbo {
+  background: linear-gradient(
+    90deg,
+    #30123b 0%,
+    #4662d7 18%,
+    #35abf8 36%,
+    #1be4b6 50%,
+    #a2fc3c 66%,
+    #faba39 82%,
+    #7a0403 100%
+  );
+}
+
+.attention-legend-bar.is-gray {
+  background: linear-gradient(90deg, #000000 0%, #808080 50%, #ffffff 100%);
+}
+
+.attention-legend-label {
+  font-size: 11.5px;
+  color: #94b8cc;
+  text-align: center;
+}
+
+.attention-skeleton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 12px;
+}
+
+.attention-skeleton-box {
+  width: min(360px, 100%);
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #081320 25%, #112438 50%, #081320 75%);
+  background-size: 200% 100%;
+  animation: attention-shimmer 1.4s ease-in-out infinite;
+  border: 1.5px solid rgba(2, 255, 224, 0.22);
+}
+
+.attention-skeleton-text {
+  font-size: 12.5px;
+  color: #94b8cc;
+}
+
+@keyframes attention-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.attention-status-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 22px 16px;
+  border-radius: 12px;
+  background: #081320;
+  border: 1.5px solid rgba(2, 255, 224, 0.28);
+}
+
+.attention-status-box.is-error {
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+.attention-status-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #e8f4f8;
+}
+
+.attention-status-desc {
+  margin: 0;
+  font-size: 12px;
+  color: #94b8cc;
+  max-width: 460px;
+}
+
+.attention-retry-btn {
+  min-height: 36px;
+  padding: 6px 16px;
+  border-radius: 8px;
+  border: 1.5px solid #02ffe0;
+  background: rgba(2, 255, 224, 0.12);
+  color: #02ffe0;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.attention-retry-btn:focus-visible {
+  outline: 2px solid #02ffe0;
+  outline-offset: 2px;
+}
+
+.attention-disclaimer {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(2, 255, 224, 0.16);
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.report-attention-card {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(2, 255, 224, 0.35);
+  background: rgba(5, 13, 22, 0.85);
+}
+
+.report-attention-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.report-attention-thumb {
+  width: 140px;
+  height: 140px;
+  border-radius: 8px;
+  border: 1px solid rgba(2, 255, 224, 0.45);
+  object-fit: contain;
+  background: #02070d;
+  flex-shrink: 0;
+}
+
+.report-attention-details {
+  flex: 1;
+  min-width: 200px;
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .attention-stage-grid.is-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .attention-advanced-toggle {
+    margin-left: 0;
+  }
+  .attention-tooltip {
+    left: 0;
+    right: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attention-skeleton-box {
+    animation: none;
+  }
+  .attention-seg-btn {
+    transition: none;
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "adenocarcinoma.png": {
+    "prediction": "Adenocarcinoma",
+    "confidence": 0.9129381989699334,
+    "probabilities": {
+      "Adenocarcinoma": 0.9129381989699334,
+      "Large Cell Carcinoma": 0.010372559160573393,
+      "Normal (Healthy Lung)": 0.05788661539554585,
+      "Squamous Cell Carcinoma": 0.01880262647394737
+    },
+    "backbones": {
+      "densenet": {
+        "top_class": "Adenocarcinoma",
+        "confidence": 0.9304028195448553,
+        "ensemble_weight": 0.4
+      },
+      "efficientnet": {
+        "top_class": "Adenocarcinoma",
+        "confidence": 0.9120491255541971,
+        "ensemble_weight": 0.4
+      },
+      "xception": {
+        "top_class": "Adenocarcinoma",
+        "confidence": 0.8802438732356564,
+        "ensemble_weight": 0.2
+      }
+    },
+    "validation_telemetry": {
+      "tier1_valid": true,
+      "aspect_ratio": 1.0,
+      "chroma_variance": 0.0,
+      "corner_intensity": 0.0,
+      "thoracic_contrast": 84.93,
+      "pixel_std": 52.02,
+      "gantry_fov_strict_pass": true,
+      "tier1_latency_ms": 28.87,
+      "tier2_valid": true,
+      "cosine_similarity": 0.8828,
+      "ood_threshold": 0.522,
+      "gatekeeper_backbone": "Frozen DINOv2-Small (multi-hospital, 1400 CT scans)",
+      "tier2_latency_ms": 88.99
+    },
+    "source": "python_backend"
+  },
+  "large_cell.png": {
+    "prediction": "Large Cell Carcinoma",
+    "confidence": 0.9344997123165687,
+    "probabilities": {
+      "Adenocarcinoma": 0.005285412342471269,
+      "Large Cell Carcinoma": 0.9344997123165687,
+      "Normal (Healthy Lung)": 0.05517813563346863,
+      "Squamous Cell Carcinoma": 0.005036739707491426
+    },
+    "backbones": {
+      "densenet": {
+        "top_class": "Large Cell Carcinoma",
+        "confidence": 0.9358307388430478,
+        "ensemble_weight": 0.4
+      },
+      "efficientnet": {
+        "top_class": "Large Cell Carcinoma",
+        "confidence": 0.9379429712401747,
+        "ensemble_weight": 0.4
+      },
+      "xception": {
+        "top_class": "Large Cell Carcinoma",
+        "confidence": 0.9248859936039431,
+        "ensemble_weight": 0.2
+      }
+    },
+    "validation_telemetry": {
+      "tier1_valid": true,
+      "aspect_ratio": 1.0,
+      "chroma_variance": 0.0,
+      "corner_intensity": 0.0,
+      "thoracic_contrast": 82.51,
+      "pixel_std": 54.64,
+      "gantry_fov_strict_pass": true,
+      "tier1_latency_ms": 13.68,
+      "tier2_valid": true,
+      "cosine_similarity": 0.8797,
+      "ood_threshold": 0.522,
+      "gatekeeper_backbone": "Frozen DINOv2-Small (multi-hospital, 1400 CT scans)",
+      "tier2_latency_ms": 53.11
+    },
+    "source": "python_backend"
+  },
+  "normal_lung.png": {
+    "prediction": "Normal (Healthy Lung)",
+    "confidence": 0.9917694211471826,
+    "probabilities": {
+      "Adenocarcinoma": 0.0027890418653881846,
+      "Large Cell Carcinoma": 0.003269843128116199,
+      "Normal (Healthy Lung)": 0.9917694211471826,
+      "Squamous Cell Carcinoma": 0.0021716938593130323
+    },
+    "backbones": {
+      "densenet": {
+        "top_class": "Normal (Healthy Lung)",
+        "confidence": 0.9917464945465326,
+        "ensemble_weight": 0.4
+      },
+      "efficientnet": {
+        "top_class": "Normal (Healthy Lung)",
+        "confidence": 0.9948739712126553,
+        "ensemble_weight": 0.4
+      },
+      "xception": {
+        "top_class": "Normal (Healthy Lung)",
+        "confidence": 0.9856061758473516,
+        "ensemble_weight": 0.2
+      }
+    },
+    "validation_telemetry": {
+      "tier1_valid": true,
+      "aspect_ratio": 1.0,
+      "chroma_variance": 0.0,
+      "corner_intensity": 0.0,
+      "thoracic_contrast": 107.64,
+      "pixel_std": 82.26,
+      "gantry_fov_strict_pass": true,
+      "tier1_latency_ms": 13.07,
+      "tier2_valid": true,
+      "cosine_similarity": 0.8649,
+      "ood_threshold": 0.522,
+      "gatekeeper_backbone": "Frozen DINOv2-Small (multi-hospital, 1400 CT scans)",
+      "tier2_latency_ms": 41.51
+    },
+    "source": "python_backend"
+  },
+  "squamous_cell.png": {
+    "prediction": "Squamous Cell Carcinoma",
+    "confidence": 0.9168568738021171,
+    "probabilities": {
+      "Adenocarcinoma": 0.008105863331209856,
+      "Large Cell Carcinoma": 0.01448465091961336,
+      "Normal (Healthy Lung)": 0.06055261194705963,
+      "Squamous Cell Carcinoma": 0.9168568738021171
+    },
+    "backbones": {
+      "densenet": {
+        "top_class": "Squamous Cell Carcinoma",
+        "confidence": 0.9308681974146588,
+        "ensemble_weight": 0.4
+      },
+      "efficientnet": {
+        "top_class": "Squamous Cell Carcinoma",
+        "confidence": 0.9171126889801832,
+        "ensemble_weight": 0.4
+      },
+      "xception": {
+        "top_class": "Squamous Cell Carcinoma",
+        "confidence": 0.8885593231834151,
+        "ensemble_weight": 0.2
+      }
+    },
+    "validation_telemetry": {
+      "tier1_valid": true,
+      "aspect_ratio": 1.0,
+      "chroma_variance": 0.0,
+      "corner_intensity": 0.0,
+      "thoracic_contrast": 102.87,
+      "pixel_std": 60.71,
+      "gantry_fov_strict_pass": true,
+      "tier1_latency_ms": 13.94,
+      "tier2_valid": true,
+      "cosine_similarity": 0.9022,
+      "ood_threshold": 0.522,
+      "gatekeeper_backbone": "Frozen DINOv2-Small (multi-hospital, 1400 CT scans)",
+      "tier2_latency_ms": 54.02
+    },
+    "source": "python_backend"
+  }
+}

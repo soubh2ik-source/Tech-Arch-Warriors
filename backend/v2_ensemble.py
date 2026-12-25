@@ -25,6 +25,8 @@ try:
 except ImportError:
     from ct_preprocess import preprocess_ct_3ch
 
+DEFAULT_EXPLAIN_METHOD = "gradcam"
+
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
@@ -178,6 +180,7 @@ class V2EnsembleEngine:
         self.dino_centroid: Optional[np.ndarray] = None
         self.gatekeeper_backbone: Optional[AutoModel] = None
         self.gatekeeper_threshold: float = 0.522
+        self.explainer = None
         self._load_all()
 
     def _load_all(self):
@@ -231,6 +234,21 @@ class V2EnsembleEngine:
                     with torch.amp.autocast("cuda", enabled=(self.device.type == "cuda")):
                         self.gatekeeper_backbone(pixel_values=dummy)
             print(f"[V2 Ensemble] Pre-warmed {len(self.models)}/3 backbones + gatekeeper on {self.device}.")
+
+        if "convnext_tiny" in self.models:
+            try:
+                from backend.explain import ConvNeXtCAMExplainer, DEFAULT_EXPLAIN_METHOD as _def_m
+            except ImportError:
+                from explain import ConvNeXtCAMExplainer, DEFAULT_EXPLAIN_METHOD as _def_m
+            global DEFAULT_EXPLAIN_METHOD
+            DEFAULT_EXPLAIN_METHOD = _def_m
+            cn_size = int(self.specs["convnext_tiny"].get("img_size", 288))
+            self.explainer = ConvNeXtCAMExplainer(
+                self.models["convnext_tiny"],
+                img_size=cn_size,
+                device=self.device,
+            )
+            print(f"[V2 Explain] Wrapped ConvNeXt-Tiny ({cn_size}px) for Grad-CAM / LayerCAM (default={DEFAULT_EXPLAIN_METHOD}).")
 
     @torch.no_grad()
     def check_ood_dinov2(self, image_bytes: bytes) -> Tuple[bool, Dict[str, Any]]:
@@ -317,3 +335,33 @@ class V2EnsembleEngine:
             "latency_ms": dt_ms,
             "device": str(self.device),
         }
+
+    def explain(
+        self,
+        image_bytes: bytes,
+        target: str = "auto",
+        method: Optional[str] = None,
+        predicted_class: Optional[str] = None,
+        palette: str = "turbo",
+        alpha: float = 0.45,
+    ) -> Dict[str, Any]:
+        """Generates Grad-CAM / LayerCAM explanation using the already-loaded ConvNeXt-Tiny."""
+        if self.explainer is None:
+            raise RuntimeError("ConvNeXt-Tiny explainer is not initialized.")
+
+        req_target = (target or "auto").strip()
+        resolved_pred_class = predicted_class
+        if req_target.lower() == "auto" and not resolved_pred_class:
+            # Match the final ensemble decision (not just ConvNeXt-Tiny alone)
+            pred = self.predict(image_bytes, use_tta=True)
+            resolved_pred_class = CLASSES[int(np.argmax(pred["probabilities"]))]
+
+        chosen_method = (method or DEFAULT_EXPLAIN_METHOD).strip().lower()
+        return self.explainer.explain_bytes(
+            image_bytes,
+            target=req_target,
+            method=chosen_method,
+            predicted_class=resolved_pred_class,
+            palette=palette,
+            alpha=alpha,
+        )

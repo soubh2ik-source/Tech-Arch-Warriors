@@ -114,3 +114,53 @@ export interface ValidationResult {
   error?: ValidationErrorPayload;
   telemetry?: Record<string, any>;
 }
+
+export type ExplainMethod = "gradcam" | "layercam";
+export type ExplainPalette = "turbo" | "grayscale";
+export type ExplainViewMode = "original" | "overlay" | "side-by-side";
+
+export interface ExplainTargetInfo {
+  head: "head_binary" | "head_subtype" | string;
+  class: string;
+  requested: string;
+  probability: number;
+}
+
+export interface ExplainLungFocus {
+  score: number | null;
+  lung_area_fraction: number;
+  quality: "ok" | "low";
+  reason: string;
+  num_components: number;
+  approximate: boolean;
+}
+
+export interface ExplainResult {
+  method: ExplainMethod;
+  model: string;
+  target: ExplainTargetInfo;
+  heatmap_png_b64: string;
+  overlay_png_b64: string;
+  analysis_box: {
+    x0: number;
+    y0: number;
+    x1: number;
+    y1: number;
+  };
+  image_size: {
+    width: number;
+    height: number;
+  };
+  raw_peak: number;
+  lung_focus: ExplainLungFocus;
+  notes: string[];
+  latency_ms: number;
+}
+
+export interface ExplainRequestOptions {
+  target?: string;
+  method?: ExplainMethod;
+  predictedClass?: string;
+  palette?: ExplainPalette;
+  alpha?: number;
+}
