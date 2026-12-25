@@ -39,6 +39,12 @@ DUAL_XCEPTION_MODEL = None
 CENTROID_VECTOR = None
 GATEKEEPER = None
 V2_ENGINE = None
+TRIAGE_STATE_COUNTS = {
+    "confident": 0,
+    "review_recommended": 0,
+    "refer_to_radiologist": 0,
+    "unavailable": 0,
+}
 
 # Suppress TensorFlow logging
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
@@ -352,12 +358,46 @@ def run_inference(image_bytes):
 
     # V2 Scanner-Invariant Multi-Task Tri-Ensemble Path (CUDA / PyTorch)
     if V2_ENGINE is not None:
-        v2_out = V2_ENGINE.predict(image_bytes, use_tta=True)
+        v2_out = V2_ENGINE.predict(image_bytes, use_tta=True, return_details=True)
         probabilities = v2_out["probabilities"]
         top_idx = int(np.argmax(probabilities))
         top_class = CLASSES[top_idx]
         confidence = float(probabilities[top_idx])
         bv2 = v2_out["backbones_v2"]
+        # Additive confidence, calibration & triage payload (never fails /api/predict)
+        try:
+            try:
+                from backend.confidence import compute_uncertainty_signals, evaluate_triage, build_unavailable_payload
+            except ImportError:
+                from confidence import compute_uncertainty_signals, evaluate_triage, build_unavailable_payload
+            triage_cfg = getattr(V2_ENGINE, "triage_config", None)
+            if triage_cfg is None:
+                confidence_payload = build_unavailable_payload("Triage configuration file is missing.")
+            else:
+                sigs = compute_uncertainty_signals(
+                    member_probs=v2_out["member_probs"],
+                    ens_bin=v2_out["p_bin"],
+                    ens_sub=v2_out["p_sub"],
+                    ens_iq=v2_out["p_iq"],
+                    view_probs_fused=v2_out["view_probs_fused"],
+                    malig_threshold=float(V2_ENGINE.calibration.get("malig_threshold", 0.50)),
+                    iq_blend=float(V2_ENGINE.calibration.get("iq_blend", 0.0)),
+                    cosine_similarity=validation_telemetry.get("cosine_similarity"),
+                    ood_threshold=float(V2_ENGINE.gatekeeper_threshold),
+                    final_probs=probabilities,
+                )
+                confidence_payload = evaluate_triage(sigs, triage_cfg)
+        except Exception as _ce:
+            confidence_payload = {
+                "detection": None,
+                "subtype": None,
+                "signals": None,
+                "triage_state": "unavailable",
+                "reasons": [{"code": "TRIAGE_UNAVAILABLE", "text": f"Confidence calculation failed: {_ce}"}],
+                "config_version": None,
+            }
+        t_state = confidence_payload.get("triage_state", "unavailable")
+        TRIAGE_STATE_COUNTS[t_state] = TRIAGE_STATE_COUNTS.get(t_state, 0) + 1
         # Map V2 backbones onto existing TypeScript API keys for full frontend compatibility
         backbone_breakdown = {
             "densenet": bv2.get("convnext_tiny", {}),
@@ -392,6 +432,7 @@ def run_inference(image_bytes):
                 "timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
             },
             "source": "python_backend",
+            "confidence_triage": confidence_payload,
         }
 
     # Resize to model input dimensions (350x350)
@@ -585,6 +626,13 @@ class MedicalApiHandler(BaseHTTPRequestHandler):
                     "densenet": "densenet" in LOADED_MODELS,
                 },
                 "total_backbones_active": len(LOADED_MODELS),
+                "triage_available": bool(V2_ENGINE is not None and getattr(V2_ENGINE, "triage_config", None) is not None),
+                "triage_config_version": (
+                    V2_ENGINE.triage_config.get("version")
+                    if (V2_ENGINE is not None and getattr(V2_ENGINE, "triage_config", None) is not None)
+                    else None
+                ),
+                "triage_state_counts": dict(TRIAGE_STATE_COUNTS),
                 "benchmark_accuracy": (
                     f"{V2_ENGINE.calibration.get('test_metrics', {}).get('combined_binary_acc', 0.99)*100:.2f}% cross-hospital"
                     if V2_ENGINE is not None else "90.16%"

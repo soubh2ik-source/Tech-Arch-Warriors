@@ -1,0 +1,92 @@
+{
+  "version": "1.0.0",
+  "calibration": {
+    "binary_temperature_fitted": 0.15001,
+    "binary_temperature_used": 1.0,
+    "binary_temperature_adopted": false,
+    "subtype_temperature_fitted": 0.9473,
+    "subtype_temperature_used": 1.0,
+    "subtype_temperature_adopted": false
+  },
+  "active_signals": {
+    "model_disagreement": true,
+    "tta_instability": true,
+    "near_ood_boundary": true,
+    "head_conflict": false
+  },
+  "thresholds": {
+    "normal_high_conf": 0.9,
+    "normal_refer_conf": 0.8,
+    "malig_high_conf": 0.85,
+    "malig_refer_conf": 0.75,
+    "member_disagree_refer_min": 1,
+    "tta_std_review": 0.04,
+    "gatekeeper_margin_review": 0.15,
+    "head_conflict_spread_review": null,
+    "subtype_high_conf": 0.65,
+    "subtype_mod_conf": 0.5
+  },
+  "created_at_utc": "2026-12-25 17:12:10 UTC",
+  "data_splits_used": {
+    "calibration_and_thresholds": "val only (zero train/test leakage)",
+    "val_slices": 208,
+    "val_groups": 37,
+    "val_binary_slices": 192,
+    "val_malignant_subtype_slices": 55
+  },
+  "objective": "Maximize confident coverage on VAL subject to missed-malignancy <= 1% (confident Normal) and false-alarm <= 5% (confident Malignant), Normal thresholds >= Malignant thresholds.",
+  "validation_summary": {
+    "feasible_targets_met": true,
+    "targets": {
+      "max_fn_rate_confident_normal": 0.01,
+      "max_fp_rate_confident_malignant": 0.05
+    },
+    "val_n_binary": 192,
+    "val_groups": 35,
+    "val_n_errors": 0,
+    "val_errors_caught": 0,
+    "val_coverage": 0.9427,
+    "val_fn_rate_confident_normal": 0.0,
+    "val_fp_rate_confident_malignant": 0.0,
+    "val_n_confident_normal": 64,
+    "val_n_confident_malig": 117,
+    "subtype_threshold_sweep_val": [
+      {
+        "threshold": 0.65,
+        "n": 38,
+        "coverage": 0.6909,
+        "accuracy": 0.8947
+      },
+      {
+        "threshold": 0.7,
+        "n": 36,
+        "coverage": 0.6545,
+        "accuracy": 0.8889
+      },
+      {
+        "threshold": 0.75,
+        "n": 30,
+        "coverage": 0.5455,
+        "accuracy": 0.8667
+      },
+      {
+        "threshold": 0.8,
+        "n": 28,
+        "coverage": 0.5091,
+        "accuracy": 0.8571
+      },
+      {
+        "threshold": 0.85,
+        "n": 24,
+        "coverage": 0.4364,
+        "accuracy": 0.8333
+      },
+      {
+        "threshold": 0.9,
+        "n": 18,
+        "coverage": 0.3273,
+        "accuracy": 0.8333
+      }
+    ]
+  }
+}

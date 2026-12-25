@@ -23,10 +23,51 @@ import {
   ViewportState,
   SampleScan,
   ValidationErrorPayload,
-  ValidationResult
+  ValidationResult,
+  ConfidenceTriagePayload
 } from "@/types/medical";
 import { SAMPLE_SCANS, CLINICAL_PROFILES } from "@/lib/constants";
 import { requestPrediction, validateScan, ModalityValidationError } from "@/lib/inferenceClient";
+import { ConfidencePanel } from "@/components/ConfidencePanel";
+import triagePublicData from "@/data/confidence_triage_public.json";
+
+const DEV_FIXTURES: Record<"confident" | "review_recommended" | "refer_to_radiologist", ConfidenceTriagePayload> = {
+  confident: {
+    detection: { label: "Normal", p_malignant_raw: 0.01, p_malignant_calibrated: 0.01, confidence_calibrated: 0.99, level: "high", high_threshold: triagePublicData.thresholds.normal_high_conf, refer_threshold: triagePublicData.thresholds.normal_refer_conf },
+    subtype: { applicable: false, top3: [], top1_probability: null, top1_top2_margin: null, entropy_norm: null, level: null },
+    overall_top3: [{ class: "Normal (Healthy Lung)", probability: 0.99 }, { class: "Adenocarcinoma", probability: 0.005 }, { class: "Squamous Cell Carcinoma", probability: 0.003 }],
+    signals: { member_p_malignant: { convnext_tiny: 0.01, swin_tiny: 0.01, dinov2_small: 0.01 }, member_calls: { convnext_tiny: "Normal", swin_tiny: "Normal", dinov2_small: "Normal" }, members_agree: 3, members_total: 3, disagreeing_members: 0, member_p_malignant_std: 0.002, tta_p_mal_std: 0.003, tta_views_agree: 5, tta_views_total: 5, margin_to_threshold: 0.49, head_p_normal: { head_binary: 0.99, head_iqoth: 0.98, head_subtype: 0.97 }, head_conflict_spread: 0.02, head_conflict: false, gatekeeper_cosine: 0.89, gatekeeper_threshold: 0.522, gatekeeper_margin: 0.368 },
+    triage_state: "confident",
+    reasons: [],
+    config_version: triagePublicData.config_version,
+  },
+  review_recommended: {
+    detection: { label: "Malignant", p_malignant_raw: 0.91, p_malignant_calibrated: 0.91, confidence_calibrated: 0.91, level: "moderate", high_threshold: triagePublicData.thresholds.malig_high_conf, refer_threshold: triagePublicData.thresholds.malig_refer_conf },
+    subtype: { applicable: true, top3: [{ class: "Adenocarcinoma", probability: 0.52 }, { class: "Squamous Cell Carcinoma", probability: 0.31 }, { class: "Large Cell Carcinoma", probability: 0.17 }], top1_probability: 0.52, top1_top2_margin: 0.21, entropy_norm: 0.91, level: "low" },
+    overall_top3: [{ class: "Adenocarcinoma", probability: 0.47 }, { class: "Squamous Cell Carcinoma", probability: 0.28 }, { class: "Large Cell Carcinoma", probability: 0.16 }],
+    signals: { member_p_malignant: { convnext_tiny: 0.95, swin_tiny: 0.92, dinov2_small: 0.81 }, member_calls: { convnext_tiny: "Malignant", swin_tiny: "Malignant", dinov2_small: "Malignant" }, members_agree: 3, members_total: 3, disagreeing_members: 0, member_p_malignant_std: 0.06, tta_p_mal_std: 0.045, tta_views_agree: 5, tta_views_total: 5, margin_to_threshold: 0.41, head_p_normal: { head_binary: 0.09, head_iqoth: 0.12, head_subtype: 0.08 }, head_conflict_spread: 0.04, head_conflict: false, gatekeeper_cosine: 0.78, gatekeeper_threshold: 0.522, gatekeeper_margin: 0.258 },
+    triage_state: "review_recommended",
+    reasons: [
+      { code: "NEAR_DECISION_BOUNDARY", text: "Calibrated malignant confidence (91.0%) is between the referral and high-confidence thresholds." },
+      { code: "SUBTYPE_UNCERTAIN", text: "Leading subtype probability is 52.0%; treat subtype label cautiously." },
+    ],
+    config_version: triagePublicData.config_version,
+  },
+  refer_to_radiologist: {
+    detection: { label: "Malignant", p_malignant_raw: 0.62, p_malignant_calibrated: 0.62, confidence_calibrated: 0.62, level: "low", high_threshold: triagePublicData.thresholds.malig_high_conf, refer_threshold: triagePublicData.thresholds.malig_refer_conf },
+    subtype: { applicable: true, top3: [{ class: "Adenocarcinoma", probability: 0.41 }, { class: "Squamous Cell Carcinoma", probability: 0.34 }, { class: "Large Cell Carcinoma", probability: 0.25 }], top1_probability: 0.41, top1_top2_margin: 0.07, entropy_norm: 0.98, level: "low" },
+    overall_top3: [{ class: "Normal (Healthy Lung)", probability: 0.38 }, { class: "Adenocarcinoma", probability: 0.25 }, { class: "Squamous Cell Carcinoma", probability: 0.21 }],
+    signals: { member_p_malignant: { convnext_tiny: 0.79, swin_tiny: 0.64, dinov2_small: 0.24 }, member_calls: { convnext_tiny: "Malignant", swin_tiny: "Malignant", dinov2_small: "Normal" }, members_agree: 2, members_total: 3, disagreeing_members: 1, member_p_malignant_std: 0.23, tta_p_mal_std: 0.095, tta_views_agree: 4, tta_views_total: 5, margin_to_threshold: 0.12, head_p_normal: { head_binary: 0.38, head_iqoth: 0.55, head_subtype: 0.41 }, head_conflict_spread: 0.17, head_conflict: false, gatekeeper_cosine: 0.63, gatekeeper_threshold: 0.522, gatekeeper_margin: 0.108 },
+    triage_state: "refer_to_radiologist",
+    reasons: [
+      { code: "LOW_CONFIDENCE", text: "Calibrated malignant confidence (62.0%) is below the referral cutoff." },
+      { code: "MODEL_DISAGREEMENT", text: "1 of 3 ensemble members disagreed with the Malignant call." },
+      { code: "TTA_INSTABILITY", text: "4 of 5 augmented views agreed with the final call (P(Malignant) std 0.095)." },
+      { code: "NEAR_OOD_BOUNDARY", text: "CT similarity margin above the gatekeeper cutoff is narrow (+0.108 above 0.522)." },
+    ],
+    config_version: triagePublicData.config_version,
+  },
+};
 
 type ValidationState = "IDLE" | "VALIDATING" | "VALID_READY" | "REJECTED" | "ANALYZING" | "COMPLETE";
 
@@ -259,6 +300,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
   const [validationState, setValidationState] = useState<ValidationState>(activeScan ? "VALID_READY" : "IDLE");
   const [validationError, setValidationError] = useState<ValidationErrorPayload | null>(null);
   const [validationLatency, setValidationLatency] = useState<number | null>(null);
+  const [devPreviewState, setDevPreviewState] = useState<"live" | "confident" | "review_recommended" | "refer_to_radiologist">("live");
   const [viewport, setViewport] = useState<ViewportState>({
     zoom: 1.0,
     panX: 0,
@@ -994,22 +1036,78 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
             </div>
           </div>
         ) : (
-          <div className={`diagnosis-tinted-panel ${isMalignant ? "is-malignant" : "is-healthy"}`}>
-            <span className="diagnosis-eyebrow-text">Predicted Class</span>
-            <div className="diagnosis-headline-row">
-              <h2 className="diagnosis-classification-title">{currentClass}</h2>
-              <span className={`diagnosis-status-tag ${isMalignant ? "tag-malignant" : "tag-normal"}`}>
-                {isMalignant ? "Malignant" : "Normal"}
-              </span>
-            </div>
-            <p className="diagnosis-summary-desc">{findingText}</p>
-            {result && (
-              <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "10px", paddingTop: "8px", borderTop: "1px solid rgba(255,255,255,0.08)", fontSize: "11px", color: result.source === "python_backend" ? "#34d399" : "var(--text-muted)" }}>
-                <span style={{ width: "6px", height: "6px", borderRadius: "50%", backgroundColor: result.source === "python_backend" ? "#10b981" : "#94a3b8" }} />
-                <span>{result.source === "python_backend" ? "Tri-Ensemble Python CNN Engine (ZeroGPU • Live Active)" : "Calibrated Analytical Engine"}</span>
-              </div>
-            )}
-          </div>
+          (() => {
+            const effectiveTriage =
+              process.env.NODE_ENV !== "production" && devPreviewState !== "live"
+                ? DEV_FIXTURES[devPreviewState]
+                : result?.confidence_triage;
+            const isRefer = effectiveTriage?.triage_state === "refer_to_radiologist";
+            const confAccPct =
+              triagePublicData.triage_test.binary_metrics.acc_confident.point !== null
+                ? triagePublicData.triage_test.binary_metrics.acc_confident.point * 100
+                : null;
+            const subHighAccPct =
+              triagePublicData.triage_test.subtype_malignant_chest_ct.acc_subtype_high !== null
+                ? triagePublicData.triage_test.subtype_malignant_chest_ct.acc_subtype_high * 100
+                : null;
+
+            return (
+              <>
+                <div className={`diagnosis-tinted-panel ${isRefer ? "is-refer-panel" : isMalignant ? "is-malignant" : "is-healthy"}`}>
+                  <span className="diagnosis-eyebrow-text">
+                    {isRefer ? "Triage Outcome" : "Predicted Class"}
+                  </span>
+                  <div className="diagnosis-headline-row">
+                    <h2 className="diagnosis-classification-title">
+                      {isRefer ? "Inconclusive — refer to radiologist" : currentClass}
+                    </h2>
+                    {!isRefer && (
+                      <span className={`diagnosis-status-tag ${isMalignant ? "tag-malignant" : "tag-normal"}`}>
+                        {isMalignant ? "Malignant" : "Normal"}
+                      </span>
+                    )}
+                  </div>
+                  <p className="diagnosis-summary-desc">
+                    {isRefer
+                      ? `Leading hypothesis (unconfirmed): ${currentClass}. Radiologist evaluation is required.`
+                      : findingText}
+                  </p>
+                  {result && (
+                    <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "10px", paddingTop: "8px", borderTop: "1px solid rgba(255,255,255,0.08)", fontSize: "11px", color: result.source === "python_backend" ? "#34d399" : "var(--text-muted)" }}>
+                      <span style={{ width: "6px", height: "6px", borderRadius: "50%", backgroundColor: result.source === "python_backend" ? "#10b981" : "#94a3b8" }} />
+                      <span>{result.source === "python_backend" ? "Tri-Ensemble Python Engine (Live Active)" : "Calibrated Analytical Engine"}</span>
+                    </div>
+                  )}
+                </div>
+
+                {result && (
+                  <ConfidencePanel
+                    triage={effectiveTriage}
+                    leadingClass={currentClass}
+                    heldOutConfidentAccPct={confAccPct}
+                    heldOutSubtypeHighAccPct={subHighAccPct}
+                    heldOutSubtypeHighN={triagePublicData.triage_test.subtype_malignant_chest_ct.n_high}
+                  />
+                )}
+
+                {process.env.NODE_ENV !== "production" && result && (
+                  <div className="conf-dev-bar" role="group" aria-label="Developer triage state preview">
+                    <span>DEV PREVIEW:</span>
+                    {(["live", "confident", "review_recommended", "refer_to_radiologist"] as const).map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        className={`conf-dev-btn ${devPreviewState === st ? "is-active" : ""}`}
+                        onClick={() => setDevPreviewState(st)}
+                      >
+                        {st === "live" ? "Live" : st === "confident" ? "Confident" : st === "review_recommended" ? "Review" : "Refer"}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
+            );
+          })()
         )}
       </div>
 

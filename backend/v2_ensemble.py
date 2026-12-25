@@ -178,6 +178,7 @@ class V2EnsembleEngine:
         self.dino_centroid: Optional[np.ndarray] = None
         self.gatekeeper_backbone: Optional[AutoModel] = None
         self.gatekeeper_threshold: float = 0.522
+        self.triage_config: Optional[Dict[str, Any]] = None
         self._load_all()
 
     def _load_all(self):
@@ -232,6 +233,21 @@ class V2EnsembleEngine:
                         self.gatekeeper_backbone(pixel_values=dummy)
             print(f"[V2 Ensemble] Pre-warmed {len(self.models)}/3 backbones + gatekeeper on {self.device}.")
 
+        self.reload_triage_config()
+
+    def reload_triage_config(self, path: Optional[Path] = None) -> Optional[Dict[str, Any]]:
+        try:
+            from backend.confidence.triage import load_triage_config
+        except ImportError:
+            from confidence.triage import load_triage_config
+        cfg_path = Path(path) if path is not None else (self.models_dir / "triage_config.json")
+        self.triage_config = load_triage_config(cfg_path)
+        if self.triage_config is not None:
+            print(f"[V2 Triage] Loaded triage_config v{self.triage_config.get('version', 'unknown')} from {cfg_path.name}")
+        else:
+            print(f"[V2 Triage] Note: triage config not found at {cfg_path.name}; triage_state will report 'unavailable'.")
+        return self.triage_config
+
     @torch.no_grad()
     def check_ood_dinov2(self, image_bytes: bytes) -> Tuple[bool, Dict[str, Any]]:
         """Runs fast single-pass FROZEN DINOv2-Small CT manifold similarity check on preprocessed image."""
@@ -257,11 +273,12 @@ class V2EnsembleEngine:
         }
 
     @torch.no_grad()
-    def predict(self, image_bytes: bytes, use_tta: bool = True) -> Dict[str, Any]:
+    def predict(self, image_bytes: bytes, use_tta: bool = True, return_details: bool = False) -> Dict[str, Any]:
         """Runs scanner-invariant 3-channel preprocessing + multi-backbone 5-view TTA inference."""
         t0 = time.perf_counter()
         proc_288 = preprocess_ct_3ch(image_bytes, target_size=288)
         views = make_tta_views(proc_288) if use_tta else proc_288[None]
+        n_views = int(views.shape[0])
 
         weights = self.calibration.get("weights", {})
         malig_thr = float(self.calibration.get("malig_threshold", 0.50))
@@ -271,7 +288,11 @@ class V2EnsembleEngine:
         ens_sub = np.zeros(4, dtype=np.float64)
         ens_bin = np.zeros(2, dtype=np.float64)
         ens_iq = np.zeros(3, dtype=np.float64)
+        ens_sub_v = np.zeros((n_views, 4), dtype=np.float64)
+        ens_bin_v = np.zeros((n_views, 2), dtype=np.float64)
+        ens_iq_v = np.zeros((n_views, 3), dtype=np.float64)
         backbone_breakdown = {}
+        member_probs = {}
 
         for tag, model in self.models.items():
             spec = self.specs[tag]
@@ -279,13 +300,25 @@ class V2EnsembleEngine:
             x = to_tensor_batch(views, spec["img_size"], self.device)
             with torch.amp.autocast("cuda", enabled=(self.device.type == "cuda")):
                 ls, lb, li, _ = model(x)
-            p_sub = _softmax_np(ls.float().cpu().numpy()).mean(axis=0)
-            p_bin = _softmax_np(lb.float().cpu().numpy()).mean(axis=0)
-            p_iq = _softmax_np(li.float().cpu().numpy()).mean(axis=0)
+            p_sub_v = _softmax_np(ls.float().cpu().numpy())
+            p_bin_v = _softmax_np(lb.float().cpu().numpy())
+            p_iq_v = _softmax_np(li.float().cpu().numpy())
+            p_sub = p_sub_v.mean(axis=0)
+            p_bin = p_bin_v.mean(axis=0)
+            p_iq = p_iq_v.mean(axis=0)
 
             ens_sub += w * p_sub
             ens_bin += w * p_bin
             ens_iq += w * p_iq
+            if return_details:
+                ens_sub_v += w * p_sub_v
+                ens_bin_v += w * p_bin_v
+                ens_iq_v += w * p_iq_v
+                member_probs[tag] = {
+                    "p_bin": p_bin.tolist(),
+                    "p_sub": p_sub.tolist(),
+                    "p_iq": p_iq.tolist(),
+                }
             w_sum += w
 
             m_probs = fuse_binary_and_subtype(p_bin, p_sub, p_iq, malig_thr, iq_blend)
@@ -308,7 +341,7 @@ class V2EnsembleEngine:
         final_probs = fuse_binary_and_subtype(ens_bin, ens_sub, ens_iq, malig_thr, iq_blend)
         dt_ms = int((time.perf_counter() - t0) * 1000)
 
-        return {
+        out = {
             "probabilities": final_probs.tolist(),
             "p_bin": ens_bin.tolist(),
             "p_sub": ens_sub.tolist(),
@@ -317,3 +350,14 @@ class V2EnsembleEngine:
             "latency_ms": dt_ms,
             "device": str(self.device),
         }
+        if return_details:
+            ens_sub_v /= max(1e-8, w_sum)
+            ens_bin_v /= max(1e-8, w_sum)
+            ens_iq_v /= max(1e-8, w_sum)
+            view_fused = np.stack(
+                [fuse_binary_and_subtype(ens_bin_v[v], ens_sub_v[v], ens_iq_v[v], malig_thr, iq_blend) for v in range(n_views)],
+                axis=0,
+            )
+            out["member_probs"] = member_probs
+            out["view_probs_fused"] = view_fused
+        return out

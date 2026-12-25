@@ -54,3 +54,17 @@ All variants compressed to JPEG quality 45 & evaluated through `backend/api_serv
 - Trainer: `scripts/train_multitask_ensemble.py`
 - Calibration: `scripts/evaluate_and_calibrate_v2.py`
 - Runtime engine: `backend/v2_ensemble.py` & `backend/ct_preprocess.py`
+
+---
+
+### 6. Reliability and Triage (Held-Out `TEST`, `T = 1.0`, [`reports/confidence_triage.json`](reports/confidence_triage.json))
+
+- **Temperature scaling (VAL-only):** Rejected for both binary (`T_fit = 0.15001` rejected due to `0/192` separable VAL errors) and subtype (`T_fit = 0.9473` worsened VAL ECE `0.11716 → 0.13495`); raw `T = 1.0` retained.
+- **Calibration (`TEST`):** Binary `ECE = 0.05501` (`NLL = 0.07148`, `Brier = 0.00992`, `n = 304`); 3-cancer subtype `ECE = 0.15717` (`NLL = 0.89081`, `Brier = 0.55395`, `n = 119`).
+- **Triage (`TEST`, `n = 304` binary / `36` groups, cluster-bootstrap `B = 1000`):**
+  - Confident coverage: **`92.11%`** (95% CI `[83.40%, 98.79%]`); `review = 4.28%`, `refer = 3.62%`.
+  - Accuracy (`confident`): **`100.0%`**; errors caught: **`2/2` (`100.0%`)** — caveat: too few errors (`0` on `iqoth`, `2` on `chest_ct`) for strong statistical claims.
+  - Cost of caution (correct flagged): **`7.29%`** (95% CI `[1.19%, 15.82%]`).
+  - Malignant subtype (`n = 119`): high-conf (`≥0.65`, `n = 81`) = **`65.43%`** vs uncertain (`n = 38`) = **`50.00%`** (gap vs `VAL` `89.47%`).
+  - `IQ-OTH` Benign (`n = 22`): `22/22` labeled `confident`.
+- **Degradations (`n = 40`):** `flagged+rejected` rose under dimming (`30%→77.5%`), JPEG (`30%→90%`), blur (`30%→87.5%`), and crop (`30%→70%`), **failed under Gaussian noise** (flat `27.5%–32.5%` despite accuracy dropping `100%→65.5%`), and dropped under white padding (`30%→7.5%`, square padding restored aspect ratio while border stripping removed margins).

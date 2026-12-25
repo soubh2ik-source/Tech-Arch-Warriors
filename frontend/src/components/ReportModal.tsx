@@ -150,6 +150,55 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                   </p>
                 </div>
 
+                {result.confidence_triage && (
+                  <div>
+                    <h3 className="report-section-title">
+                      Confidence &amp; Triage Assessment
+                    </h3>
+                    <div className="report-triage-card">
+                      {result.confidence_triage.triage_state === "unavailable" || !result.confidence_triage.detection ? (
+                        <p style={{ margin: 0, color: "#94b8cc", fontSize: 12 }}>
+                          Confidence unavailable (triage config missing or calculation failed).
+                        </p>
+                      ) : (
+                        <>
+                          <p style={{ margin: "0 0 6px 0", fontSize: 12.5, color: "#e8f4f8" }}>
+                            <strong>Triage State:</strong>{" "}
+                            <span style={{ textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                              {result.confidence_triage.triage_state.replaceAll("_", " ")}
+                            </span>
+                            {" "}&bull;{" "}
+                            <strong>Detection Confidence:</strong>{" "}
+                            {result.confidence_triage.detection.level.toUpperCase()} ({(result.confidence_triage.detection.confidence_calibrated * 100).toFixed(1)}%, calibrated)
+                          </p>
+                          {result.confidence_triage.subtype?.applicable && (
+                            <p style={{ margin: "0 0 6px 0", fontSize: 12, color: "#cbd5e1" }}>
+                              <strong>Subtype Confidence:</strong>{" "}
+                              {(result.confidence_triage.subtype.level || "low").toUpperCase()}
+                              {result.confidence_triage.subtype.top1_probability !== null
+                                ? ` (${(result.confidence_triage.subtype.top1_probability * 100).toFixed(1)}% top-1 among cancer subtypes)`
+                                : ""}
+                            </p>
+                          )}
+                          {result.confidence_triage.reasons.length > 0 ? (
+                            <ul style={{ margin: "6px 0 0 18px", padding: 0, fontSize: 11.5, color: "#cbd5e1" }}>
+                              {result.confidence_triage.reasons.map((r) => (
+                                <li key={r.code} style={{ marginBottom: 3 }}>
+                                  <strong style={{ fontFamily: "var(--font-mono)" }}>{r.code}:</strong> {r.text}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p style={{ margin: "4px 0 0 0", fontSize: 11.5, color: "#94b8cc" }}>
+                              No uncertainty flags triggered. Radiologist confirmation is always required.
+                            </p>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 <div className="report-verification-row">
                   <p><strong>Safety Protocol Verification:</strong> Patient scan evaluated under 99.62% Malignancy Recall safety threshold with 0 missed cancers recorded on holdout validation.</p>
                   <div className="report-signature-line">

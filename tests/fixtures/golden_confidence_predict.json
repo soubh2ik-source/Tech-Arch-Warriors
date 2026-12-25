@@ -1,0 +1,594 @@
+{
+  "recorded_at_utc": "2026-12-25 12:38:31 UTC",
+  "git_branch": "feature/confidence-triage (base 7748e98)",
+  "device": "cuda",
+  "baseline_warm_latencies_ms": [
+    227.77,
+    209.8,
+    243.47,
+    241.08
+  ],
+  "baseline_warm_latency_mean_ms": 230.53,
+  "cases": {
+    "adenocarcinoma.png": {
+      "prediction": "Adenocarcinoma",
+      "confidence": 0.9129381989699334,
+      "probabilities": {
+        "Adenocarcinoma": 0.9129381989699334,
+        "Large Cell Carcinoma": 0.010372559160573393,
+        "Normal (Healthy Lung)": 0.05788661539554585,
+        "Squamous Cell Carcinoma": 0.01880262647394737
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Adenocarcinoma",
+          "confidence": 0.9304028195448553,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Adenocarcinoma",
+          "confidence": 0.9120491255541971,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Adenocarcinoma",
+          "confidence": 0.8802438732356564,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.8828
+    },
+    "adenocarcinoma__dim_0.5x": {
+      "prediction": "Adenocarcinoma",
+      "confidence": 0.785457401072912,
+      "probabilities": {
+        "Adenocarcinoma": 0.785457401072912,
+        "Large Cell Carcinoma": 0.07345381959638322,
+        "Normal (Healthy Lung)": 0.053549498319625854,
+        "Squamous Cell Carcinoma": 0.08753928101107901
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Adenocarcinoma",
+          "confidence": 0.9066456059388481,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Adenocarcinoma",
+          "confidence": 0.8565314246551627,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.39763936348106105,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.9033
+    },
+    "adenocarcinoma__jpeg_q35": {
+      "prediction": "Adenocarcinoma",
+      "confidence": 0.9061617079996682,
+      "probabilities": {
+        "Adenocarcinoma": 0.9061617079996682,
+        "Large Cell Carcinoma": 0.010798768947342016,
+        "Normal (Healthy Lung)": 0.053777799010276794,
+        "Squamous Cell Carcinoma": 0.02926172404271297
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Adenocarcinoma",
+          "confidence": 0.930460032119946,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Adenocarcinoma",
+          "confidence": 0.9165378385066393,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Adenocarcinoma",
+          "confidence": 0.8369649906201921,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.9086
+    },
+    "adenocarcinoma__blur_s2": {
+      "prediction": "Adenocarcinoma",
+      "confidence": 0.7459267364435014,
+      "probabilities": {
+        "Adenocarcinoma": 0.7459267364435014,
+        "Large Cell Carcinoma": 0.030642367489869884,
+        "Normal (Healthy Lung)": 0.06252200901508342,
+        "Squamous Cell Carcinoma": 0.1609088870515453
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Adenocarcinoma",
+          "confidence": 0.49162943231630896,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Adenocarcinoma",
+          "confidence": 0.8947070761112381,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Adenocarcinoma",
+          "confidence": 0.884376585228072,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.8318
+    },
+    "adenocarcinoma__white_pad_40px": {
+      "prediction": "Adenocarcinoma",
+      "confidence": 0.8995576113920106,
+      "probabilities": {
+        "Adenocarcinoma": 0.8995576113920106,
+        "Large Cell Carcinoma": 0.010970342441145165,
+        "Normal (Healthy Lung)": 0.056804299354553334,
+        "Squamous Cell Carcinoma": 0.032667746812290926
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Adenocarcinoma",
+          "confidence": 0.9306388637823824,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Adenocarcinoma",
+          "confidence": 0.912975734422379,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Adenocarcinoma",
+          "confidence": 0.8100773436115566,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.8974
+    },
+    "large_cell.png": {
+      "prediction": "Large Cell Carcinoma",
+      "confidence": 0.9344997123165687,
+      "probabilities": {
+        "Adenocarcinoma": 0.005285412342471269,
+        "Large Cell Carcinoma": 0.9344997123165687,
+        "Normal (Healthy Lung)": 0.05517813563346863,
+        "Squamous Cell Carcinoma": 0.005036739707491426
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.9358307388430478,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.9379429712401747,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.9248859936039431,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.8797
+    },
+    "large_cell__dim_0.5x": {
+      "prediction": "Large Cell Carcinoma",
+      "confidence": 0.9239551034634103,
+      "probabilities": {
+        "Adenocarcinoma": 0.0035874831804035942,
+        "Large Cell Carcinoma": 0.9239551034634103,
+        "Normal (Healthy Lung)": 0.0668506622314452,
+        "Squamous Cell Carcinoma": 0.005606751124740957
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.9333905661205284,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.9336304084877115,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.8854392911470323,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.9165
+    },
+    "large_cell__jpeg_q35": {
+      "prediction": "Large Cell Carcinoma",
+      "confidence": 0.9369439820559947,
+      "probabilities": {
+        "Adenocarcinoma": 0.008160671506110948,
+        "Large Cell Carcinoma": 0.9369439820559947,
+        "Normal (Healthy Lung)": 0.04975132644176494,
+        "Squamous Cell Carcinoma": 0.005144019996129406
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.9412592718219605,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.9337112181391303,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.9346060734274072,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.8564
+    },
+    "large_cell__blur_s2": {
+      "prediction": "Large Cell Carcinoma",
+      "confidence": 0.8609578558730339,
+      "probabilities": {
+        "Adenocarcinoma": 0.013742159216542817,
+        "Large Cell Carcinoma": 0.8609578558730339,
+        "Normal (Healthy Lung)": 0.07236649096012115,
+        "Squamous Cell Carcinoma": 0.05293349395030214
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.7720983950736241,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.9248693326460903,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.8984899635877275,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.8215
+    },
+    "large_cell__white_pad_40px": {
+      "prediction": "Large Cell Carcinoma",
+      "confidence": 0.9287968440605481,
+      "probabilities": {
+        "Adenocarcinoma": 0.005296824705238141,
+        "Large Cell Carcinoma": 0.9287968440605481,
+        "Normal (Healthy Lung)": 0.05966709554195414,
+        "Squamous Cell Carcinoma": 0.006239235692259504
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.9338946161467574,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.9320290576916713,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.9119947933695582,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.8455
+    },
+    "normal_lung.png": {
+      "prediction": "Normal (Healthy Lung)",
+      "confidence": 0.9917694211471826,
+      "probabilities": {
+        "Adenocarcinoma": 0.0027890418653881846,
+        "Large Cell Carcinoma": 0.003269843128116199,
+        "Normal (Healthy Lung)": 0.9917694211471826,
+        "Squamous Cell Carcinoma": 0.0021716938593130323
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.9917464945465326,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.9948739712126553,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.9856061758473516,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.8649
+    },
+    "normal_lung__dim_0.5x": {
+      "prediction": "Normal (Healthy Lung)",
+      "confidence": 0.9570558331906796,
+      "probabilities": {
+        "Adenocarcinoma": 0.009065986504649237,
+        "Large Cell Carcinoma": 0.01937396260724918,
+        "Normal (Healthy Lung)": 0.9570558331906796,
+        "Squamous Cell Carcinoma": 0.01450421769742204
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.9689636267721653,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.9483822658658028,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.9505873806774616,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.8283
+    },
+    "normal_lung__jpeg_q35": {
+      "prediction": "Normal (Healthy Lung)",
+      "confidence": 0.9931317693553865,
+      "probabilities": {
+        "Adenocarcinoma": 0.002320311528222823,
+        "Large Cell Carcinoma": 0.002693309463846033,
+        "Normal (Healthy Lung)": 0.9931317693553865,
+        "Squamous Cell Carcinoma": 0.001854609652544647
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.9947024383582175,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.9952218094840646,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.9858103524893522,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.8412
+    },
+    "normal_lung__blur_s2": {
+      "prediction": "Normal (Healthy Lung)",
+      "confidence": 0.9458159594796598,
+      "probabilities": {
+        "Adenocarcinoma": 0.0115341592518699,
+        "Large Cell Carcinoma": 0.011036567582587324,
+        "Normal (Healthy Lung)": 0.9458159594796598,
+        "Squamous Cell Carcinoma": 0.03161331368588297
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.9053062051534653,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.9768655840307474,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.9647362232208252,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.8503
+    },
+    "normal_lung__white_pad_40px": {
+      "prediction": "Normal (Healthy Lung)",
+      "confidence": 0.9924368686042726,
+      "probabilities": {
+        "Adenocarcinoma": 0.0025915440359896144,
+        "Large Cell Carcinoma": 0.002895793863433457,
+        "Normal (Healthy Lung)": 0.9924368686042726,
+        "Squamous Cell Carcinoma": 0.002075793496304327
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.9939364353194833,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.995013877749443,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.9842837173491716,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.8667
+    },
+    "squamous_cell.png": {
+      "prediction": "Squamous Cell Carcinoma",
+      "confidence": 0.9168568738021171,
+      "probabilities": {
+        "Adenocarcinoma": 0.008105863331209856,
+        "Large Cell Carcinoma": 0.01448465091961336,
+        "Normal (Healthy Lung)": 0.06055261194705963,
+        "Squamous Cell Carcinoma": 0.9168568738021171
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.9308681974146588,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.9171126889801832,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.8885593231834151,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.9022
+    },
+    "squamous_cell__dim_0.5x": {
+      "prediction": "Squamous Cell Carcinoma",
+      "confidence": 0.9182864996412063,
+      "probabilities": {
+        "Adenocarcinoma": 0.009826695505833863,
+        "Large Cell Carcinoma": 0.024054002914902936,
+        "Normal (Healthy Lung)": 0.047832801938056835,
+        "Squamous Cell Carcinoma": 0.9182864996412063
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.9455299902302247,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.9252671505737452,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.8490590729475098,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.9008
+    },
+    "squamous_cell__jpeg_q35": {
+      "prediction": "Squamous Cell Carcinoma",
+      "confidence": 0.9107181793638335,
+      "probabilities": {
+        "Adenocarcinoma": 0.010117448275874906,
+        "Large Cell Carcinoma": 0.012068884050431505,
+        "Normal (Healthy Lung)": 0.06709548830986012,
+        "Squamous Cell Carcinoma": 0.9107181793638335
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.9228038954337129,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.9111465702185955,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.8854814851220082,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.8598
+    },
+    "squamous_cell__blur_s2": {
+      "prediction": "Squamous Cell Carcinoma",
+      "confidence": 0.767245362446576,
+      "probabilities": {
+        "Adenocarcinoma": 0.04295230062910679,
+        "Large Cell Carcinoma": 0.08505820059085167,
+        "Normal (Healthy Lung)": 0.10474413633346558,
+        "Squamous Cell Carcinoma": 0.767245362446576
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.8198817059206773,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.9136018615194796,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.43892255058879753,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.8688
+    },
+    "squamous_cell__white_pad_40px": {
+      "prediction": "Squamous Cell Carcinoma",
+      "confidence": 0.9103707580585442,
+      "probabilities": {
+        "Adenocarcinoma": 0.01896588717886777,
+        "Large Cell Carcinoma": 0.012498355873618701,
+        "Normal (Healthy Lung)": 0.05816499888896942,
+        "Squamous Cell Carcinoma": 0.9103707580585442
+      },
+      "backbones": {
+        "densenet": {
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.9286267968244543,
+          "ensemble_weight": 0.4
+        },
+        "efficientnet": {
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.9207217067519685,
+          "ensemble_weight": 0.4
+        },
+        "xception": {
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.8529676352701259,
+          "ensemble_weight": 0.2
+        }
+      },
+      "source": "python_backend",
+      "cosine_similarity": 0.883
+    }
+  }
+}

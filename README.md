@@ -15,7 +15,7 @@
   <b>An end-to-end medical deep learning platform featuring scanner-invariant CT preprocessing, a 2-tier Out-of-Distribution (OOD) modality gatekeeper, and a multi-task Vision Transformer + ConvNet ensemble for axial chest CT analysis.</b>
 </p>
 
-[What's New in V2](#whats-new-in-v2) · [Architecture](#system-architecture) · [Diagnostic Classes](#diagnostic-categories) · [Benchmarks](#clinical-benchmarks) · [Quickstart](#quickstart) · [Repository Structure](#repository-structure)
+[What's New in V2](#whats-new-in-v2) · [Architecture](#system-architecture) · [Diagnostic Classes](#diagnostic-categories) · [Benchmarks](#clinical-benchmarks) · [Confidence & Triage](#confidence-triage) · [Quickstart](#quickstart) · [Repository Structure](#repository-structure)
 
 ---
 
@@ -134,6 +134,19 @@ All V2 test scores are evaluated strictly on **held-out scan groups (`chest_ct`)
 
 ---
 
+<a id="confidence-triage"></a>
+
+## 🛡️ Confidence Calibration & Refer-to-Radiologist Triage
+
+Every `/api/predict` response includes an additive **`confidence_triage`** object (leaving existing `confidence` and probability fields untouched) computed from the **same 5-view TTA forward passes**: calibrated detection & subtype confidence levels, uncertainty signals (member disagreement, TTA stability, gatekeeper margin, subtype entropy), and a 3-state triage label (`confident`, `review_recommended`, `refer_to_radiologist`, or fail-safe `unavailable`).
+
+See [`docs/confidence_triage.md`](docs/confidence_triage.md), [`docs/DECISIONS_confidence.md`](docs/DECISIONS_confidence.md), and [`reports/confidence_triage.json`](reports/confidence_triage.json) for full details:
+- **Calibration (`T = 1.0` kept):** Binary temperature scaling (`T_fit = 0.15001`) was rejected because `VAL` had `0/192` binary errors (separable); subtype scaling (`T_fit = 0.9473`) worsened `VAL` ECE.
+- **Held-out `TEST` (`n = 304` binary, `36` groups, `2` errors):** `92.11%` confident coverage, `100.0%` confident accuracy, `2/2` errors flagged (`7.29%` correct predictions flagged). *Caveat:* `0` errors on `iqoth` and `2` on `chest_ct` limit statistical power; `22/22` benign nodules were marked `confident`; `subtype_high_conf` (`≥0.65`) scored `65.43%` on `TEST` (`n = 81`) vs `89.47%` on `VAL`.
+- **Degradation honesty:** Flagging rose under dimming (`30%→77.5%`), JPEG (`30%→90%`), blur (`30%→87.5%`), and cropping (`30%→70%`), **but failed under additive Gaussian noise** (`27.5%–32.5%` despite accuracy dropping `100%→65.5%`).
+
+---
+
 <a id="repository-structure"></a>
 
 ## 📑 Repository Structure
@@ -147,6 +160,7 @@ Tech-Arch-Warriors/
 │
 ├── backend/                           # V2 Inference API Server & Preprocessing
 │   ├── api_server.py                  # REST server (Port 8001): /api/health, /api/validate, /api/predict
+│   ├── confidence/                    # Uncertainty signals, calibration & triage rule (v1.0.0)
 │   ├── v2_ensemble.py                 # V2 PyTorch Multi-Task Tri-Ensemble + Frozen DINOv2 Gatekeeper
 │   ├── ct_preprocess.py               # Scanner-invariant border strip + body mask + 3-channel windowing
 │   ├── validator.py                   # Tier 1 pixel/geometry/blank heuristics & ScanValidationError

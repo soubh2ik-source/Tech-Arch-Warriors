@@ -25,6 +25,70 @@ export interface BackboneResult {
   role: string;
 }
 
+export type TriageState =
+  | "confident"
+  | "review_recommended"
+  | "refer_to_radiologist"
+  | "unavailable";
+
+export interface TriageReason {
+  code: string;
+  text: string;
+}
+
+export interface RankedClassProb {
+  class: string;
+  probability: number;
+}
+
+export interface ConfidenceDetectionInfo {
+  label: "Normal" | "Malignant" | string;
+  p_malignant_raw: number;
+  p_malignant_calibrated: number;
+  confidence_calibrated: number;
+  level: "high" | "moderate" | "low";
+  high_threshold: number;
+  refer_threshold: number;
+}
+
+export interface ConfidenceSubtypeInfo {
+  applicable: boolean;
+  top3: RankedClassProb[];
+  top1_probability: number | null;
+  top1_top2_margin: number | null;
+  entropy_norm: number | null;
+  level: "high" | "moderate" | "low" | null;
+}
+
+export interface ConfidenceSignalsInfo {
+  member_p_malignant: Record<string, number>;
+  member_calls: Record<string, string>;
+  members_agree: number;
+  members_total: number;
+  disagreeing_members: number;
+  member_p_malignant_std: number;
+  tta_p_mal_std: number;
+  tta_views_agree: number;
+  tta_views_total: number;
+  margin_to_threshold: number;
+  head_p_normal: Record<string, number>;
+  head_conflict_spread: number;
+  head_conflict: boolean;
+  gatekeeper_cosine: number | null;
+  gatekeeper_threshold: number;
+  gatekeeper_margin: number | null;
+}
+
+export interface ConfidenceTriagePayload {
+  detection: ConfidenceDetectionInfo | null;
+  subtype: ConfidenceSubtypeInfo | null;
+  overall_top3?: RankedClassProb[];
+  signals: ConfidenceSignalsInfo | null;
+  triage_state: TriageState;
+  reasons: TriageReason[];
+  config_version: string | null;
+}
+
 export interface PredictionResult {
   prediction: DiagnosticClass;
   confidence: number;
@@ -50,6 +114,7 @@ export interface PredictionResult {
     timestamp: string;
   };
   source?: "python_backend" | "in_browser_analytical_engine";
+  confidence_triage?: ConfidenceTriagePayload;
 }
 
 export interface SampleScan {

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { TrustReliabilitySection } from "@/components/TrustReliabilitySection";
 
 export const BenchmarksView: React.FC = () => {
   return (
@@ -528,6 +529,9 @@ export const BenchmarksView: React.FC = () => {
           </table>
         </div>
       </div>
+
+      {/* Trust and Reliability subsection rendered directly from reports/confidence_triage.json */}
+      <TrustReliabilitySection />
     </div>
   );
 };
