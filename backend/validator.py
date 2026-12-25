@@ -151,8 +151,11 @@ def validate_axial_ct_heuristics(
             }
         )
 
-    # 3. Circular CT Gantry Field-of-View (FOV) Check
-    # Axial CTs sit inside a circular aperture with dark outer corners (< 45.0) and high central chest contrast (>= 25.0).
+    # 3. Circular CT Gantry Field-of-View (FOV) & Contrast Telemetry
+    # Note: Hard corner-darkness / center-minus-corner rejection falsely blocks valid axial CT scans
+    # that are tightly cropped, padded with gray/white borders, lung-windowed, or exported from web viewers
+    # (including the app's own hero_ct_scan.png). We only block degenerate blank/flat images here and
+    # delegate real anatomical modality separation to Tier 2's Xception 2048-dim manifold gatekeeper.
     patch_size = 24
     tl = arr_350[:patch_size, :patch_size]
     tr = arr_350[:patch_size, -patch_size:]
@@ -167,21 +170,23 @@ def validate_axial_ct_heuristics(
     center_patch = arr_350[start:end, start:end]
     center_mean = float(np.mean(center_patch))
     thoracic_contrast = float(center_mean - corner_mean)
+    pixel_std = float(np.std(arr_350))
+    gantry_fov_strict_pass = bool(corner_mean <= 45.0 and thoracic_contrast >= 25.0)
 
-    if corner_mean > 45.0 or thoracic_contrast < 25.0:
+    if pixel_std < 8.0:
         latency_ms = (time.perf_counter() - t0) * 1000.0
         raise ScanValidationError(
             code="INVALID_MODALITY_FOV",
-            title="Non-Axial Thoracic CT Modality",
+            title="Uniform or Blank Image Detected",
             message=(
-                f"Input lacks a valid circular CT gantry field-of-view (corner_intensity={corner_mean:.1f}, "
-                f"thoracic_contrast={thoracic_contrast:.1f}). Please upload an axial chest CT slice."
+                f"Input image lacks structural radiographic contrast (pixel_std={pixel_std:.2f} < 8.0). "
+                "Please upload a valid axial chest CT slice."
             ),
             telemetry={
+                "pixel_std": round(pixel_std, 2),
+                "std_limit": 8.0,
                 "corner_intensity": round(corner_mean, 2),
-                "corner_limit": 45.0,
                 "thoracic_contrast": round(thoracic_contrast, 2),
-                "contrast_limit": 25.0,
                 "latency_ms": round(latency_ms, 2)
             }
         )
@@ -193,6 +198,8 @@ def validate_axial_ct_heuristics(
         "chroma_variance": round(chroma_variance, 2),
         "corner_intensity": round(corner_mean, 2),
         "thoracic_contrast": round(thoracic_contrast, 2),
+        "pixel_std": round(pixel_std, 2),
+        "gantry_fov_strict_pass": gantry_fov_strict_pass,
         "tier1_latency_ms": round(t1_latency, 2)
     }
 

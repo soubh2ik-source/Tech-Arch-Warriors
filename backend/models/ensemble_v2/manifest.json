@@ -1,0 +1,83 @@
+{
+  "version": "v2_multitask_scanner_invariant",
+  "models": [
+    {
+      "tag": "convnext_tiny",
+      "hf_id": "facebook/convnext-tiny-224",
+      "img_size": 288,
+      "batch_size": 16,
+      "epochs": 18,
+      "lr_backbone": 5e-05,
+      "lr_head": 0.0005,
+      "weight_decay": 0.02,
+      "pool": "pooler_or_mean"
+    },
+    {
+      "tag": "swin_tiny",
+      "hf_id": "microsoft/swin-tiny-patch4-window7-224",
+      "img_size": 224,
+      "batch_size": 16,
+      "epochs": 18,
+      "lr_backbone": 5e-05,
+      "lr_head": 0.0005,
+      "weight_decay": 0.02,
+      "pool": "pooler_or_mean"
+    },
+    {
+      "tag": "dinov2_small",
+      "hf_id": "facebook/dinov2-small",
+      "img_size": 224,
+      "batch_size": 16,
+      "epochs": 18,
+      "lr_backbone": 2.5e-05,
+      "lr_head": 0.0005,
+      "weight_decay": 0.02,
+      "pool": "cls_and_mean"
+    }
+  ],
+  "results": [
+    {
+      "tag": "convnext_tiny",
+      "best_epoch": 12,
+      "val_score": 0.8794595183611201,
+      "test_iq_bin_acc": 1.0,
+      "test_iq_bin_auc": 1.0,
+      "test_ch_bin_acc": 0.9849624060150376,
+      "test_ch_sub_acc": 0.6466165413533834,
+      "test_ch_sub_f1": 0.6971440177476398,
+      "test_all_bin_acc": 0.993421052631579,
+      "size_mb": 55.7
+    },
+    {
+      "tag": "swin_tiny",
+      "best_epoch": 16,
+      "val_score": 0.8814514683321257,
+      "test_iq_bin_acc": 1.0,
+      "test_iq_bin_auc": 1.0,
+      "test_ch_bin_acc": 0.9924812030075187,
+      "test_ch_sub_acc": 0.631578947368421,
+      "test_ch_sub_f1": 0.6935133831685556,
+      "test_all_bin_acc": 0.9967105263157895,
+      "size_mb": 55.1
+    },
+    {
+      "tag": "dinov2_small",
+      "best_epoch": 15,
+      "val_score": 0.9035826210826211,
+      "test_iq_bin_acc": 0.9766081871345029,
+      "test_iq_bin_auc": 0.9987461688492616,
+      "test_ch_bin_acc": 0.9548872180451128,
+      "test_ch_sub_acc": 0.5112781954887218,
+      "test_ch_sub_f1": 0.5665542820717928,
+      "test_all_bin_acc": 0.9671052631578947,
+      "size_mb": 44.2
+    }
+  ],
+  "classes": [
+    "Adenocarcinoma",
+    "Large Cell Carcinoma",
+    "Normal (Healthy Lung)",
+    "Squamous Cell Carcinoma"
+  ],
+  "timestamp": "2026-12-25T11:26:49Z"
+}

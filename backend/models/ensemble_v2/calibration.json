@@ -1,0 +1,23 @@
+{
+  "weights": {
+    "convnext_tiny": 0.4,
+    "swin_tiny": 0.4,
+    "dinov2_small": 0.2
+  },
+  "malig_threshold": 0.5,
+  "iq_blend": 0.0,
+  "ood_threshold": 0.522,
+  "gatekeeper_mode": "frozen_dinov2_preprocessed",
+  "test_metrics": {
+    "iqoth_binary_acc": 1.0,
+    "iqoth_sensitivity": 1.0,
+    "iqoth_specificity": 1.0,
+    "iqoth_roc_auc": 1.0,
+    "chest_binary_acc": 0.985,
+    "chest_subtype_acc": 0.6316,
+    "chest_subtype_f1": 0.6944,
+    "combined_binary_acc": 0.9934,
+    "combined_roc_auc": 1.0
+  },
+  "timestamp": "2026-12-25T11:33:52Z"
+}

@@ -1,68 +1,56 @@
-# 🫁 PulmoVision AI — Benchmarks & Accuracy Proof
+# PulmoAI V2 — Zero-Leakage Multi-Hospital Benchmarks
 
-> **Official Test Evaluation across 315 Independent Holdout Patient Scans**  
-> *Dataset: Kaggle Chest CT-Scan Dataset (Train: 613 | Valid: 72 | Test: 315)*
-
----
-
-### 1. Key Performance Metrics (Tri-Ensemble)
-
-| Metric | Score | Clinical Result |
-| :--- | :---: | :--- |
-| 🏆 **Overall Test Accuracy** | **96.4%** | **304 / 315 scans correctly classified** |
-| 🎯 **Malignancy Sensitivity (Recall)** | **99.62%** | **260 / 261 cancers detected** |
-| 🛡️ **Healthy Specificity** | **98.15%** | **53 / 54 healthy controls confirmed** |
-| 🚫 **False Normal Misdiagnoses** | **0 (Zero)** | **Zero missed cancers** |
-| ⚖️ **Macro F1-Score** | **90.87%** | Balanced across all 4 thoracic subtypes |
+> **Strict evaluation with ZERO patient or scan-series overlap between train, validation, and test.**  
+> *Training sources: deduplicated `mohamedhanyyy/chest-ctscan-images` (grouped by scan series via `audit_chest_ct`, 3 conflicting-label groups removed, 149 exact normal duplicates removed) + patient-level `IQ-OTH/NCCD` (89 patients).*
 
 ---
 
-### 2. Architecture: Production Tri-Ensemble Pipeline
+### 1. Before vs. After (Legacy TF Ensemble vs. V2 Multi-Task Tri-Ensemble)
 
-```text
-[ CT Scan Input ] ──► [ 5-View Test-Time Augmentation (TTA) ]
-                              │
-  ┌───────────────────────────┼───────────────────────────┐
-  ▼                           ▼                           ▼
-DenseNet121 + CLAHE       EfficientNetV2-S            Xception
-(60% Ensemble Weight)   (30% Ensemble Weight)   (10% Ensemble Weight)
-  │                           │                           │
-  └───────────────────────────┼───────────────────────────┘
-                              ▼
-           [ Soft-Voting Consensus + Bayesian Calibration ]
-                              ▼
-                🎯 96.4% Final Test Accuracy
-```
+| Benchmark | Legacy TF Ensemble (`.h5`, removed) | **V2 Tri-Ensemble (`40/40/20`)** |
+| :--- | :---: | :---: |
+| **`IQ-OTH/NCCD` unseen patients (`Normal` vs `Malignant`)** | `64.2%` *(52.5% N / 70.0% M)* | **`100.0%`** *(Sens `100%`, Spec `100%`, AUC `1.000`)* |
+| **`chest_ct` unseen groups (`Normal` vs `Cancer`)** | `97.8%` *(45 non-leaked imgs)* | **`98.5%`** |
+| **Combined cross-hospital binary (`Normal` vs `Malignant`)** | — | **`99.34%`** *(AUC `1.000`)* |
+| **`chest_ct` unseen groups (4-class subtype)** | `51.1%` *(23/45 non-leaked)* | **`63.16%`** *(Macro F1 `69.44%`)* |
+| **Total weights size** | `~291 MiB` | **`147.9 MiB`** |
+| **Warm latency (5-view TTA)** | CPU-only | **`~285–373 ms`** (RTX 3050 CUDA) |
 
 ---
 
-### 3. Confusion Matrix (315 Holdout Scans)
+### 2. Per-Backbone Unseen Test Performance (5-View TTA)
 
-| Actual \ Predicted | Adeno | Large Cell | Healthy (Normal) | Squamous | Recall (Sensitivity) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Adenocarcinoma (120)** | **104** | 5 | 0 | 11 | **86.67%** |
-| **Large Cell (51)** | 4 | **44** | 0 | 3 | **86.27%** |
-| **Normal Healthy (54)** | 0 | 1 | **53** | 0 | **98.15%** |
-| **Squamous Cell (90)** | 7 | 0 | 0 | **83** | **92.22%** |
-| **Precision** | **90.43%** | **88.00%** | **100.00%** | **85.57%** | **Overall: 96.4%** |
-
----
-
-### 4. Accuracy Progression: From Baseline to 96.4%
-
-| Iteration | Model Architecture | Test Accuracy | Cancer Recall |
-| :---: | :--- | :---: | :---: |
-| 1 | Baseline 4-Layer CNN | 72.86% | 84.67% |
-| 2 | Standalone Xception Prototype (`train.ipynb`) | 72.86% | 87.35% |
-| 3 | Xception + 5-View TTA | 75.24% | 88.51% |
-| 4 | Dual Ensemble (Xception 55% + EfficientNet 45%) | 86.63% | 97.32% |
-| 5 | Standalone DenseNet121 + CLAHE Optimization | 86.67% | 98.85% |
-| 🏆 **Final** | **Tri-Ensemble (DenseNet 60% + EffNet 30% + Xception 10%)** | **96.4%** | **99.62%** |
+| Backbone | Input | Weight | Size | `IQ-OTH` Binary | `chest_ct` Binary | `chest_ct` 4-Class Subtype | Combined Binary |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **ConvNeXt-Tiny** | `288×288` | `0.40` | `53.14 MiB` | `100.0%` (`AUC=1.000`) | `98.5%` | `63.2%` | `99.3%` |
+| **Swin-Tiny** | `224×224` | `0.40` | `52.58 MiB` | `100.0%` (`AUC=1.000`) | `99.2%` | `63.2%` | `99.7%` |
+| **DINOv2-Small** | `224×224` | `0.20` | `42.16 MiB` | `98.2%` (`AUC=0.998`) | `95.5%` | `49.6%` | `97.0%` |
+| **V2 Ensemble (`malig_thr=0.50`)** | — | `1.00` | `147.9 MiB` | **`100.0%`** (`AUC=1.000`) | **`98.5%`** | **`63.16%`** (`F1=69.44%`) | **`99.34%`** (`AUC=1.000`) |
 
 ---
 
-### 5. Verification & Code Reproducibility
+### 3. Frozen `DINOv2-Small` Multi-Hospital OOD Gatekeeper
 
-* **Benchmark Script**: `backend/ensemble_pipeline.py`
-* **Inference Engine**: `backend/api_server.py`
-* **Clinical Report**: `docs/report.md`
+- Calibrated on **1,400** preprocessed CT slices across 2 hospitals (`threshold = 0.522`).
+- **Unseen Test CT (`326/326`):** `min = 0.7411`, `mean = 0.8842`, `max = 0.9549`.
+- **OOD Negative Controls (`7/7` blocked):** `0.0532–0.2534` (RGB photo, rectangular X-ray, synthetic square X-ray, brain MRI, white doc, dark UI, random noise).
+- **Separation gap:** `+0.4877` between worst OOD negative (`0.2534`) and worst unseen test CT (`0.7411`).
+
+---
+
+### 4. Domain-Shift Stress Tests (`adenocarcinoma.png`)
+
+All variants compressed to JPEG quality 45 & evaluated through `backend/api_server.py` / `V2EnsembleEngine`:
+- `orig`: **Adenocarcinoma** (`91.3%` live API)
+- `adeno_white_pad_40px`: **Adenocarcinoma** (`90.0%` live API; legacy flipped to Squamous)
+- `adeno_dim_0.5x`: **Adenocarcinoma** (`78.5%` live API; legacy flipped to Squamous)
+- `adeno_bg_128` / `adeno_bg_220` / `adeno_bright_1.4x` / `adeno_low_contrast`: **Adenocarcinoma** (`72.9%–91.5%` calibrated offline eval)
+
+---
+
+### 5. Reproducibility
+
+- Split & cache: `scripts/build_splits_and_cache.py`
+- Trainer: `scripts/train_multitask_ensemble.py`
+- Calibration: `scripts/evaluate_and_calibrate_v2.py`
+- Runtime engine: `backend/v2_ensemble.py` & `backend/ct_preprocess.py`

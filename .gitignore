@@ -51,13 +51,11 @@ frontend/next-env.d.ts
 .ipynb_checkpoints
 *-checkpoint.ipynb
 
-# Machine Learning & Model weights / checkpoints (>50MB+)
+# Machine Learning & Model weights / checkpoints (>100MB or legacy .h5)
 models/*
-!models/ct_manifold_centroid.npy
-!models/ct_manifold_stats.json
 **/models/*
-!**/models/ct_manifold_centroid.npy
-!**/models/ct_manifold_stats.json
+!backend/models/ensemble_v2/
+!backend/models/ensemble_v2/**
 test_modles/
 **/test_modles/
 test_models/

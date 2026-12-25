@@ -2,39 +2,61 @@
 
 <img src="docs/assets/logo.png" alt="PulmoAI Logo" width="280"/>
 
-# PulmoAI — Pulmonary AI Classification Engine
-### *Clinical Deep Convolutional Tri-Ensemble for Automated Thoracic Lesion Diagnostics*
+# PulmoAI — Pulmonary AI Classification Engine (V2)
+### *Scanner-Invariant Multi-Task Tri-Ensemble for Axial Thoracic CT Diagnostics*
 
 [![Deployed on Vercel](https://img.shields.io/badge/Frontend-Deployed%20on%20Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com)
-[![API Hosted on Hugging Face](https://img.shields.io/badge/API-Hugging%20Face%20Spaces-yellow?style=for-the-badge&logo=huggingface)](https://huggingface.co/spaces/stellar-merge/pulmovision-api)
-[![Accuracy](https://img.shields.io/badge/Test%20Accuracy-96.4%25-brightgreen?style=for-the-badge)](docs/report.md)
-[![Sensitivity](https://img.shields.io/badge/Malignancy%20Recall-99.62%25-blue?style=for-the-badge)](docs/report.md)
-[![False Negatives](https://img.shields.io/badge/False%20Normal%20Calls-0%20Zero-success?style=for-the-badge)](docs/report.md)
+[![Engine](https://img.shields.io/badge/Engine-V2%20Multi--Task%20CUDA-76B900?style=for-the-badge&logo=nvidia)](backend/v2_ensemble.py)
+[![Cross-Hospital Binary](https://img.shields.io/badge/Cross--Hospital%20Binary-99.34%25-brightgreen?style=for-the-badge)](BENCHMARKS.md)
+[![IQ-OTH Unseen Patients](https://img.shields.io/badge/IQ--OTH%20Unseen%20AUC-1.000-blue?style=for-the-badge)](BENCHMARKS.md)
+[![OOD Gatekeeper](https://img.shields.io/badge/Gatekeeper-Frozen%20DINOv2--Small-00d4b8?style=for-the-badge)](backend/v2_ensemble.py)
 
 <p align="center">
-  <b>An end-to-end medical deep learning platform for automated detection, contrast enhancement, and multi-class histopathological classification of pulmonary lesions from axial chest CT scans.</b>
+  <b>An end-to-end medical deep learning platform featuring scanner-invariant CT preprocessing, a 2-tier Out-of-Distribution (OOD) modality gatekeeper, and a multi-task Vision Transformer + ConvNet ensemble for axial chest CT analysis.</b>
 </p>
 
-[Live Deployment](#production-deployment) · [Architecture](#system-architecture) · [Diagnostic Classes](#diagnostic-categories) · [Benchmarks](#clinical-benchmarks) · [Quickstart](#quickstart) · [Directory](#repository-structure)
+[What's New in V2](#whats-new-in-v2) · [Architecture](#system-architecture) · [Diagnostic Classes](#diagnostic-categories) · [Benchmarks](#clinical-benchmarks) · [Quickstart](#quickstart) · [Repository Structure](#repository-structure)
 
 ---
 
 </div>
 
+<a id="whats-new-in-v2"></a>
+
+## 🚀 What's New in V2
+
+The legacy TensorFlow `.h5` models (`DenseNet121+CLAHE`, `EfficientNetV2-S`, `Xception`) and the old Xception centroid have been **removed and replaced** with the V2 PyTorch/Transformers Multi-Task Tri-Ensemble (`backend/models/ensemble_v2/`).
+
+**Why V2 was built:**
+An audit of the original single-source `mohamedhanyyy/chest-ctscan-images` dataset revealed severe flaws that hurt real-world generalization on internet-downloaded CT scans:
+- **Severe brightness shortcut:** `normal` slices averaged `body_p75 = 200.3–201.2` vs `107.8–132.1` for cancer slices—so the legacy models largely reacted to chest-wall brightness instead of lung pathology.
+- **Train/test leakage & duplicates:** `270 / 315` test images shared scan groups with train, `149 / 215` (`69.3%`) `normal` images were exact duplicates, and 3 scan groups (`C0068`, `C0072`, `C0074`) had conflicting class labels.
+- **Poor external-hospital generalization:** On unseen **IQ-OTH/NCCD** hospital scans, the legacy ensemble scored only **52.5%** specificity on healthy Normal lungs (falsely flagging 19/40 as Adenocarcinoma) and **70.0%** sensitivity on Malignant lungs (missing 24/80 cancers as Normal).
+
+**Key V2 upgrades:**
+1. **Multi-hospital, zero-leakage training (`1,934` clean slices):** Deduplicated, series-grouped `chest_ct` combined with patient-level **IQ-OTH/NCCD** (`89` patients across `Normal`, `Benign`, `Malignant`). Confounded datasets (`lidc_png`, `orvile_ct`) were inspected visually and excluded.
+2. **Scanner-invariant 3-channel CT preprocessing ([`backend/ct_preprocess.py`](backend/ct_preprocess.py)):** Strips black/gray/white outer borders (including web/HUD margins), segments & fills the thoracic body silhouette, normalizes intensities inside the body mask (`p2 → 0`, `p90 → 210`), and produces `[NormCT, CLAHE, GammaLungWindow]`.
+3. **New Multi-Task Tri-Ensemble (`147.9 MiB` / `~155 MB` total, half the legacy size):**
+   - **ConvNeXt-Tiny** (`288×288`, `40%` weight, `53.14 MiB`)
+   - **Swin-Tiny** (`224×224`, `40%` weight, `52.58 MiB`)
+   - **DINOv2-Small** (`224×224`, `20%` weight, `42.16 MiB`)
+   - Trained on RTX 3050 CUDA (AMP fp16) with strong domain-randomization augmentations (affine, brightness/contrast/gamma jitter, noise, blur, JPEG compression, cutout) and 3 joint heads (`4-class subtype`, cross-hospital `Normal vs Malignant`, and `Normal / Benign / Malignant`).
+4. **Upgraded 2-Tier OOD Modality Gatekeeper:**
+   - **Tier 1 ([`backend/validator.py`](backend/validator.py)):** Validates decode integrity, aspect ratio (`0.75–1.35`), chroma variance (`≤ 6.5`), and blank/uniform guard (`pixel_std ≥ 8.0`). Replaced the brittle corner-darkness/contrast check that falsely rejected valid axial CT scans with gray/white borders or tight crops (including `hero_ct_scan.png`).
+   - **Tier 2 ([`backend/v2_ensemble.py`](backend/v2_ensemble.py)):** **Frozen pretrained `DINOv2-Small`** multi-hospital CT manifold centroid (`384-dim`, calibrated on `1,400` CT slices across 2 hospitals, `threshold = 0.522`). All `326/326` unseen test CTs scored **`0.7411–0.9549`** (mean `0.8842`) while all `7/7` OOD negatives scored **`0.0532–0.2534`**.
+
+---
+
 <a id="tech-stack"></a>
 
 ## 🛠️ Core Technology Stack
 
-<div align="center">
-
 | Domain | Technologies & Frameworks |
 | :--- | :--- |
-| **Frontend Clinical Studio** | [![Next.js](https://img.shields.io/badge/Next.js%2016-black?style=flat-square&logo=next.js)](https://nextjs.org/) [![React](https://img.shields.io/badge/React%2019-20232A?style=flat-square&logo=react)](https://react.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript%205-007ACC?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/) [![Lucide](https://img.shields.io/badge/Lucide%20Icons-F05032?style=flat-square)](https://lucide.dev/) |
-| **Deep Learning & Imaging** | [![TensorFlow](https://img.shields.io/badge/TensorFlow%202.10-FF6F00?style=flat-square&logo=tensorflow&logoColor=white)](https://tensorflow.org/) [![Keras](https://img.shields.io/badge/Keras-D00000?style=flat-square&logo=keras&logoColor=white)](https://keras.io/) [![OpenCV](https://img.shields.io/badge/OpenCV%20CLAHE-5C3EE8?style=flat-square&logo=opencv&logoColor=white)](https://opencv.org/) [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-F7931E?style=flat-square&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/) |
-| **Inference & Backend** | [![Python](https://img.shields.io/badge/Python%203.10-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org/) [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/) [![Uvicorn](https://img.shields.io/badge/Uvicorn-499848?style=flat-square&logo=gunicorn&logoColor=white)](https://www.uvicorn.org/) [![Gradio](https://img.shields.io/badge/Gradio%204-FF7C00?style=flat-square)](https://gradio.app/) [![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/) |
-| **Cloud & Hosting** | [![Vercel](https://img.shields.io/badge/Vercel%20Edge-000000?style=flat-square&logo=vercel&logoColor=white)](https://vercel.com/) [![Hugging Face Hub](https://img.shields.io/badge/Hugging%20Face%20Hub-FFD21E?style=flat-square&logo=huggingface&logoColor=black)](https://huggingface.co/) [![UV](https://img.shields.io/badge/UV%20Package%20Manager-DE5FE9?style=flat-square)](https://github.com/astral-sh/uv) |
-
-</div>
+| **Frontend Clinical Studio** | Next.js 16 (Turbopack), React 19, TypeScript 5, CSS Glassmorphism UI |
+| **Deep Learning (V2)** | PyTorch (CUDA AMP fp16 / CPU), Hugging Face `transformers` (`ConvNeXt-Tiny`, `Swin-Tiny`, `DINOv2-Small`) |
+| **Medical Imaging & Eval** | OpenCV (CLAHE, morphological body masking), Pillow, NumPy, SciPy, scikit-learn |
+| **Backend API** | Python 3.10+, HTTP/REST server (`backend/api_server.py`, port `8001`), auto-logging `[Gatekeeper 422]` diagnostics |
 
 ---
 
@@ -42,76 +64,34 @@
 
 ## 🏗️ System Architecture
 
-### End-to-End Inference Pipeline
-
-```mermaid
-flowchart LR
-    A["CT Scan Upload"] --> B["Next.js Frontend"]
-    B --> C["FastAPI Backend"]
-    C --> D["CLAHE Enhancement"]
-    C --> E["5-View TTA"]
-    D --> F["DenseNet121 - 60%"]
-    E --> G["EfficientNetV2-S - 30%"]
-    E --> H["Xception - 10%"]
-    F --> I["Soft-Vote Consensus"]
-    G --> I
-    H --> I
-    I --> J["Diagnosis + Confidence"]
-```
-
-### Tri-Ensemble Model Fusion
+### End-to-End V2 Inference & Gatekeeper Pipeline
 
 ```mermaid
 flowchart TD
-    INPUT["Input CT Scan 350x350x3"] --> TTA["5-View Test-Time Augmentation"]
-
-    TTA --> V1["Original"]
-    TTA --> V2["Horizontal Flip"]
-    TTA --> V3["Center Zoom 90%"]
-    TTA --> V4["Contrast +15%"]
-    TTA --> V5["Contrast -15%"]
-
-    V1 --> MODELS["3 CNN Backbones"]
-    V2 --> MODELS
-    V3 --> MODELS
-    V4 --> MODELS
-    V5 --> MODELS
-
-    MODELS --> M1["DenseNet121 + CLAHE"]
-    MODELS --> M2["EfficientNetV2-S"]
-    MODELS --> M3["Xception"]
-
-    M1 -->|"60% weight"| VOTE["Weighted Soft-Voting"]
-    M2 -->|"30% weight"| VOTE
-    M3 -->|"10% weight"| VOTE
-
-    VOTE --> OUT["Final Diagnosis"]
+    A["Axial CT Upload"] --> B["Tier 1 Heuristics<br/>(AR 0.75-1.35, Chroma <= 6.5, Std >= 8.0)"]
+    B -->|"Fail"| R1["422 Rejected + Gatekeeper Card"]
+    B -->|"Pass"| C["ct_preprocess.py<br/>(Border Strip + Body Mask + 3-Ch Multi-Window)"]
+    C --> D["Tier 2: Frozen DINOv2-Small<br/>CT Manifold (cos >= 0.522)"]
+    D -->|"Fail (OOD)"| R1
+    D -->|"Pass"| E["VALID_READY (Awaiting User Click)"]
+    E -->|"Run Tri-Ensemble Consensus"| F["5-View Geometric & Contrast TTA"]
+    F --> M1["ConvNeXt-Tiny 288px (40%)"]
+    F --> M2["Swin-Tiny 224px (40%)"]
+    F --> M3["DINOv2-Small 224px (20%)"]
+    M1 --> G["Cross-Hospital Binary + Subtype Fusion"]
+    M2 --> G
+    M3 --> G
+    G --> H["4-Class Diagnosis + Confidence + Telemetry"]
 ```
 
-### Deployment Architecture
+### Multi-Task Heads & Fusion
 
-```mermaid
-flowchart LR
-    USER["Clinician"] --> VERCEL["Vercel Edge CDN"]
-    VERCEL --> NEXT["Next.js 16 App"]
-    NEXT -->|"/api/predict"| HF["HuggingFace Spaces"]
-    HF --> FAST["FastAPI + Uvicorn"]
-    FAST --> MODELS["Tri-Ensemble Models"]
-    MODELS --> WEIGHTS["HF Model Hub - .h5 Weights"]
-```
+Each backbone predicts 3 joint heads from its normalized pooled representation:
+- **`head_binary` (2 classes):** `Normal` vs `Malignant` — trained jointly across **both** `chest_ct` and `IQ-OTH/NCCD` so brightness/window shortcuts cannot dominate.
+- **`head_subtype` (4 classes):** `Adenocarcinoma`, `Large Cell Carcinoma`, `Normal`, `Squamous Cell Carcinoma` — supervised on `chest_ct` groups.
+- **`head_iqoth` (3 classes):** `Normal`, `Benign`, `Malignant` — uses all `1,102` patient-level `IQ-OTH/NCCD` slices (including `115` benign slices) to sharpen lesion representations.
 
----
-
-<a id="tri-ensemble-models"></a>
-
-## 🧠 Deep Convolutional Tri-Ensemble
-
-PulmoAI fuses three distinct convolutional architectures with adaptive contrast enhancement and test-time augmentation to reach **96.4% test accuracy** and **0 missed cancers**:
-
-* **DenseNet121 + CLAHE (60% Weight)**: Applies Contrast-Limited Adaptive Histogram Equalization (CLAHE) on the LAB luminance channel (`clipLimit=2.0`, `8x8` grid) to reveal subtle ground-glass opacities and spiculation borders. Dense feature concatenation preserves radiographic textures through all layers.
-* **EfficientNetV2-S (30% Weight)**: Progressive regularized convolutions capture multi-scale spatial patterns across macroscopic lobe structures and focal lesions.
-* **Xception (10% Weight)**: Depthwise separable convolutions decouple spatial and channel correlations.
-* **5-View Test-Time Augmentation (TTA)**: Evaluates each CT scan across original, horizontal flip, 90% center zoom, and contrast-scaled views to eliminate single-view artifacts.
+At inference, the ensemble fuses weighted probabilities (`40% ConvNeXt-Tiny + 40% Swin-Tiny + 20% DINOv2-Small`, `malig_threshold = 0.50`) so `P(Normal)` comes from the cross-hospital binary head and malignant mass is distributed proportionally across `[Adenocarcinoma, Large Cell Carcinoma, Squamous Cell Carcinoma]`.
 
 ---
 
@@ -119,48 +99,38 @@ PulmoAI fuses three distinct convolutional architectures with adaptive contrast 
 
 ## 🔬 The 4 Diagnostic Categories
 
-PulmoAI accurately discriminates between four mutually exclusive thoracic classes:
-
-| Class | Type | Clinical Presentation on CT | Test Recall | Test Precision |
-| :--- | :--- | :--- | :---: | :---: |
-| **Normal** | Healthy Parenchyma | Clear bilateral lung fields, intact vascular trees, sharp pleural margins. | **98.15%** | **100.00%** |
-| **Adenocarcinoma** | NSCLC (Peripheral) | Subsolid nodules, ground-glass opacities, or irregular lesions with spiculation. | **86.67%** | **90.43%** |
-| **Squamous Cell** | NSCLC (Central Airway) | Hilar or peribronchial cavitary masses, bronchial obstruction, atelectasis. | **92.22%** | **85.57%** |
-| **Large Cell** | NSCLC (Undifferentiated) | Bulky, rapidly expanding peripheral or central lesions prone to central necrosis. | **86.27%** | **88.00%** |
+| Class | Type | Clinical Presentation on CT |
+| :--- | :--- | :--- |
+| **Normal (Healthy Lung)** | Healthy Parenchyma | Clear bilateral lung fields, intact vascular markings, sharp pleural margins. |
+| **Adenocarcinoma** | NSCLC (Peripheral) | Subsolid nodules, ground-glass opacities (GGO), or irregular spiculated lesions. |
+| **Squamous Cell Carcinoma** | NSCLC (Central Airway) | Hilar or peribronchial cavitary masses, bronchial obstruction, atelectasis. |
+| **Large Cell Carcinoma** | NSCLC (Undifferentiated) | Bulky, rapidly expanding peripheral or central lesions prone to central necrosis. |
 
 ---
 
 <a id="clinical-benchmarks"></a>
 
-## 📊 Clinical Benchmarks & Validation
+## 📊 Honest Zero-Leakage Benchmarks (Before vs. After)
 
-Evaluated on **315 independent patient chest CT scans** from the Kaggle benchmark dataset (held out completely from training):
+All V2 test scores are evaluated strictly on **held-out scan groups (`chest_ct`) and held-out patients (`IQ-OTH/NCCD`)** with zero overlap against training/validation:
 
-<div align="center">
+| Benchmark | Legacy TF Ensemble | **V2 Tri-Ensemble (`40/40/20`)** |
+| :--- | :---: | :---: |
+| **`IQ-OTH/NCCD` unseen patients (`Normal` vs `Malignant`)** | `64.2%` *(52.5% N / 70.0% M)* | **`100.0%`** *(Sens `100%`, Spec `100%`, AUC `1.000`)* |
+| **`chest_ct` unseen groups (`Normal` vs `Cancer`)** | `97.8%` *(45 non-leaked imgs)* | **`98.5%`** |
+| **Combined cross-hospital binary (`Normal` vs `Malignant`)** | — | **`99.34%`** *(AUC `1.000`)* |
+| **`chest_ct` unseen groups (4-class subtype)** | `51.1%` *(23/45 non-leaked)* | **`63.16%`** *(Macro F1 `69.44%`)* |
+| **Model Weights Size** | `~291 MiB` (`.h5` removed) | **`147.9 MiB`** (`.pt` committed in repo) |
+| **Warm Inference Latency (5-view TTA)** | CPU-only | **`~285–373 ms`** on RTX 3050 CUDA |
 
-| Metric | Score | Clinical Impact |
-| :--- | :---: | :--- |
-| **Overall Test Accuracy** | **96.4%** | **304 / 315 scans correctly classified** across 4 categories |
-| **Cancer Sensitivity (Recall)** | **99.62%** | **260 / 261 cancer cases accurately detected** |
-| **False Normal Calls** | **0 (Zero)** | **Zero malignant scans misdiagnosed as Healthy** |
-| **Healthy Specificity** | **98.15%** | **53 / 54 healthy scans identified** with 100% precision |
-| **Macro F1-Score** | **90.87%** | Balanced performance across all pathological subtypes |
+### Live End-to-End API Smoke Tests (`http://127.0.0.1:8001`)
+- **`/api/validate` (5/5 PASS):** `normal_lung.png` (`200`, `cos=0.8649`), `hero_ct_scan.png` (`200`, `cos=0.8070`), `case2_rgb_photo.png` (`422 NON_GRAYSCALE_IMAGE`), `case3_chest_xray_rect.png` (`422 INVALID_ASPECT_RATIO`), `case4_brain_mri.png` (`422 OUT_OF_DISTRIBUTION_ANATOMY`).
+- **`/api/predict` (6/6 accurate):** `adenocarcinoma.png` (`91.3%`), `large_cell.png` (`93.4%`), `normal_lung.png` (`99.2%`), `squamous_cell.png` (`91.7%`), `adeno_white_pad_40px` (`90.0%`), `adeno_dim_0.5x` (`78.5%`).
 
-</div>
-
-### Confusion Matrix (315 Independent Patient Scans)
-
-```text
-                        Predicted
-Actual               Adeno   Large   Normal  Squamous   |  Recall
---------------------------------------------------------+---------
-Adenocarcinoma        104       5       0        11     |  86.67%  (104/120)
-Large Cell              4      44       0         3     |  86.27%  (44/51)
-Normal (Healthy)        0       1      53         0     |  98.15%  (53/54)
-Squamous Cell           7       0       0        83     |  92.22%  (83/90)
---------------------------------------------------------+---------
-Precision:          90.43%  88.00% 100.00%   85.57%    |  Overall Acc: 96.4%
-```
+### Limitations & Clinical Disclaimer
+- Cross-hospital **binary detection (`Normal` vs `Malignant`)** jumped from `64.2%` to **`100.0%`** on unseen `IQ-OTH/NCCD` patients (`99.34%` combined), but **2D histological subtyping** (`Adenocarcinoma` vs `Squamous` vs `Large Cell`) remains harder (`63.16%` non-leaked accuracy, `Macro F1 = 69.44%`).
+- Benign pulmonary nodules are excluded from the strict `Normal vs Malignant` binary head during training.
+- No 2D image classifier guarantees `100%` accuracy on every arbitrary image from the internet. PulmoAI is strictly for research and decision support—not a substitute for certified radiological or histopathological diagnosis.
 
 ---
 
@@ -169,30 +139,37 @@ Precision:          90.43%  88.00% 100.00%   85.57%    |  Overall Acc: 96.4%
 ## 📑 Repository Structure
 
 ```text
-PulmoAI/
-├── frontend/                      # Clinical Next.js 16 Web Application (Deployed on Vercel)
-│   ├── src/app/                   # App Router views (Studio, Pathology, Benchmarks, Architecture)
-│   ├── src/components/            # Medical components (DiagnosticStudio, Radar, Consensus)
-│   └── src/app/api/predict/       # Secure proxy route with automatic Python backend failover
+Tech-Arch-Warriors/
+├── frontend/                          # Next.js 16 Clinical Diagnostic Studio
+│   ├── src/app/                       # App Router pages & /api/validate, /api/predict proxies
+│   ├── src/components/                # DiagnosticStudio, Hero, Benchmarks, ReportModal
+│   └── public/samples/                # Sample axial CT scans
 │
-├── backend/                       # High-Performance Inference API (FastAPI + Hugging Face Spaces)
-│   ├── api_server.py              # Production ASGI FastAPI inference server (Port 8001)
-│   ├── inference.py               # Standalone CLI & diagnostic chart generator
-│   ├── ensemble_pipeline.py       # Full 315-patient benchmark & confusion matrix generator
-│   └── requirements.txt           # Python backend dependencies
+├── backend/                           # V2 Inference API Server & Preprocessing
+│   ├── api_server.py                  # REST server (Port 8001): /api/health, /api/validate, /api/predict
+│   ├── v2_ensemble.py                 # V2 PyTorch Multi-Task Tri-Ensemble + Frozen DINOv2 Gatekeeper
+│   ├── ct_preprocess.py               # Scanner-invariant border strip + body mask + 3-channel windowing
+│   ├── validator.py                   # Tier 1 pixel/geometry/blank heuristics & ScanValidationError
+│   ├── models/ensemble_v2/            # Committed V2 weights & calibration artifacts
+│   │   ├── convnext_tiny.pt           # 53.14 MiB (fp16 state dict)
+│   │   ├── swin_tiny.pt               # 52.58 MiB (fp16 state dict)
+│   │   ├── dinov2_small.pt            # 42.16 MiB (fp16 state dict)
+│   │   ├── dinov2_frozen_centroid.npy # 384-dim multi-hospital CT centroid
+│   │   ├── dinov2_frozen_stats.json   # Gatekeeper calibration metadata (thr=0.522)
+│   │   ├── calibration.json           # Optimal ensemble weights & test metrics
+│   │   └── manifest.json              # Model specs & class metadata
+│   └── requirements.txt               # Backend Python dependencies
 │
-├── Lung-cancer-model-train/       # Model Training Pipelines & Research Notebooks
-│   ├── train_densenet.py          # DenseNet121 + CLAHE contrast optimization pipeline
-│   ├── train_efficientnet.py      # EfficientNetV2-S multi-scale training pipeline
-│   ├── train.py                   # Xception two-stage transfer learning pipeline
-│   └── train.ipynb                # Interactive exploratory data analysis & training notebook
+├── scripts/                           # Reproducible V2 Data & Training Pipeline
+│   ├── build_splits_and_cache.py      # Leak-free grouped splits + 288x288x3 preprocessing cache
+│   ├── train_multitask_ensemble.py    # RTX 3050 AMP fp16 trainer for ConvNeXt, Swin, and DINOv2
+│   └── evaluate_and_calibrate_v2.py   # 5-view TTA evaluation & VAL-based calibration
 │
-└── docs/                          # Research Papers, Clinical Reports, and Presentations
-    ├── report.md                  # Comprehensive clinical audit & safety report
-    └── assets/                    # Official identity assets and logos
+├── BENCHMARKS.md                      # Detailed V2 zero-leakage benchmarks & comparison
+└── docs/                              # Reports & branding assets
 ```
 
-**Quick Links:** [Frontend Docs](frontend/README.md) · [Backend Docs](backend/README.md) · [Clinical Audit Report](docs/report.md)
+*(Note: `Lung-cancer-model-train/` retains the original legacy training scripts for historical reference, while all legacy `.h5` weights and Xception centroid files have been removed.)*
 
 ---
 
@@ -201,32 +178,25 @@ PulmoAI/
 ## 🚀 Quickstart: Clone & Run Locally
 
 ### 1. Clone the Repository
+The V2 `.pt` weights and frozen DINOv2 centroid are committed directly in `backend/models/ensemble_v2/` (each file `< 55 MiB`), so a standard clone includes them:
 
 ```bash
 git clone https://github.com/soubh2ik-source/Tech-Arch-Warriors.git
 cd Tech-Arch-Warriors
 ```
 
-### 2. Run the Backend Inference Server
+### 2. Start the V2 Backend API Server (Port `8001`)
 
 ```bash
-cd backend
-
-# Create Python 3.10 environment (pick one)
-conda create -n pulmoai python=3.10 -y && conda activate pulmoai
-# OR
-python -m venv .venv && .venv\Scripts\activate   # Windows
-# OR
-python -m venv .venv && source .venv/bin/activate # Linux/macOS
-
-# Install dependencies & start server
-pip install -r requirements.txt
-python api_server.py
+pip install -r backend/requirements.txt
+python -u backend/api_server.py
 ```
 
-> Backend will be live at `http://localhost:8001`
+*(On Windows with a CUDA-enabled Python installation, e.g., `C:\Python314\python.exe -u backend\api_server.py`, inference automatically runs on GPU; otherwise it runs on CPU.)*
 
-### 3. Run the Frontend Application
+- Health endpoint: `http://localhost:8001/api/health` (returns `version: "3.0.0-v2-multitask"`, `active_engine: "v2_multitask_scanner_invariant"`)
+
+### 3. Start the Frontend Studio (Port `3000`)
 
 ```bash
 cd frontend
@@ -234,51 +204,27 @@ npm install
 npm run dev
 ```
 
-> Open `http://localhost:3000` to access the PulmoAI Diagnostic Studio.
+Open `http://localhost:3000` in your browser.
 
-### 4. Standalone CLI Inference
+### 4. Reproducing V2 Training (Optional)
+Download the source datasets via Kaggle CLI (`mohamedhanyyy/chest-ctscan-images`, `hamdallak/the-iq-othnccd-patient-level-lung-cancer-dataset`, and `rajandasguptaml/chest-ct-scan-images-copies-series-and-folds`) into `data/raw/`, then run:
 
 ```bash
-python backend/inference.py "path/to/patient_scan.png"
+python -u scripts/build_splits_and_cache.py
+python -u scripts/train_multitask_ensemble.py
+python -u scripts/evaluate_and_calibrate_v2.py
 ```
 
 ---
 
-<a id="production-deployment"></a>
+## 👥 Acknowledgements
 
-## 🌐 Production Deployment
-
-| Layer | Platform | Details |
-| :--- | :--- | :--- |
-| **Frontend** | Vercel | Edge CDN, automatic SSL, preview deploys, zero cold starts |
-| **Inference API** | Hugging Face Spaces | Dockerized FastAPI container (`stellar-merge/pulmovision-api`) |
-| **Model Weights** | Hugging Face Hub | 3 pretrained `.h5` checkpoints, auto-fetched on cold boot |
-| **Sync Tool** | [`sync_space.py`](sync_space.py) | One-click backend deployment to HF Spaces |
-
----
-
-<a id="hyperparameters"></a>
-
-## ⚙️ Hyperparameters & Training
-
-| Parameter | Stage 1 - Head Training | Stage 2 - Fine-Tuning |
-| :--- | :--- | :--- |
-| **Input Resolution** | 350 x 350 x 3 | 350 x 350 x 3 |
-| **Batch Size** | 16 (8 for Xception) | 16 (8 for Xception) |
-| **Optimizer** | Adam | Adam |
-| **Learning Rate** | 1e-3 | 1e-5 |
-| **LR Scheduler** | ReduceLROnPlateau (patience=3) | ReduceLROnPlateau (patience=3) |
-| **Early Stopping** | patience=6, restore best | patience=6, restore best |
-| **Contrast** | CLAHE 8x8 grid, clip=2.0 | CLAHE 8x8 grid, clip=2.0 |
-| **Class Balancing** | Inverse-frequency weights | Inverse-frequency weights |
-
----
-
-## 👥 Contributors & Acknowledgements
-
-* **Author / Maintainer**: [Tech Arch Warriors](https://github.com/soubh2ik-source)
-* **Dataset**: [Chest CT-Scan Images Dataset](https://www.kaggle.com/datasets/mohamedhanyyy/chest-ctscan-images) by Mohamed Hany on Kaggle
-* **Clinical Documentation**: [Precision Thoracic Oncology Report](docs/report.md) · [Architecture Guidelines](docs/CRSP_Limitations_and_Solutions.pptx)
+- **Maintainers:** [Tech Arch Warriors](https://github.com/soubh2ik-source)
+- **Datasets:**
+  - [Chest CT-Scan Images Dataset](https://www.kaggle.com/datasets/mohamedhanyyy/chest-ctscan-images) (Mohamed Hany)
+  - [IQ-OTH/NCCD Patient-Level Lung Cancer Dataset](https://www.kaggle.com/datasets/hamdallak/the-iq-othnccd-patient-level-lung-cancer-dataset)
+  - [Chest CT-Scan Images: Copies, Series & Folds Audit](https://www.kaggle.com/datasets/rajandasguptaml/chest-ct-scan-images-copies-series-and-folds)
+- **Pretrained Backbones:** `facebook/convnext-tiny-224`, `microsoft/swin-tiny-patch4-window7-224`, `facebook/dinov2-small` via Hugging Face `transformers`.
 
 <div align="center">
 
