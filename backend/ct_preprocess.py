@@ -9,13 +9,37 @@ Produces a 3-channel medical representation (uint8 HxWx3):
   - Ch 2: Lung-parenchyma contrast window (Ch 0 stretched from [0, 160] -> [0, 255])
 """
 
-from typing import Tuple, Union
+from dataclasses import dataclass
+from typing import Tuple, Union, Dict, Any
 from pathlib import Path
 import io
 
 import cv2
 import numpy as np
 from PIL import Image
+
+
+@dataclass
+class PreprocessTransform:
+    """Tracks exact geometric mapping from original uploaded image to square model canvas."""
+    orig_h: int
+    orig_w: int
+    strip_box: Tuple[int, int, int, int]      # (x0, y0, x1, y1) in original pixels
+    crop_box: Tuple[int, int, int, int]       # (x0, y0, x1, y1) in stripped pixels
+    analysis_box: Tuple[int, int, int, int]   # (x0, y0, x1, y1) in original pixels
+    cropped_h: int
+    cropped_w: int
+    target_size: int
+    scale: float
+    resized_h: int
+    resized_w: int
+    pad_x0: int
+    pad_y0: int
+    body_mask_canvas: np.ndarray              # (target_size, target_size) bool
+
+    def to_analysis_box_dict(self) -> Dict[str, int]:
+        x0, y0, x1, y1 = self.analysis_box
+        return {"x0": int(x0), "y0": int(y0), "x1": int(x1), "y1": int(y1)}
 
 
 def _to_grayscale_u8(image_input: Union[str, Path, bytes, Image.Image, np.ndarray]) -> np.ndarray:
@@ -39,7 +63,10 @@ def _to_grayscale_u8(image_input: Union[str, Path, bytes, Image.Image, np.ndarra
     raise ValueError(f"Unsupported image type: {type(image_input)}")
 
 
-def strip_uniform_borders(gray: np.ndarray) -> Tuple[np.ndarray, float]:
+def strip_uniform_borders(
+    gray: np.ndarray,
+    return_box: bool = False,
+) -> Union[Tuple[np.ndarray, float], Tuple[np.ndarray, float, Tuple[int, int, int, int]]]:
     """
     Removes uniform outer padding/borders (black, gray, or white web margins)
     and estimates the exterior corner background intensity.
@@ -92,8 +119,12 @@ def strip_uniform_borders(gray: np.ndarray) -> Tuple[np.ndarray, float]:
                 cropped[-p2:, -p2:].ravel(),
             ])
             bg_val = float(np.median(c2))
+            if return_box:
+                return cropped, bg_val, (x0, y0, x1, y1)
             return cropped, bg_val
 
+    if return_box:
+        return gray, bg_val, (0, 0, w, h)
     return gray, bg_val
 
 
@@ -143,12 +174,19 @@ def extract_filled_body_mask(gray: np.ndarray, bg_val: float) -> np.ndarray:
     return mask > 0
 
 
-def crop_to_mask(arr: np.ndarray, mask: np.ndarray, margin_frac: float = 0.03) -> Tuple[np.ndarray, np.ndarray]:
+def crop_to_mask(
+    arr: np.ndarray,
+    mask: np.ndarray,
+    margin_frac: float = 0.03,
+    return_box: bool = False,
+) -> Union[Tuple[np.ndarray, np.ndarray], Tuple[np.ndarray, np.ndarray, Tuple[int, int, int, int]]]:
     """Tightly crops grayscale image & mask around the thoracic body bounding box."""
     ys, xs = np.where(mask)
-    if len(ys) < 100:
-        return arr, mask
     h, w = arr.shape
+    if len(ys) < 100:
+        if return_box:
+            return arr, mask, (0, 0, w, h)
+        return arr, mask
     y0, y1 = int(ys.min()), int(ys.max()) + 1
     x0, x1 = int(xs.min()), int(xs.max()) + 1
     my = max(2, int((y1 - y0) * margin_frac))
@@ -156,11 +194,19 @@ def crop_to_mask(arr: np.ndarray, mask: np.ndarray, margin_frac: float = 0.03) -
     y0, y1 = max(0, y0 - my), min(h, y1 + my)
     x0, x1 = max(0, x0 - mx), min(w, x1 + mx)
     if (y1 - y0) < 48 or (x1 - x0) < 48:
+        if return_box:
+            return arr, mask, (0, 0, w, h)
         return arr, mask
+    if return_box:
+        return arr[y0:y1, x0:x1], mask[y0:y1, x0:x1], (x0, y0, x1, y1)
     return arr[y0:y1, x0:x1], mask[y0:y1, x0:x1]
 
 
-def pad_and_resize_square(img_rgb: np.ndarray, size: int = 288) -> np.ndarray:
+def pad_and_resize_square(
+    img_rgb: np.ndarray,
+    size: int = 288,
+    return_geometry: bool = False,
+) -> Union[np.ndarray, Tuple[np.ndarray, Tuple[float, int, int, int, int]]]:
     """Aspect-preserving black-padded square resize."""
     h, w = img_rgb.shape[:2]
     scale = float(size) / float(max(h, w))
@@ -173,28 +219,38 @@ def pad_and_resize_square(img_rgb: np.ndarray, size: int = 288) -> np.ndarray:
     y0 = (size - nh) // 2
     x0 = (size - nw) // 2
     canvas[y0:y0 + nh, x0:x0 + nw] = resized
+    if return_geometry:
+        return canvas, (scale, nh, nw, x0, y0)
     return canvas
+
+
+def _pad_and_resize_mask(mask: np.ndarray, size: int, nh: int, nw: int, x0: int, y0: int) -> np.ndarray:
+    resized = cv2.resize(mask.astype(np.uint8) * 255, (nw, nh), interpolation=cv2.INTER_NEAREST)
+    canvas = np.zeros((size, size), dtype=np.uint8)
+    canvas[y0:y0 + nh, x0:x0 + nw] = resized
+    return canvas > 0
 
 
 def preprocess_ct_3ch(
     image_input: Union[str, Path, bytes, Image.Image, np.ndarray],
     target_size: int = 288,
     return_preview: bool = False,
-) -> np.ndarray:
+    return_transform: bool = False,
+) -> Union[np.ndarray, Tuple[np.ndarray, PreprocessTransform]]:
     """
     Canonical scanner-invariant axial CT preprocessing -> (target_size, target_size, 3) uint8.
-    Steps:
-      1. Strip uniform outer black/gray/white borders
-      2. Segment & fill thoracic body silhouette (excluding exterior background)
-      3. Crop tightly to thorax bounding box
-      4. Robust body-masked intensity normalization (p2 -> 0, p90 -> 210)
-      5. Build 3-channel medical tensor: [NormCT, CLAHE(NormCT), LungWindow(NormCT)]
-      6. Aspect-preserving square pad & resize
+    When return_transform=True, also returns a PreprocessTransform recording exact geometry
+    for inverse-mapping heatmaps back into original uploaded pixel coordinates.
     """
     gray = _to_grayscale_u8(image_input)
-    stripped, bg_val = strip_uniform_borders(gray)
+    orig_h, orig_w = gray.shape
+    stripped, bg_val, strip_box = strip_uniform_borders(gray, return_box=True)
     mask = extract_filled_body_mask(stripped, bg_val)
-    cropped, cropped_mask = crop_to_mask(stripped, mask, margin_frac=0.03)
+    cropped, cropped_mask, crop_box = crop_to_mask(stripped, mask, margin_frac=0.03, return_box=True)
+
+    sx0, sy0, _, _ = strip_box
+    cx0, cy0, cx1, cy1 = crop_box
+    analysis_box = (sx0 + cx0, sy0 + cy0, sx0 + cx1, sy0 + cy1)
 
     # Check if image looks truly inverted (rare; white/light air background inside lungs is NOT
     # touched because extract_filled_body_mask already separated exterior border).
@@ -214,7 +270,18 @@ def preprocess_ct_3ch(
     norm_u8 = np.where(cropped_mask, norm, 0.0).astype(np.uint8)
 
     if return_preview:
-        return pad_and_resize_square(np.stack([norm_u8, norm_u8, norm_u8], axis=-1), target_size)
+        preview, (scale, nh, nw, px0, py0) = pad_and_resize_square(
+            np.stack([norm_u8, norm_u8, norm_u8], axis=-1), target_size, return_geometry=True
+        )
+        if return_transform:
+            bm_canvas = _pad_and_resize_mask(cropped_mask, target_size, nh, nw, px0, py0)
+            return preview, PreprocessTransform(
+                orig_h=orig_h, orig_w=orig_w, strip_box=strip_box, crop_box=crop_box,
+                analysis_box=analysis_box, cropped_h=cropped.shape[0], cropped_w=cropped.shape[1],
+                target_size=target_size, scale=scale, resized_h=nh, resized_w=nw,
+                pad_x0=px0, pad_y0=py0, body_mask_canvas=bm_canvas,
+            )
+        return preview
 
     # Channel 1: CLAHE inside body (sharpens GGO, spiculation, fine bronchial structure)
     clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
@@ -225,4 +292,13 @@ def preprocess_ct_3ch(
     ch2 = np.where(cropped_mask, ch2_f, 0.0).astype(np.uint8)
 
     stacked = np.stack([norm_u8, ch1, ch2], axis=-1)
-    return pad_and_resize_square(stacked, target_size)
+    canvas, (scale, nh, nw, px0, py0) = pad_and_resize_square(stacked, target_size, return_geometry=True)
+    if return_transform:
+        bm_canvas = _pad_and_resize_mask(cropped_mask, target_size, nh, nw, px0, py0)
+        return canvas, PreprocessTransform(
+            orig_h=orig_h, orig_w=orig_w, strip_box=strip_box, crop_box=crop_box,
+            analysis_box=analysis_box, cropped_h=cropped.shape[0], cropped_w=cropped.shape[1],
+            target_size=target_size, scale=scale, resized_h=nh, resized_w=nw,
+            pad_x0=px0, pad_y0=py0, body_mask_canvas=bm_canvas,
+        )
+    return canvas

@@ -1,0 +1,90 @@
+[
+  {
+    "sample": "adenocarcinoma.png",
+    "prediction": "Adenocarcinoma",
+    "method": "gradcam",
+    "target": {
+      "head": "head_binary",
+      "class": "Malignant",
+      "requested": "auto",
+      "probability": 0.948268
+    },
+    "raw_peak": 0.044096,
+    "lung_focus": {
+      "score": 0.3617,
+      "lung_area_fraction": 0.2235,
+      "quality": "ok",
+      "reason": "passed",
+      "num_components": 2,
+      "approximate": true
+    },
+    "latency_ms": 6559,
+    "overlay_saved": "reports\\gradcam_samples\\adenocarcinoma_overlay_gradcam.png"
+  },
+  {
+    "sample": "large_cell.png",
+    "prediction": "Large Cell Carcinoma",
+    "method": "gradcam",
+    "target": {
+      "head": "head_binary",
+      "class": "Malignant",
+      "requested": "auto",
+      "probability": 0.949511
+    },
+    "raw_peak": 0.034148,
+    "lung_focus": {
+      "score": 0.3342,
+      "lung_area_fraction": 0.3142,
+      "quality": "ok",
+      "reason": "passed",
+      "num_components": 1,
+      "approximate": true
+    },
+    "latency_ms": 117,
+    "overlay_saved": "reports\\gradcam_samples\\large_cell_overlay_gradcam.png"
+  },
+  {
+    "sample": "normal_lung.png",
+    "prediction": "Normal (Healthy Lung)",
+    "method": "gradcam",
+    "target": {
+      "head": "head_binary",
+      "class": "Normal",
+      "requested": "auto",
+      "probability": 0.992
+    },
+    "raw_peak": 0.070942,
+    "lung_focus": {
+      "score": 0.6988,
+      "lung_area_fraction": 0.2612,
+      "quality": "ok",
+      "reason": "passed",
+      "num_components": 2,
+      "approximate": true
+    },
+    "latency_ms": 105,
+    "overlay_saved": "reports\\gradcam_samples\\normal_lung_overlay_gradcam.png"
+  },
+  {
+    "sample": "squamous_cell.png",
+    "prediction": "Squamous Cell Carcinoma",
+    "method": "gradcam",
+    "target": {
+      "head": "head_binary",
+      "class": "Malignant",
+      "requested": "auto",
+      "probability": 0.944439
+    },
+    "raw_peak": 0.05735,
+    "lung_focus": {
+      "score": 0.1767,
+      "lung_area_fraction": 0.2941,
+      "quality": "ok",
+      "reason": "passed",
+      "num_components": 2,
+      "approximate": true
+    },
+    "latency_ms": 138,
+    "overlay_saved": "reports\\gradcam_samples\\squamous_cell_overlay_gradcam.png"
+  }
+]

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { DocumentIcon, CloseIcon, PrintIcon } from "@/components/Icons";
-import { PredictionResult, ActiveScan, ClinicianUser } from "@/types/medical";
+import { PredictionResult, ActiveScan, ClinicianUser, ExplainResult } from "@/types/medical";
 
 interface ReportModalProps {
   isOpen: boolean;
@@ -10,6 +10,7 @@ interface ReportModalProps {
   result: PredictionResult | null;
   scan: ActiveScan | null;
   user: ClinicianUser;
+  explainResult?: ExplainResult | null;
 }
 
 export const ReportModal: React.FC<ReportModalProps> = ({
@@ -17,7 +18,8 @@ export const ReportModal: React.FC<ReportModalProps> = ({
   onClose,
   result,
   scan,
-  user
+  user,
+  explainResult
 }) => {
   if (!isOpen) return null;
 
@@ -195,6 +197,37 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                           )}
                         </>
                       )}
+                    </div>
+                  </div>
+                )}
+
+                {explainResult && (
+                  <div>
+                    <h3 className="report-section-title">
+                      Model Attention (ConvNeXt-Tiny &bull; {explainResult.method === "layercam" ? "LayerCAM" : "Grad-CAM"})
+                    </h3>
+                    <div className="report-attention-card">
+                      <div className="report-attention-grid">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={explainResult.overlay_png_b64}
+                          alt={`ConvNeXt-Tiny ${explainResult.method} attention overlay`}
+                          className="report-attention-thumb"
+                        />
+                        <div className="report-attention-details">
+                          <p style={{ margin: "0 0 6px 0" }}>
+                            <strong>Attribution:</strong> Heatmap from ConvNeXt-Tiny, one of three ensemble members (40% of the vote). Target: {explainResult.target.class} ({explainResult.target.head}, {(explainResult.target.probability * 100).toFixed(1)}%).
+                          </p>
+                          {explainResult.lung_focus.quality === "ok" && explainResult.lung_focus.score !== null && (
+                            <p style={{ margin: "0 0 6px 0" }}>
+                              <strong>Approximate lung focus:</strong> {(explainResult.lung_focus.score * 100).toFixed(1)}% (lung area baseline {(explainResult.lung_focus.lung_area_fraction * 100).toFixed(1)}%, classical threshold mask).
+                            </p>
+                          )}
+                          <p style={{ margin: 0, color: "#94b8cc", fontSize: 11 }}>
+                            Not a lesion segmentation and not diagnostic evidence. It shows where this model&apos;s score is most sensitive. Research use only.
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}

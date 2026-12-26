@@ -8,12 +8,13 @@ import { ReportModal } from "@/components/ReportModal";
 import DarkVeil from "@/components/DarkVeil/DarkVeil";
 import WarpText from "@/components/WarpText";
 import GlassSurface from "@/components/GlassSurface/GlassSurface";
-import { PredictionResult, ActiveScan } from "@/types/medical";
+import { PredictionResult, ActiveScan, ExplainResult } from "@/types/medical";
 
 export default function Home() {
   // Start with no active scan — DiagnosticStudio will show pre-upload state
   const [activeScan, setActiveScan] = useState<ActiveScan | null>(null);
   const [result, setResult] = useState<PredictionResult | null>(null);
+  const [explainResult, setExplainResult] = useState<ExplainResult | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
   return (
@@ -32,6 +33,8 @@ export default function Home() {
             setResult={setResult}
             activeScan={activeScan}
             setActiveScan={setActiveScan}
+            explainResult={explainResult}
+            setExplainResult={setExplainResult}
           />
         </div>
       </section>
@@ -112,7 +115,8 @@ export default function Home() {
       <ReportModal 
         isOpen={reportOpen}
         result={result} 
-        scan={activeScan} 
+        scan={activeScan}
+        explainResult={explainResult}
         user={{
           name: "Dr. S. Mukherjee, MD",
           role: "Chief of Thoracic Radiology & Oncology",

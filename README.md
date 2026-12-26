@@ -15,7 +15,7 @@
   <b>An end-to-end medical deep learning platform featuring scanner-invariant CT preprocessing, a 2-tier Out-of-Distribution (OOD) modality gatekeeper, and a multi-task Vision Transformer + ConvNet ensemble for axial chest CT analysis.</b>
 </p>
 
-[What's New in V2](#whats-new-in-v2) · [Architecture](#system-architecture) · [Diagnostic Classes](#diagnostic-categories) · [Benchmarks](#clinical-benchmarks) · [Confidence & Triage](#confidence-triage) · [Quickstart](#quickstart) · [Repository Structure](#repository-structure)
+[What's New in V2](#whats-new-in-v2) · [Architecture](#system-architecture) · [Diagnostic Classes](#diagnostic-categories) · [Benchmarks](#clinical-benchmarks) · [Confidence & Triage](#confidence-triage) · [Explainability](#explainability-grad-cam) · [Quickstart](#quickstart) · [Repository Structure](#repository-structure)
 
 ---
 
@@ -147,6 +147,27 @@ See [`docs/confidence_triage.md`](docs/confidence_triage.md), [`docs/DECISIONS_c
 
 ---
 
+<a id="explainability-grad-cam"></a>
+
+## 🔍 Explainability (Grad-CAM)
+
+After `/api/predict` finishes, the frontend asynchronously calls **`POST /api/explain`** (proxied via `/api/explain` in Next.js) to render a relative **Model attention** heatmap from **`ConvNeXt-Tiny` (40% of the Tri-Ensemble vote)** on the canonical non-TTA preprocessed view (`Grad-CAM` default on `stages[3]` `9×9`; `LayerCAM` on `stages[2]` `18×18` under **Advanced**). See [`docs/gradcam.md`](docs/gradcam.md) and [`docs/DECISIONS_gradcam.md`](docs/DECISIONS_gradcam.md) for full details.
+
+**Honest held-out validation summary (`n = 200` test images, `0` train/val overlap — [`reports/gradcam_validation.json`](reports/gradcam_validation.json)):**
+- **Model dependence (randomization sanity check, `n = 56`):** Passed via Spearman rank correlation inside the body mask (`Grad-CAM` drops to `0.02044` after randomizing heads and `-0.05102` after full randomization; `LayerCAM` drops to `0.18431` → `-0.10461`).
+- **Deletion faithfulness (0–50% body-mask pixels replaced with body mean):** **Failed vs. random.** `Grad-CAM` AUC = `0.84997` and `LayerCAM` AUC = `0.87048`, compared with `0.49791` for 5-seed random deletion (beats random on only `28.0%` / `33.5%` of images). `Grad-CAM` stays default because it beat `LayerCAM` on paired deletion AUC (`-0.02051`, 95% CI `[-0.03202, -0.00901]`).
+- **Approximate lung focus (`136` `ok` / `64` `low`-quality classical masks; baseline area `0.18951`):** `Grad-CAM` averaged `0.18917` (`0.9532×` baseline, and `0.13033` vs `0.19157` on `iqoth:Malignant`), indicating **chest-wall/shoulder sensitivity persists** despite body masking. `LayerCAM` averaged `0.29542` (`1.56195×` baseline, above baseline on `79.41%` of `ok` scans).
+- **Important caveat:** Heatmaps are **not** lesion segmentations and **not** diagnostic evidence; they only reflect relative sensitivity of `ConvNeXt-Tiny` within each scan.
+
+### API Endpoints
+- `GET  /api/health` — engine status, active backbones, `triage_available`, `triage_config_version`, `triage_state_counts`, and `explain_available` flags
+- `GET  /api/samples` — curated sample CT scan metadata
+- `POST /api/validate` — 2-tier OOD modality gatekeeper (`200` or `422`)
+- `POST /api/predict` — Tri-Ensemble 4-class prediction with 5-view TTA + additive `confidence_triage` (`200` or `422`)
+- `POST /api/explain` — `ConvNeXt-Tiny` Grad-CAM / LayerCAM overlay (`target`, `method`, `predicted_class`; `200`, `422` gatekeeper pass-through, or `500 EXPLAIN_FAILED`)
+
+---
+
 <a id="repository-structure"></a>
 
 ## 📑 Repository Structure
@@ -159,8 +180,9 @@ Tech-Arch-Warriors/
 │   └── public/samples/                # Sample axial CT scans
 │
 ├── backend/                           # V2 Inference API Server & Preprocessing
-│   ├── api_server.py                  # REST server (Port 8001): /api/health, /api/validate, /api/predict
+│   ├── api_server.py                  # REST server (Port 8001): /api/health, /api/validate, /api/predict, /api/explain
 │   ├── confidence/                    # Uncertainty signals, calibration & triage rule (v1.0.0)
+│   ├── explain/                       # ConvNeXt-Tiny Grad-CAM / LayerCAM, approx. lung mask & rendering
 │   ├── v2_ensemble.py                 # V2 PyTorch Multi-Task Tri-Ensemble + Frozen DINOv2 Gatekeeper
 │   ├── ct_preprocess.py               # Scanner-invariant border strip + body mask + 3-channel windowing
 │   ├── validator.py                   # Tier 1 pixel/geometry/blank heuristics & ScanValidationError

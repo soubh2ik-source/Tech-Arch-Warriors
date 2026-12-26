@@ -24,11 +24,13 @@ import {
   SampleScan,
   ValidationErrorPayload,
   ValidationResult,
-  ConfidenceTriagePayload
+  ConfidenceTriagePayload,
+  ExplainResult
 } from "@/types/medical";
 import { SAMPLE_SCANS, CLINICAL_PROFILES } from "@/lib/constants";
 import { requestPrediction, validateScan, ModalityValidationError } from "@/lib/inferenceClient";
 import { ConfidencePanel } from "@/components/ConfidencePanel";
+import { ModelAttentionPanel } from "@/components/ModelAttentionPanel";
 import triagePublicData from "@/data/confidence_triage_public.json";
 
 const DEV_FIXTURES: Record<"confident" | "review_recommended" | "refer_to_radiologist", ConfidenceTriagePayload> = {
@@ -206,6 +208,8 @@ interface DiagnosticStudioProps {
   setResult: (res: PredictionResult | null) => void;
   activeScan: ActiveScan | null;
   setActiveScan: (scan: ActiveScan | null) => void;
+  explainResult: ExplainResult | null;
+  setExplainResult: (val: ExplainResult | null) => void;
 }
 
 interface DefaultClinicalView {
@@ -290,7 +294,9 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
   result,
   setResult,
   activeScan,
-  setActiveScan
+  setActiveScan,
+  explainResult,
+  setExplainResult
 }) => {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [hasUploaded, setHasUploaded] = useState(false);
@@ -401,6 +407,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
 
     setValidationState("VALID_READY");
     setValidationError(null);
+    setExplainResult(null);
     setIsAnalyzing(true);
     try {
       const res = await requestPrediction(sample.path, sample);
@@ -518,6 +525,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     setPanelsVisible(false);
     setActiveScan(null);
     setResult(null);
+    setExplainResult(null);
     setValidationState("IDLE");
     setValidationError(null);
 
@@ -544,6 +552,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     setValidationState("VALIDATING");
     setValidationError(null);
     setResult(null);
+    setExplainResult(null);
 
     // Stage A: Client-Side Instant Pre-Flight Check (< 5ms)
     const preflight = await runClientPreFlightCheck(fileEntry.file);
@@ -636,6 +645,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     if (!activeScan || isAnalyzing || validationState === "REJECTED") return;
     setIsAnalyzing(true);
     setValidationState("ANALYZING");
+    setExplainResult(null);
     try {
       const res = await requestPrediction(activeScan.dataUrl, activeScan.isSample ? activeScan.meta : null);
       setResult(res);
@@ -645,6 +655,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
         setValidationState("REJECTED");
         setValidationError(err.errorPayload);
         setResult(null);
+        setExplainResult(null);
       } else {
         console.error("Analysis execution error:", err);
       }
@@ -1212,6 +1223,15 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
         {/* COLUMN 3: Diagnosis + Probability */}
         {diagnosisPanel}
       </div>
+
+      {/* Asynchronous Model Attention (Grad-CAM / LayerCAM) Panel */}
+      <ModelAttentionPanel
+        activeScan={activeScan}
+        result={result}
+        explainResult={explainResult}
+        setExplainResult={setExplainResult}
+        visible={Boolean(result && validationState === "COMPLETE")}
+      />
     </div>
   );
 };

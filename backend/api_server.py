@@ -626,6 +626,7 @@ class MedicalApiHandler(BaseHTTPRequestHandler):
                     "densenet": "densenet" in LOADED_MODELS,
                 },
                 "total_backbones_active": len(LOADED_MODELS),
+                "total_backbones_active": len(LOADED_MODELS),
                 "triage_available": bool(V2_ENGINE is not None and getattr(V2_ENGINE, "triage_config", None) is not None),
                 "triage_config_version": (
                     V2_ENGINE.triage_config.get("version")
@@ -633,6 +634,7 @@ class MedicalApiHandler(BaseHTTPRequestHandler):
                     else None
                 ),
                 "triage_state_counts": dict(TRIAGE_STATE_COUNTS),
+                "explain_available": bool(V2_ENGINE is not None and getattr(V2_ENGINE, "explainer", None) is not None),
                 "benchmark_accuracy": (
                     f"{V2_ENGINE.calibration.get('test_metrics', {}).get('combined_binary_acc', 0.99)*100:.2f}% cross-hospital"
                     if V2_ENGINE is not None else "90.16%"
@@ -784,6 +786,69 @@ class MedicalApiHandler(BaseHTTPRequestHandler):
             except Exception as e:
                 self._set_headers(500)
                 self.wfile.write(json.dumps({"error": str(e)}).encode("utf-8"))
+        elif clean_path in ("/api/explain", "/explain"):
+            try:
+                content_length = int(self.headers.get("Content-Length", 0))
+                body = self.rfile.read(content_length)
+                data = json.loads(body.decode("utf-8"))
+
+                img_bytes = self._extract_image_bytes(data)
+
+                # Tier 1 Heuristics (identical gatekeeper as /api/predict)
+                arr_norm, t1_telem = validate_axial_ct_heuristics(img_bytes)
+
+                # Tier 2 Manifold & Entropy Gate
+                if V2_ENGINE is not None:
+                    ok_ood, t2_telem = V2_ENGINE.check_ood_dinov2(img_bytes)
+                    if not ok_ood:
+                        raise ScanValidationError(
+                            code="OUT_OF_DISTRIBUTION_ANATOMY",
+                            title="Non-Lung Anatomical Structure",
+                            message=(
+                                f"Extracted anatomical features deviate significantly from thoracic CT manifold "
+                                f"(cosine_similarity={t2_telem['cosine_similarity']:.4f} < {t2_telem['ood_threshold']:.3f} threshold). "
+                                "Scans of other anatomical regions (e.g., brain, abdomen) are rejected."
+                            ),
+                            telemetry=t2_telem,
+                        )
+                elif DUAL_XCEPTION_MODEL is not None and CENTROID_VECTOR is not None:
+                    validate_ct_manifold_and_predict(DUAL_XCEPTION_MODEL, CENTROID_VECTOR, arr_norm)
+
+                if V2_ENGINE is None or getattr(V2_ENGINE, "explainer", None) is None:
+                    raise RuntimeError("ConvNeXt-Tiny explainer is not available on this server.")
+
+                target = data.get("target") or "auto"
+                method = data.get("method") or None
+                predicted_class = data.get("predicted_class") or None
+                palette = data.get("palette") or "turbo"
+                raw_alpha = data.get("alpha", 0.45)
+                try:
+                    alpha = float(raw_alpha)
+                except (TypeError, ValueError):
+                    alpha = 0.45
+
+                result = V2_ENGINE.explain(
+                    img_bytes,
+                    target=target,
+                    method=method,
+                    predicted_class=predicted_class,
+                    palette=palette,
+                    alpha=alpha,
+                )
+                self._set_headers(200)
+                self.wfile.write(json.dumps(result).encode("utf-8"))
+            except ScanValidationError as e:
+                print(f"[Gatekeeper 422] /api/explain -> {e.code} | {e.telemetry}")
+                self._set_headers(422)
+                self.wfile.write(json.dumps(e.to_dict()).encode("utf-8"))
+            except Exception as e:
+                self._set_headers(500)
+                self.wfile.write(json.dumps({
+                    "error": {
+                        "code": "EXPLAIN_FAILED",
+                        "message": str(e),
+                    }
+                }).encode("utf-8"))
         else:
             self._set_headers(404)
             self.wfile.write(json.dumps({"error": "Unknown POST endpoint"}).encode("utf-8"))

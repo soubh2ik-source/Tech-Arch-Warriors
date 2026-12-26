@@ -5,7 +5,7 @@ import { Header } from "@/components/Header";
 import { DiagnosticStudio } from "@/components/DiagnosticStudio";
 import { ReportModal } from "@/components/ReportModal";
 import { AuthModal } from "@/components/AuthModal";
-import { PredictionResult, ActiveScan, ClinicianUser } from "@/types/medical";
+import { PredictionResult, ActiveScan, ClinicianUser, ExplainResult } from "@/types/medical";
 import { SAMPLE_SCANS } from "@/lib/constants";
 
 export default function AnalysisPage() {
@@ -27,6 +27,7 @@ export default function AnalysisPage() {
   });
 
   const [result, setResult] = useState<PredictionResult | null>(null);
+  const [explainResult, setExplainResult] = useState<ExplainResult | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
 
@@ -49,6 +50,8 @@ export default function AnalysisPage() {
           setResult={setResult}
           activeScan={activeScan}
           setActiveScan={setActiveScan}
+          explainResult={explainResult}
+          setExplainResult={setExplainResult}
         />
       </main>
 
@@ -58,6 +61,7 @@ export default function AnalysisPage() {
         result={result}
         scan={activeScan}
         user={user}
+        explainResult={explainResult}
       />
 
       <AuthModal 
