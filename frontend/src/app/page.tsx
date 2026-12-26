@@ -8,13 +8,14 @@ import { ReportModal } from "@/components/ReportModal";
 import DarkVeil from "@/components/DarkVeil/DarkVeil";
 import WarpText from "@/components/WarpText";
 import GlassSurface from "@/components/GlassSurface/GlassSurface";
-import { PredictionResult, ActiveScan, ExplainResult } from "@/types/medical";
+import { PredictionResult, ActiveScan, ExplainResult, BenignCheckPayload } from "@/types/medical";
 
 export default function Home() {
   // Start with no active scan — DiagnosticStudio will show pre-upload state
   const [activeScan, setActiveScan] = useState<ActiveScan | null>(null);
   const [result, setResult] = useState<PredictionResult | null>(null);
   const [explainResult, setExplainResult] = useState<ExplainResult | null>(null);
+  const [devBenignOverride, setDevBenignOverride] = useState<BenignCheckPayload | null | undefined>(undefined);
   const [reportOpen, setReportOpen] = useState(false);
 
   return (
@@ -35,6 +36,7 @@ export default function Home() {
             setActiveScan={setActiveScan}
             explainResult={explainResult}
             setExplainResult={setExplainResult}
+            onDevBenignChange={setDevBenignOverride}
           />
         </div>
       </section>
@@ -117,6 +119,7 @@ export default function Home() {
         result={result} 
         scan={activeScan}
         explainResult={explainResult}
+        benignCheckOverride={process.env.NODE_ENV !== "production" ? devBenignOverride : undefined}
         user={{
           name: "Dr. S. Mukherjee, MD",
           role: "Chief of Thoracic Radiology & Oncology",

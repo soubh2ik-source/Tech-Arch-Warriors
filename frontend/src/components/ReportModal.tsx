@@ -2,7 +2,7 @@
 
 import React from "react";
 import { DocumentIcon, CloseIcon, PrintIcon } from "@/components/Icons";
-import { PredictionResult, ActiveScan, ClinicianUser, ExplainResult } from "@/types/medical";
+import { PredictionResult, ActiveScan, ClinicianUser, ExplainResult, BenignCheckPayload } from "@/types/medical";
 
 interface ReportModalProps {
   isOpen: boolean;
@@ -11,6 +11,7 @@ interface ReportModalProps {
   scan: ActiveScan | null;
   user: ClinicianUser;
   explainResult?: ExplainResult | null;
+  benignCheckOverride?: BenignCheckPayload | null;
 }
 
 export const ReportModal: React.FC<ReportModalProps> = ({
@@ -19,11 +20,13 @@ export const ReportModal: React.FC<ReportModalProps> = ({
   result,
   scan,
   user,
-  explainResult
+  explainResult,
+  benignCheckOverride
 }) => {
   if (!isOpen) return null;
 
   const isMalignant = result?.prediction.toLowerCase().includes("carcinoma");
+  const effectiveBenign = benignCheckOverride !== undefined ? benignCheckOverride : result?.benign_check;
 
   const handlePrint = () => {
     window.print();
@@ -201,25 +204,25 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                   </div>
                 )}
 
-                {result.benign_check && result.benign_check.mode !== "off" && (
+                {effectiveBenign && effectiveBenign.mode !== "off" && (
                   <div>
                     <h3 className="report-section-title">
-                      Benign Nodule Check (Experimental){result.benign_check.demo ? " — DEMO (not validated)" : ""}
+                      Benign Nodule Check (Experimental){effectiveBenign.demo ? " — DEMO (not validated)" : ""}
                     </h3>
                     <div className="report-benign-card">
                       <p style={{ margin: "0 0 6px 0", fontSize: 12, color: "#e8f4f8" }}>
                         <strong>Status:</strong>{" "}
-                        {result.benign_check.flagged ? "Possible benign pattern" : "Not flagged as benign pattern"}
+                        {effectiveBenign.flagged ? "Possible benign pattern" : "Not flagged as benign pattern"}
                         {" "}&bull;{" "}
                         <strong>Scores (uncalibrated):</strong>{" "}
-                        Normal {(result.benign_check.scores.normal * 100).toFixed(1)} / Benign {(result.benign_check.scores.benign * 100).toFixed(1)} / Malignant {(result.benign_check.scores.malignant * 100).toFixed(1)}
+                        Normal {(effectiveBenign.scores.normal * 100).toFixed(1)} / Benign {(effectiveBenign.scores.benign * 100).toFixed(1)} / Malignant {(effectiveBenign.scores.malignant * 100).toFixed(1)}
                         {" "}&bull;{" "}
-                        <strong>Agreement with main:</strong> {result.benign_check.agreement_with_main}
+                        <strong>Agreement with main:</strong> {effectiveBenign.agreement_with_main}
                       </p>
                       <p style={{ margin: "0 0 4px 0", fontSize: 11.5, color: "#cbd5e1" }}>
-                        Validated on {result.benign_check.evidence.benign_patients_validated} benign patients ({result.benign_check.evidence.benign_slices_validated} slices) from {result.benign_check.evidence.hospital_count === 1 ? "one hospital" : `${result.benign_check.evidence.hospital_count} hospitals`} ({result.benign_check.evidence.source}).
+                        Validated on {effectiveBenign.evidence.benign_patients_validated} benign patients ({effectiveBenign.evidence.benign_slices_validated} slices) from {effectiveBenign.evidence.hospital_count === 1 ? "one hospital" : `${effectiveBenign.evidence.hospital_count} hospitals`} ({effectiveBenign.evidence.source}).
                       </p>
-                      {result.benign_check.agreement_with_main === "conflict" && (
+                      {effectiveBenign.agreement_with_main === "conflict" && (
                         <p style={{ margin: "4px 0", fontSize: 11.5, color: "#fbbf24", fontWeight: 700 }}>
                           The two checks disagree. Treat this scan as inconclusive and refer to a radiologist.
                         </p>

@@ -252,6 +252,7 @@ interface DiagnosticStudioProps {
   setActiveScan: (scan: ActiveScan | null) => void;
   explainResult: ExplainResult | null;
   setExplainResult: (val: ExplainResult | null) => void;
+  onDevBenignChange?: (val: BenignCheckPayload | null | undefined) => void;
 }
 
 interface DefaultClinicalView {
@@ -338,7 +339,8 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
   activeScan,
   setActiveScan,
   explainResult,
-  setExplainResult
+  setExplainResult,
+  onDevBenignChange
 }) => {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [hasUploaded, setHasUploaded] = useState(false);
@@ -1183,7 +1185,10 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                         key={m}
                         type="button"
                         className={`benign-dev-btn ${devBenignMode === m ? "is-active" : ""}`}
-                        onClick={() => setDevBenignMode(m)}
+                        onClick={() => {
+                          setDevBenignMode(m);
+                          onDevBenignChange?.(m === "live" ? undefined : DEV_BENIGN_FIXTURES[m]);
+                        }}
                       >
                         {m}
                       </button>
