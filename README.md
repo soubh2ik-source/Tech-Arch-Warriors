@@ -15,7 +15,7 @@
   <b>An end-to-end medical deep learning platform featuring scanner-invariant CT preprocessing, a 2-tier Out-of-Distribution (OOD) modality gatekeeper, and a multi-task Vision Transformer + ConvNet ensemble for axial chest CT analysis.</b>
 </p>
 
-[What's New in V2](#whats-new-in-v2) · [Architecture](#system-architecture) · [Diagnostic Classes](#diagnostic-categories) · [Benchmarks](#clinical-benchmarks) · [Confidence & Triage](#confidence-triage) · [Explainability](#explainability-grad-cam) · [Quickstart](#quickstart) · [Repository Structure](#repository-structure)
+[What's New in V2](#whats-new-in-v2) · [Architecture](#system-architecture) · [Diagnostic Classes](#diagnostic-categories) · [Benchmarks](#clinical-benchmarks) · [Confidence & Triage](#confidence-triage) · [Explainability](#explainability-grad-cam) · [Benign Check](#benign-nodule-check) · [Studio UI Updates](#studio-ui-updates) · [Quickstart](#quickstart) · [Repository Structure](#repository-structure)
 
 ---
 
@@ -81,7 +81,8 @@ flowchart TD
     M1 --> G["Cross-Hospital Binary + Subtype Fusion"]
     M2 --> G
     M3 --> G
-    G --> H["4-Class Diagnosis + Confidence + Telemetry"]
+    G --> H["4-Class Diagnosis + Confidence Triage<br/>+ Optional Benign Check (auto -> off)"]
+    H -.->|"Async (non-blocking)"| I["POST /api/explain<br/>(ConvNeXt-Tiny Grad-CAM / LayerCAM)"]
 ```
 
 ### Multi-Task Heads & Fusion
@@ -129,14 +130,26 @@ All V2 test scores are evaluated strictly on **held-out scan groups (`chest_ct`)
 
 ### Limitations & Clinical Disclaimer
 - Cross-hospital **binary detection (`Normal` vs `Malignant`)** jumped from `64.2%` to **`100.0%`** on unseen `IQ-OTH/NCCD` patients (`99.34%` combined), but **2D histological subtyping** (`Adenocarcinoma` vs `Squamous` vs `Large Cell`) remains harder (`63.16%` non-leaked accuracy, `Macro F1 = 69.44%`).
-- Benign pulmonary nodules are excluded from the strict `Normal vs Malignant` binary head during training. An experimental auxiliary benign nodule check (`head_iqoth`) was evaluated and **automatically kept `off`** after failing the evidence gate on held-out patients (see below).
+- Benign pulmonary nodules are excluded from the strict `Normal vs Malignant` binary head during training. An experimental auxiliary benign nodule check (`head_iqoth`) was evaluated and **automatically kept `off`** after failing the evidence gate on held-out patients (see [Benign Nodule Check](#benign-nodule-check) below).
 - No 2D image classifier guarantees `100%` accuracy on every arbitrary image from the internet. PulmoAI is strictly for research and decision support—not a substitute for certified radiological or histopathological diagnosis.
 
-### Benign Nodule Check (Experimental — Currently `auto → off`)
-- PulmoAI wraps the existing `head_iqoth` (`Normal / Benign / Malignant`, `40/40/20` weights, `VAL`-chosen threshold `0.70`) behind a strict 4-part evidence gate in [`backend/benign/`](backend/benign/) (see [`docs/benign_check.md`](docs/benign_check.md) and [`reports/benign_check.json`](reports/benign_check.json)).
-- **Sample sizes (one hospital: `IQ-OTH/NCCD`):** `10` train (`77` slices), `2` `VAL` (`16` slices), `3` `TEST` (`22` slices).
-- **Gate outcome: `FAILED` (`auto` resolved to `off`).** Held-out `TEST` benign one-vs-rest AUC was **`0.4838`** (slice-level; `0.5152` patient-level), failing the `>= 0.75` requirement. At threshold `0.70`, `TEST` benign recall was `1/22` (`4.545%`, `0/3` pts) with `8/74` (`10.811%`) healthy Normal slices falsely flagged benign, `0/97` (`0.0%`) Malignant→Benign, and `0/133` (`0.0%`) `chest_ct`→Benign. The main 4-class pipeline predicted `Normal (Healthy Lung)` on `22/22` held-out benign `TEST` slices.
-- Because the gate failed, `GET /api/health` reports `benign_mode: "off"`, `POST /api/predict` omits `benign_check`, and the UI hides the panel unless explicitly previewed with `BENIGN_CHECK_MODE=demo` (which displays a `"DEMO - not validated"` ribbon). Even when shown, a benign-looking pattern never rules out cancer and requires radiologist review.
+---
+
+<a id="benign-nodule-check"></a>
+
+## 🧪 Benign Nodule Check (Experimental — Currently `auto → off`)
+
+PulmoAI wraps the existing auxiliary **`head_iqoth`** (`Normal / Benign / Malignant`, `40/40/20` ensemble weights, 5-view TTA, `VAL`-chosen threshold `0.70`, zero extra forward passes) behind a strict 4-part evidence gate in [`backend/benign/`](backend/benign/). Outputs are uncalibrated **scores**, never "probability of benign". See [`docs/benign_check.md`](docs/benign_check.md), [`docs/DECISIONS_benign.md`](docs/DECISIONS_benign.md), and [`reports/benign_check.json`](reports/benign_check.json).
+
+- **Sample sizes (single hospital: `IQ-OTH/NCCD`):** Train `10` benign patients (`77` slices), `VAL` **`2` benign patients (`16` slices)**, `TEST` **`3` benign patients (`22` slices)** (`chest_ct` has `0` benign labels and is used as an other-domain false-flag check: `69` `VAL` / `133` `TEST` slices).
+- **4-part evidence gate outcome: `FAILED` (`auto` resolved to `off`).**
+  - Malignant → Benign flag rate `<= 5.0%` (`VAL` & `TEST`): **PASS** (`VAL: 0/71 = 0.0%`, `TEST: 0/97 = 0.0%`).
+  - Other-domain `chest_ct` → Benign flag rate `<= 5.0%` (`TEST`): **PASS** (`0/133 = 0.0%`; Normal `0/14`, Cancer `0/119`).
+  - Benign one-vs-rest AUC `>= 0.75` (`TEST`, slice-level): **FAIL** (**`0.4838`** slice-level; **`0.5152`** patient-level — vs. `VAL` `0.9639` slice / `1.0` patient on only `2` patients).
+  - Minimum `1` benign patient in `VAL` & `TEST`: **PASS** (`VAL: 2`, `TEST: 3`).
+- **Additional `TEST` findings at threshold `0.70`:** Benign recall was **`1/22` (`4.545%`, `0/3` pts)**; healthy Normal → Benign false flags reached **`8/74` (`10.811%`, `0/6` pts)**; every slice with benign score `>= 0.80` (`8/8`) was actually a healthy Normal slice. The main 4-class pipeline predicted `Normal (Healthy Lung)` on `22/22` held-out benign `TEST` slices (`16/16` on `VAL`).
+- **Degradation findings (`n = 40` held-out `TEST` slices, `8` rejected at baseline):** Mild Gaussian noise (`sigma = 15.0`) doubled false-benign flags from `4.55%` to `9.09%`; adding white padding (`0.0 → 0.40`) dropped gatekeeper rejections from `8 → 0`.
+- **Runtime behavior & Decision B2 triage hook:** Because the gate failed, `GET /api/health` reports `benign_mode: "off"`, `POST /api/predict` omits `benign_check`, and the UI hides the panel. When explicitly enabled via `BENIGN_CHECK_MODE=demo` (shows a `"DEMO - not validated"` ribbon) or if a future dataset passes the gate, a flagged benign pattern (`flagged === true`) escalates `confidence_triage.triage_state` from `"confident"` to `"review_recommended"` with reason code `BENIGN_PATTERN_CONFLICT` in `backend/api_server.py`. In development builds only, the `BENIGN DEV` bar (`live | off | consistent | conflict | demo`) previews all states in both the Diagnostic Studio and `ReportModal`. A benign-looking pattern never rules out cancer and always requires radiologist review.
 
 ---
 
@@ -166,11 +179,23 @@ After `/api/predict` finishes, the frontend asynchronously calls **`POST /api/ex
 - **Important caveat:** Heatmaps are **not** lesion segmentations and **not** diagnostic evidence; they only reflect relative sensitivity of `ConvNeXt-Tiny` within each scan.
 
 ### API Endpoints
-- `GET  /api/health` — engine status, active backbones, `triage_available`, `triage_config_version`, `triage_state_counts`, and `explain_available` flags
+- `GET  /api/health` — engine status, active backbones, `triage_available`, `triage_config_version`, `triage_state_counts`, `explain_available`, `benign_mode`, and `benign_config_version` flags
 - `GET  /api/samples` — curated sample CT scan metadata
 - `POST /api/validate` — 2-tier OOD modality gatekeeper (`200` or `422`)
-- `POST /api/predict` — Tri-Ensemble 4-class prediction with 5-view TTA + additive `confidence_triage` (`200` or `422`)
+- `POST /api/predict` — Tri-Ensemble 4-class prediction with 5-view TTA + additive `confidence_triage` (with Decision B2 `BENIGN_PATTERN_CONFLICT` escalation when active) + optional `benign_check` (omitted when `off`; `200` or `422`)
 - `POST /api/explain` — `ConvNeXt-Tiny` Grad-CAM / LayerCAM overlay (`target`, `method`, `predicted_class`; `200`, `422` gatekeeper pass-through, or `500 EXPLAIN_FAILED`)
+
+---
+
+<a id="studio-ui-updates"></a>
+
+## 🖥️ Diagnostic Studio, Report & Benchmarks Updates
+
+- **3-column Diagnostic Studio layout:** Moved **Probability Distribution** beneath **Upload CT Scan** in the left column, widened the left track (`350px`) with `repeat(4, minmax(0, 1fr))` and concise labels (`Adeno`, `Squamous`, `Large Cell`, `Normal`) to eliminate side clipping, and stretched all 3 columns (`align-items: stretch`) so their bottom edges align.
+- **Integrated diagnostic panels:** Added [`ConfidencePanel`](frontend/src/components/ConfidencePanel.tsx) (level bar, threshold markers, `"Why?"` breakdown, calm non-alarmist refer state), [`BenignCheckPanel`](frontend/src/components/BenignCheckPanel.tsx) (collapsible uncalibrated score bars, conflict banner, `"DEMO - not validated"` ribbon, hidden in `auto → off`), and [`ModelAttentionPanel`](frontend/src/components/ModelAttentionPanel.tsx) (non-blocking async fetch, client-side Turbo/Grayscale colorization, opacity slider `0–100%`, target selector, Advanced `Grad-CAM`/`LayerCAM` toggle, approximate lung-focus badge).
+- **Clinical Report Modal ([`ReportModal.tsx`](frontend/src/components/ReportModal.tsx)):** Now renders Consensus Finding, Multi-Class Probabilities, **Confidence & Triage Assessment**, **Benign Nodule Check (Experimental)** (when active on the API or previewed via the dev-only `BENIGN DEV` bar), and the **Model Attention** overlay thumbnail.
+- **Benchmarks View ([`BenchmarksView.tsx`](frontend/src/components/BenchmarksView.tsx)):** Added **Trust and Reliability** ([`TrustReliabilitySection.tsx`](frontend/src/components/TrustReliabilitySection.tsx)) and **Benign Class Check (Experimental • Single Hospital)** ([`BenignBenchmarksSection.tsx`](frontend/src/components/BenignBenchmarksSection.tsx)) subsections rendered directly from `frontend/src/data/*_public.json` (no hardcoded values).
+- **Branch-merge fixes:** Removed a stray closing brace in `globals.css` after combining feature branches (`3f7ac43`) and mirrored dev-only `BENIGN DEV` preview selections into `ReportModal` (`cbe2597`).
 
 ---
 
@@ -181,34 +206,49 @@ After `/api/predict` finishes, the frontend asynchronously calls **`POST /api/ex
 ```text
 Tech-Arch-Warriors/
 ├── frontend/                          # Next.js 16 Clinical Diagnostic Studio
-│   ├── src/app/                       # App Router pages & /api/validate, /api/predict proxies
-│   ├── src/components/                # DiagnosticStudio, Hero, Benchmarks, ReportModal
+│   ├── src/app/                       # App Router pages & /api/validate, /api/predict, /api/explain proxies
+│   ├── src/components/                # DiagnosticStudio, ConfidencePanel, BenignCheckPanel, ModelAttentionPanel,
+│   │                                  # TrustReliabilitySection, BenignBenchmarksSection, BenchmarksView, ReportModal
+│   ├── src/data/                      # Slim generated JSONs (confidence_triage_public.json, benign_check_public.json)
 │   └── public/samples/                # Sample axial CT scans
 │
 ├── backend/                           # V2 Inference API Server & Preprocessing
 │   ├── api_server.py                  # REST server (Port 8001): /api/health, /api/validate, /api/predict, /api/explain
-│   ├── confidence/                    # Uncertainty signals, calibration & triage rule (v1.0.0)
+│   ├── benign/                        # Evidence-gated head_iqoth benign nodule check (currently auto -> off)
+│   ├── confidence/                    # Uncertainty signals, calibration & triage rule (v1.0.0, T=1.0)
 │   ├── explain/                       # ConvNeXt-Tiny Grad-CAM / LayerCAM, approx. lung mask & rendering
 │   ├── v2_ensemble.py                 # V2 PyTorch Multi-Task Tri-Ensemble + Frozen DINOv2 Gatekeeper
 │   ├── ct_preprocess.py               # Scanner-invariant border strip + body mask + 3-channel windowing
 │   ├── validator.py                   # Tier 1 pixel/geometry/blank heuristics & ScanValidationError
-│   ├── models/ensemble_v2/            # Committed V2 weights & calibration artifacts
+│   ├── models/ensemble_v2/            # Committed V2 weights & calibration/triage/benign artifacts
 │   │   ├── convnext_tiny.pt           # 53.14 MiB (fp16 state dict)
 │   │   ├── swin_tiny.pt               # 52.58 MiB (fp16 state dict)
 │   │   ├── dinov2_small.pt            # 42.16 MiB (fp16 state dict)
 │   │   ├── dinov2_frozen_centroid.npy # 384-dim multi-hospital CT centroid
 │   │   ├── dinov2_frozen_stats.json   # Gatekeeper calibration metadata (thr=0.522)
-│   │   ├── calibration.json           # Optimal ensemble weights & test metrics
+│   │   ├── calibration.json           # Optimal ensemble weights & test metrics (untouched)
+│   │   ├── triage_config.json         # Validated triage thresholds (v1.0.0, T=1.0)
+│   │   ├── benign_config.json         # Benign gate outcome (v1.0.0, thr=0.70, resolved=off)
 │   │   └── manifest.json              # Model specs & class metadata
 │   └── requirements.txt               # Backend Python dependencies
 │
-├── scripts/                           # Reproducible V2 Data & Training Pipeline
+├── scripts/                           # Reproducible V2 Data, Training & Evaluation Scripts
 │   ├── build_splits_and_cache.py      # Leak-free grouped splits + 288x288x3 preprocessing cache
 │   ├── train_multitask_ensemble.py    # RTX 3050 AMP fp16 trainer for ConvNeXt, Swin, and DINOv2
-│   └── evaluate_and_calibrate_v2.py   # 5-view TTA evaluation & VAL-based calibration
+│   ├── evaluate_and_calibrate_v2.py   # 5-view TTA evaluation & VAL-based calibration
+│   ├── evaluate_gradcam.py            # Deletion, randomization & lung-focus validation
+│   ├── evaluate_confidence_triage.py  # Calibration, signal analysis, cluster-bootstrap & degradation eval
+│   ├── evaluate_benign_check.py       # 3-class head_iqoth eval, 4-part evidence gate & degradation eval
+│   └── smoke_explain_live.py          # Live /api/explain sample smoke test
 │
-├── BENCHMARKS.md                      # Detailed V2 zero-leakage benchmarks & comparison
-└── docs/                              # Reports & branding assets
+├── tests/                             # pytest suites + golden /api/predict regression fixtures
+│   ├── test_gradcam.py                # CAM range, geometry, hook cleanup, 422/200 & golden regression
+│   ├── test_confidence_triage.py      # Signals, rule table, fail-safe unavailable & golden regression
+│   └── test_benign_check.py           # Fusion math, 4-part gate, modes, missing config & golden regression
+│
+├── reports/                           # Executed evaluation JSONs, recon notes & generated figures
+├── BENCHMARKS.md                      # Detailed V2 zero-leakage benchmarks, §6 Reliability & §7 Benign Check
+└── docs/                              # gradcam.md, confidence_triage.md, benign_check.md & DECISIONS_*.md
 ```
 
 *(Note: `Lung-cancer-model-train/` retains the original legacy training scripts for historical reference, while all legacy `.h5` weights and Xception centroid files have been removed.)*
@@ -256,6 +296,14 @@ python -u scripts/build_splits_and_cache.py
 python -u scripts/train_multitask_ensemble.py
 python -u scripts/evaluate_and_calibrate_v2.py
 ```
+
+### 5. Running Test Suites & Re-running Evaluation Reports (Optional)
+
+```bash
+python -m pytest -v tests/test_gradcam.py tests/test_confidence_triage.py tests/test_benign_check.py
+```
+
+*(Optionally set `BENIGN_CHECK_MODE=demo` before starting `backend/api_server.py` to force the unvalidated benign nodule check panel on for UI inspection only; default is `auto`, which resolves to `off`.)*
 
 ---
 
