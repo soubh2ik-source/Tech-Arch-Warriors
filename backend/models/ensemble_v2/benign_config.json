@@ -1,0 +1,55 @@
+{
+  "version": "1.0.0",
+  "created_at_utc": "2026-12-26 17:55:32 UTC",
+  "requested_mode": "auto",
+  "resolved_mode": "off",
+  "threshold": 0.7,
+  "gate": {
+    "passed": false,
+    "auto_resolved_mode": "off",
+    "conditions": {
+      "malig_to_benign_le_5pct_val_and_test": {
+        "passed": true,
+        "val_rate": 0.0,
+        "test_rate": 0.0,
+        "threshold": 0.05
+      },
+      "other_domain_chest_ct_le_5pct_test": {
+        "passed": true,
+        "test_rate": 0.0,
+        "threshold": 0.05
+      },
+      "test_benign_ovr_auc_ge_0_75": {
+        "passed": false,
+        "test_auc": 0.4838,
+        "threshold": 0.75
+      },
+      "min_1_benign_patient_val_and_test": {
+        "passed": true,
+        "val_benign_patients": 2,
+        "test_benign_patients": 3,
+        "threshold": 1
+      }
+    },
+    "failed_conditions": [
+      "test_benign_ovr_auc >= 0.75 failed (test=0.4838)"
+    ]
+  },
+  "evidence": {
+    "benign_patients_validated": 5,
+    "benign_slices_validated": 38,
+    "train_benign_patients": 10,
+    "train_benign_slices": 77,
+    "val_benign_patients": 2,
+    "val_benign_slices": 16,
+    "test_benign_patients": 3,
+    "test_benign_slices": 22,
+    "hospital_count": 1,
+    "source": "IQ-OTH/NCCD"
+  },
+  "weights_used": {
+    "convnext_tiny": 0.4,
+    "swin_tiny": 0.4,
+    "dinov2_small": 0.2
+  }
+}

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { TrustReliabilitySection } from "@/components/TrustReliabilitySection";
+import { BenignBenchmarksSection } from "@/components/BenignBenchmarksSection";
 
 export const BenchmarksView: React.FC = () => {
   return (
@@ -532,6 +533,9 @@ export const BenchmarksView: React.FC = () => {
 
       {/* Trust and Reliability subsection rendered directly from reports/confidence_triage.json */}
       <TrustReliabilitySection />
+
+      {/* Benign class check subsection rendered directly from reports/benign_check.json */}
+      <BenignBenchmarksSection />
     </div>
   );
 };

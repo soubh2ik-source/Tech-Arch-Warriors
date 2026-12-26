@@ -89,6 +89,32 @@ export interface ConfidenceTriagePayload {
   config_version: string | null;
 }
 
+export interface BenignCheckPayload {
+  scores: {
+    normal: number;
+    benign: number;
+    malignant: number;
+  };
+  flagged: boolean;
+  threshold: number;
+  mode: "auto-on" | "demo" | "off";
+  demo: boolean;
+  experimental: boolean;
+  agreement_with_main: "consistent" | "conflict" | "not_applicable";
+  evidence: {
+    benign_patients_validated: number;
+    benign_slices_validated: number;
+    val_benign_patients: number;
+    val_benign_slices: number;
+    test_benign_patients: number;
+    test_benign_slices: number;
+    hospital_count: number;
+    source: string;
+  };
+  notes: string[];
+  config_version: string;
+}
+
 export interface PredictionResult {
   prediction: DiagnosticClass;
   confidence: number;
@@ -115,6 +141,7 @@ export interface PredictionResult {
   };
   source?: "python_backend" | "in_browser_analytical_engine";
   confidence_triage?: ConfidenceTriagePayload;
+  benign_check?: BenignCheckPayload;
 }
 
 export interface SampleScan {

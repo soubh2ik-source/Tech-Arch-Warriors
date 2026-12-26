@@ -129,8 +129,14 @@ All V2 test scores are evaluated strictly on **held-out scan groups (`chest_ct`)
 
 ### Limitations & Clinical Disclaimer
 - Cross-hospital **binary detection (`Normal` vs `Malignant`)** jumped from `64.2%` to **`100.0%`** on unseen `IQ-OTH/NCCD` patients (`99.34%` combined), but **2D histological subtyping** (`Adenocarcinoma` vs `Squamous` vs `Large Cell`) remains harder (`63.16%` non-leaked accuracy, `Macro F1 = 69.44%`).
-- Benign pulmonary nodules are excluded from the strict `Normal vs Malignant` binary head during training.
+- Benign pulmonary nodules are excluded from the strict `Normal vs Malignant` binary head during training. An experimental auxiliary benign nodule check (`head_iqoth`) was evaluated and **automatically kept `off`** after failing the evidence gate on held-out patients (see below).
 - No 2D image classifier guarantees `100%` accuracy on every arbitrary image from the internet. PulmoAI is strictly for research and decision support—not a substitute for certified radiological or histopathological diagnosis.
+
+### Benign Nodule Check (Experimental — Currently `auto → off`)
+- PulmoAI wraps the existing `head_iqoth` (`Normal / Benign / Malignant`, `40/40/20` weights, `VAL`-chosen threshold `0.70`) behind a strict 4-part evidence gate in [`backend/benign/`](backend/benign/) (see [`docs/benign_check.md`](docs/benign_check.md) and [`reports/benign_check.json`](reports/benign_check.json)).
+- **Sample sizes (one hospital: `IQ-OTH/NCCD`):** `10` train (`77` slices), `2` `VAL` (`16` slices), `3` `TEST` (`22` slices).
+- **Gate outcome: `FAILED` (`auto` resolved to `off`).** Held-out `TEST` benign one-vs-rest AUC was **`0.4838`** (slice-level; `0.5152` patient-level), failing the `>= 0.75` requirement. At threshold `0.70`, `TEST` benign recall was `1/22` (`4.545%`, `0/3` pts) with `8/74` (`10.811%`) healthy Normal slices falsely flagged benign, `0/97` (`0.0%`) Malignant→Benign, and `0/133` (`0.0%`) `chest_ct`→Benign. The main 4-class pipeline predicted `Normal (Healthy Lung)` on `22/22` held-out benign `TEST` slices.
+- Because the gate failed, `GET /api/health` reports `benign_mode: "off"`, `POST /api/predict` omits `benign_check`, and the UI hides the panel unless explicitly previewed with `BENIGN_CHECK_MODE=demo` (which displays a `"DEMO - not validated"` ribbon). Even when shown, a benign-looking pattern never rules out cancer and requires radiologist review.
 
 ---
 

@@ -181,6 +181,7 @@ class V2EnsembleEngine:
         self.gatekeeper_backbone: Optional[AutoModel] = None
         self.gatekeeper_threshold: float = 0.522
         self.triage_config: Optional[Dict[str, Any]] = None
+        self.benign_config: Optional[Dict[str, Any]] = None
         self.explainer = None
         self._load_all()
 
@@ -237,6 +238,7 @@ class V2EnsembleEngine:
             print(f"[V2 Ensemble] Pre-warmed {len(self.models)}/3 backbones + gatekeeper on {self.device}.")
 
         self.reload_triage_config()
+        self.reload_benign_config()
 
         if "convnext_tiny" in self.models:
             try:
@@ -265,6 +267,17 @@ class V2EnsembleEngine:
         else:
             print(f"[V2 Triage] Note: triage config not found at {cfg_path.name}; triage_state will report 'unavailable'.")
         return self.triage_config
+
+    def reload_benign_config(self, path: Optional[Path] = None) -> Optional[Dict[str, Any]]:
+        try:
+            from backend.benign.check import load_benign_config, resolve_benign_mode
+        except ImportError:
+            from benign.check import load_benign_config, resolve_benign_mode
+        cfg_path = Path(path) if path is not None else (self.models_dir / "benign_config.json")
+        self.benign_config = load_benign_config(cfg_path)
+        mode = resolve_benign_mode(self.benign_config)
+        print(f"[V2 Benign] Loaded config={cfg_path.name if self.benign_config else 'missing'} -> mode='{mode}'.")
+        return self.benign_config
 
     @torch.no_grad()
     def check_ood_dinov2(self, image_bytes: bytes) -> Tuple[bool, Dict[str, Any]]:

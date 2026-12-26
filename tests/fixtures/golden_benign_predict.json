@@ -1,0 +1,57 @@
+{
+  "recorded_at_utc": "2026-12-26 17:47:56 UTC",
+  "device": "cuda",
+  "baseline_warm_latencies_ms": [
+    368.21,
+    371.72,
+    350.6,
+    380.7
+  ],
+  "baseline_warm_latency_mean_ms": 367.81,
+  "samples": {
+    "adenocarcinoma.png": {
+      "prediction": "Adenocarcinoma",
+      "confidence": 0.9129381989699334,
+      "probabilities": {
+        "Adenocarcinoma": 0.9129381989699334,
+        "Large Cell Carcinoma": 0.010372559160573393,
+        "Normal (Healthy Lung)": 0.05788661539554585,
+        "Squamous Cell Carcinoma": 0.01880262647394737
+      },
+      "source": "python_backend"
+    },
+    "large_cell.png": {
+      "prediction": "Large Cell Carcinoma",
+      "confidence": 0.9344997123165687,
+      "probabilities": {
+        "Adenocarcinoma": 0.005285412342471269,
+        "Large Cell Carcinoma": 0.9344997123165687,
+        "Normal (Healthy Lung)": 0.05517813563346863,
+        "Squamous Cell Carcinoma": 0.005036739707491426
+      },
+      "source": "python_backend"
+    },
+    "normal_lung.png": {
+      "prediction": "Normal (Healthy Lung)",
+      "confidence": 0.9917694211471826,
+      "probabilities": {
+        "Adenocarcinoma": 0.0027890418653881846,
+        "Large Cell Carcinoma": 0.003269843128116199,
+        "Normal (Healthy Lung)": 0.9917694211471826,
+        "Squamous Cell Carcinoma": 0.0021716938593130323
+      },
+      "source": "python_backend"
+    },
+    "squamous_cell.png": {
+      "prediction": "Squamous Cell Carcinoma",
+      "confidence": 0.9168568738021171,
+      "probabilities": {
+        "Adenocarcinoma": 0.008105863331209856,
+        "Large Cell Carcinoma": 0.01448465091961336,
+        "Normal (Healthy Lung)": 0.06055261194705963,
+        "Squamous Cell Carcinoma": 0.9168568738021171
+      },
+      "source": "python_backend"
+    }
+  }
+}

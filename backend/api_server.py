@@ -396,6 +396,34 @@ def run_inference(image_bytes):
                 "reasons": [{"code": "TRIAGE_UNAVAILABLE", "text": f"Confidence calculation failed: {_ce}"}],
                 "config_version": None,
             }
+        # Additive benign nodule check (omitted entirely when resolved mode is "off" or config missing)
+        ben_out = None
+        main_probs_map = {CLASSES[i]: float(probabilities[i]) for i in range(len(CLASSES))}
+        try:
+            try:
+                from backend.benign.check import evaluate_benign_check
+            except ImportError:
+                from benign.check import evaluate_benign_check
+            ben_out = evaluate_benign_check(
+                p_iq=v2_out["p_iq"],
+                main_predicted_class=top_class,
+                main_probabilities=main_probs_map,
+                config=getattr(V2_ENGINE, "benign_config", None),
+                gatekeeper_passed=True,
+            )
+        except Exception:
+            ben_out = None
+
+        # Decision B2 hook: when benign check is active and flagged, escalate "confident" -> "review_recommended"
+        if ben_out is not None and ben_out.get("flagged") is True and confidence_payload.get("triage_state") == "confident":
+            confidence_payload["triage_state"] = "review_recommended"
+            reasons_list = confidence_payload.setdefault("reasons", [])
+            if not any(r.get("code") == "BENIGN_PATTERN_CONFLICT" for r in reasons_list):
+                reasons_list.append({
+                    "code": "BENIGN_PATTERN_CONFLICT",
+                    "text": "Auxiliary benign nodule check flagged a possible benign pattern; escalated from confident to review recommended.",
+                })
+
         t_state = confidence_payload.get("triage_state", "unavailable")
         TRIAGE_STATE_COUNTS[t_state] = TRIAGE_STATE_COUNTS.get(t_state, 0) + 1
         # Map V2 backbones onto existing TypeScript API keys for full frontend compatibility
@@ -410,10 +438,10 @@ def run_inference(image_bytes):
         w_sw = int(round(w_map.get("swin_tiny", 0.33) * 100))
         w_di = int(round(w_map.get("dinov2_small", 0.33) * 100))
         elapsed_ms = int((time.time() - start_time) * 1000)
-        return {
+        response = {
             "prediction": top_class,
             "confidence": confidence,
-            "probabilities": {CLASSES[i]: float(probabilities[i]) for i in range(len(CLASSES))},
+            "probabilities": main_probs_map,
             "profile": CLINICAL_PROFILES.get(top_class, {}),
             "backbones": backbone_breakdown,
             "validation_telemetry": validation_telemetry,
@@ -434,6 +462,9 @@ def run_inference(image_bytes):
             "source": "python_backend",
             "confidence_triage": confidence_payload,
         }
+        if ben_out is not None:
+            response["benign_check"] = ben_out
+        return response
 
     # Resize to model input dimensions (350x350)
     resized = pil_img.resize(IMAGE_SIZE)
@@ -611,6 +642,17 @@ class MedicalApiHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         clean_path = self.path.split("?")[0].rstrip("/")
         if clean_path in ("/api/health", "/health", "/ping", "/ready", ""):
+            try:
+                try:
+                    from backend.benign.check import resolve_benign_mode
+                except ImportError:
+                    from benign.check import resolve_benign_mode
+                ben_cfg = getattr(V2_ENGINE, "benign_config", None) if V2_ENGINE is not None else None
+                ben_mode = resolve_benign_mode(ben_cfg)
+                ben_ver = ben_cfg.get("version") if ben_cfg is not None else None
+            except Exception:
+                ben_mode = "off"
+                ben_ver = None
             payload = {
                 "status": "online",
                 "system": "PulmoVision AI Tri-Ensemble Clinical Inference Engine",
@@ -626,7 +668,6 @@ class MedicalApiHandler(BaseHTTPRequestHandler):
                     "densenet": "densenet" in LOADED_MODELS,
                 },
                 "total_backbones_active": len(LOADED_MODELS),
-                "total_backbones_active": len(LOADED_MODELS),
                 "triage_available": bool(V2_ENGINE is not None and getattr(V2_ENGINE, "triage_config", None) is not None),
                 "triage_config_version": (
                     V2_ENGINE.triage_config.get("version")
@@ -635,6 +676,8 @@ class MedicalApiHandler(BaseHTTPRequestHandler):
                 ),
                 "triage_state_counts": dict(TRIAGE_STATE_COUNTS),
                 "explain_available": bool(V2_ENGINE is not None and getattr(V2_ENGINE, "explainer", None) is not None),
+                "benign_mode": ben_mode,
+                "benign_config_version": ben_ver,
                 "benchmark_accuracy": (
                     f"{V2_ENGINE.calibration.get('test_metrics', {}).get('combined_binary_acc', 0.99)*100:.2f}% cross-hospital"
                     if V2_ENGINE is not None else "90.16%"
