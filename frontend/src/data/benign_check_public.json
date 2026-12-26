@@ -1,0 +1,187 @@
+{
+  "generated_at_utc": "2026-12-26 17:55:32 UTC",
+  "config_version": "1.0.0",
+  "evidence": {
+    "benign_patients_validated": 5,
+    "benign_slices_validated": 38,
+    "train_benign_patients": 10,
+    "train_benign_slices": 77,
+    "val_benign_patients": 2,
+    "val_benign_slices": 16,
+    "test_benign_patients": 3,
+    "test_benign_slices": 22,
+    "hospital_count": 1,
+    "source": "IQ-OTH/NCCD"
+  },
+  "threshold": 0.7,
+  "gate": {
+    "passed": false,
+    "auto_resolved_mode": "off",
+    "conditions": {
+      "malig_to_benign_le_5pct_val_and_test": {
+        "passed": true,
+        "val_rate": 0.0,
+        "test_rate": 0.0,
+        "threshold": 0.05
+      },
+      "other_domain_chest_ct_le_5pct_test": {
+        "passed": true,
+        "test_rate": 0.0,
+        "threshold": 0.05
+      },
+      "test_benign_ovr_auc_ge_0_75": {
+        "passed": false,
+        "test_auc": 0.4838,
+        "threshold": 0.75
+      },
+      "min_1_benign_patient_val_and_test": {
+        "passed": true,
+        "val_benign_patients": 2,
+        "test_benign_patients": 3,
+        "threshold": 1
+      }
+    },
+    "failed_conditions": [
+      "test_benign_ovr_auc >= 0.75 failed (test=0.4838)"
+    ]
+  },
+  "test_slice": {
+    "n_units": 193,
+    "n_patients": 14,
+    "benign_patients": 3,
+    "class_counts": {
+      "Normal": 74,
+      "Benign": 22,
+      "Malignant": 97
+    },
+    "per_class": {
+      "Normal": {
+        "precision": 0.7468,
+        "recall": 0.7973,
+        "f1": 0.7712,
+        "support": 74
+      },
+      "Benign": {
+        "precision": 0.1176,
+        "recall": 0.0909,
+        "f1": 0.1026,
+        "support": 22
+      },
+      "Malignant": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 97
+      }
+    },
+    "macro_f1": 0.6246,
+    "benign_ovr_auc": 0.4838
+  },
+  "test_rates": {
+    "threshold": 0.7,
+    "iqoth_benign_recall_slices": {
+      "flagged": 1,
+      "total": 22,
+      "rate": 0.04545
+    },
+    "iqoth_benign_recall_patients": {
+      "flagged_patients": 0,
+      "total_patients": 3
+    },
+    "iqoth_malignant_flagged_benign_slices": {
+      "flagged": 0,
+      "total": 97,
+      "rate": 0.0
+    },
+    "iqoth_malignant_flagged_benign_patients": {
+      "flagged_patients": 0,
+      "total_patients": 5
+    },
+    "iqoth_normal_flagged_benign_slices": {
+      "flagged": 8,
+      "total": 74,
+      "rate": 0.10811
+    },
+    "iqoth_normal_flagged_benign_patients": {
+      "flagged_patients": 0,
+      "total_patients": 6
+    },
+    "chest_ct_all_flagged_benign": {
+      "flagged": 0,
+      "total": 133,
+      "rate": 0.0
+    },
+    "chest_ct_normal_flagged_benign": {
+      "flagged": 0,
+      "total": 14,
+      "rate": 0.0
+    },
+    "chest_ct_cancer_flagged_benign": {
+      "flagged": 0,
+      "total": 119,
+      "rate": 0.0
+    }
+  },
+  "val_rates": {
+    "threshold": 0.7,
+    "iqoth_benign_recall_slices": {
+      "flagged": 11,
+      "total": 16,
+      "rate": 0.6875
+    },
+    "iqoth_benign_recall_patients": {
+      "flagged_patients": 1,
+      "total_patients": 2
+    },
+    "iqoth_malignant_flagged_benign_slices": {
+      "flagged": 0,
+      "total": 71,
+      "rate": 0.0
+    },
+    "iqoth_malignant_flagged_benign_patients": {
+      "flagged_patients": 0,
+      "total_patients": 5
+    },
+    "iqoth_normal_flagged_benign_slices": {
+      "flagged": 1,
+      "total": 52,
+      "rate": 0.01923
+    },
+    "iqoth_normal_flagged_benign_patients": {
+      "flagged_patients": 0,
+      "total_patients": 6
+    },
+    "chest_ct_all_flagged_benign": {
+      "flagged": 0,
+      "total": 69,
+      "rate": 0.0
+    },
+    "chest_ct_normal_flagged_benign": {
+      "flagged": 0,
+      "total": 14,
+      "rate": 0.0
+    },
+    "chest_ct_cancer_flagged_benign": {
+      "flagged": 0,
+      "total": 55,
+      "rate": 0.0
+    }
+  },
+  "main_pipeline_on_benign_test": {
+    "benign_slices": 22,
+    "benign_patients": 3,
+    "main_4class_predictions": {
+      "Normal (Healthy Lung)": 22
+    },
+    "called_adeno_ge_80pct": 0,
+    "called_any_malignant_ge_80pct": 0,
+    "agreement_on_benign_slices": {
+      "consistent": 21,
+      "conflict": 1
+    },
+    "agreement_on_all_split_slices": {
+      "consistent": 317,
+      "conflict": 9
+    }
+  }
+}

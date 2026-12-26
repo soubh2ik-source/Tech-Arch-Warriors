@@ -1,0 +1,13 @@
+# Benign Nodule Check Decisions Log
+
+| ID | Decision | Rationale |
+| :--- | :--- | :--- |
+| B1 | Branch `feature/benign-check` from `main` (`7748e98`) after committing the pending UI layout tweaks onto `feat/explain-and-triage` (`42d52a4`) | Follows Operating Rule 2 strictly with zero lost work and zero pushes. |
+| B2 | Do NOT build `backend/confidence/` on this branch (Rule 9) | `backend/confidence/` does not exist on `main`. Documented integration hook for merging with `feat/explain-and-triage`: when `benign_check.flagged === true` and `confidence_triage.triage_state === "confident"`, escalate `triage_state` to `"review_recommended"` with reason `BENIGN_PATTERN_CONFLICT`. |
+| B3 | Reuse `V2EnsembleEngine.predict(...)`'s existing `p_iq` output (`40/40/20` ensemble weights, 5-view TTA average) | Zero extra forward passes, zero weight tuning on only `2` VAL benign patients, zero numerical drift on `/api/predict`. |
+| B4 | Call `head_iqoth` outputs **"scores"**, never "probability of benign" | Softmax outputs of an uncalibrated auxiliary 3-class head trained on 10 single-hospital benign patients are not calibrated clinical probabilities. |
+| B5 | Conflict definition (`agreement_with_main`) | `"conflict"` if `(flagged and main_is_malignant)` OR `(flagged and main_normal_confidence >= 0.90)` OR `(not flagged and score_malignant >= 0.50 and not main_is_malignant)`; `"consistent"` otherwise when `gatekeeper_passed`; `"not_applicable"` if gatekeeper failed or scores unavailable. |
+| B6 | Strict 4-part evidence gate for `"auto"` mode | Resolves to `"auto-on"` ONLY if ALL hold: (1) malig→benign flag rate `<= 5%` on BOTH VAL & TEST; (2) other-domain `chest_ct` benign flag rate `<= 5%` on TEST; (3) benign OvR AUC on TEST `>= 0.75`; (4) `>= 1` benign patient in both VAL & TEST. Otherwise `"auto"` resolves to `"off"` and API omits `benign_check`. |
+| B7 | Mode override precedence | `BENIGN_CHECK_MODE` environment variable (`auto \| off \| demo`) overrides `benign_config.json`'s `requested_mode`; default is `"auto"`. Missing/unreadable `benign_config.json` **always** resolves to `"off"` and omits `benign_check` (matching Phase 3 rule). |
+| B8 | Sync slim evaluation output to `frontend/src/data/benign_check_public.json` | Ensures Benchmarks UI reads exclusively from executed evaluation JSON with zero hardcoded numbers. |
+| B9 | Empirical threshold (`0.70`) and gate resolution (`auto -> off`) | On `VAL`, `0.35–0.70` all gave `benign_recall = 11/16`, `malig->benign = 0/71`, `normal->benign = 1/52`; tie-break selected `0.70`. On `TEST`, `test_benign_ovr_auc = 0.4838` failed the `>= 0.75` gate (patient-level AUC `0.5152`, benign recall `1/22` slices / `0/3` pts, normal→benign `8/74`), so `auto` resolved to `"off"`. |

@@ -1,0 +1,873 @@
+{
+  "generated_at_utc": "2026-12-26 17:55:32 UTC",
+  "config_version": "1.0.0",
+  "elapsed_seconds": 327.94,
+  "split_sizes": {
+    "benign_patients_validated": 5,
+    "benign_slices_validated": 38,
+    "train_benign_patients": 10,
+    "train_benign_slices": 77,
+    "val_benign_patients": 2,
+    "val_benign_slices": 16,
+    "test_benign_patients": 3,
+    "test_benign_slices": 22,
+    "hospital_count": 1,
+    "source": "IQ-OTH/NCCD"
+  },
+  "threshold_selection_val": {
+    "chosen_threshold": 0.7,
+    "val_sweep": [
+      {
+        "threshold": 0.35,
+        "benign_recall": 0.6875,
+        "benign_flagged": 11,
+        "malig_to_benign_rate": 0.0,
+        "malig_flagged": 0,
+        "normal_to_benign_rate": 0.01923,
+        "normal_flagged": 1
+      },
+      {
+        "threshold": 0.4,
+        "benign_recall": 0.6875,
+        "benign_flagged": 11,
+        "malig_to_benign_rate": 0.0,
+        "malig_flagged": 0,
+        "normal_to_benign_rate": 0.01923,
+        "normal_flagged": 1
+      },
+      {
+        "threshold": 0.45,
+        "benign_recall": 0.6875,
+        "benign_flagged": 11,
+        "malig_to_benign_rate": 0.0,
+        "malig_flagged": 0,
+        "normal_to_benign_rate": 0.01923,
+        "normal_flagged": 1
+      },
+      {
+        "threshold": 0.5,
+        "benign_recall": 0.6875,
+        "benign_flagged": 11,
+        "malig_to_benign_rate": 0.0,
+        "malig_flagged": 0,
+        "normal_to_benign_rate": 0.01923,
+        "normal_flagged": 1
+      },
+      {
+        "threshold": 0.55,
+        "benign_recall": 0.6875,
+        "benign_flagged": 11,
+        "malig_to_benign_rate": 0.0,
+        "malig_flagged": 0,
+        "normal_to_benign_rate": 0.01923,
+        "normal_flagged": 1
+      },
+      {
+        "threshold": 0.6,
+        "benign_recall": 0.6875,
+        "benign_flagged": 11,
+        "malig_to_benign_rate": 0.0,
+        "malig_flagged": 0,
+        "normal_to_benign_rate": 0.01923,
+        "normal_flagged": 1
+      },
+      {
+        "threshold": 0.65,
+        "benign_recall": 0.6875,
+        "benign_flagged": 11,
+        "malig_to_benign_rate": 0.0,
+        "malig_flagged": 0,
+        "normal_to_benign_rate": 0.01923,
+        "normal_flagged": 1
+      },
+      {
+        "threshold": 0.7,
+        "benign_recall": 0.6875,
+        "benign_flagged": 11,
+        "malig_to_benign_rate": 0.0,
+        "malig_flagged": 0,
+        "normal_to_benign_rate": 0.01923,
+        "normal_flagged": 1
+      },
+      {
+        "threshold": 0.75,
+        "benign_recall": 0.625,
+        "benign_flagged": 10,
+        "malig_to_benign_rate": 0.0,
+        "malig_flagged": 0,
+        "normal_to_benign_rate": 0.01923,
+        "normal_flagged": 1
+      },
+      {
+        "threshold": 0.8,
+        "benign_recall": 0.5625,
+        "benign_flagged": 9,
+        "malig_to_benign_rate": 0.0,
+        "malig_flagged": 0,
+        "normal_to_benign_rate": 0.01923,
+        "normal_flagged": 1
+      },
+      {
+        "threshold": 0.85,
+        "benign_recall": 0.5,
+        "benign_flagged": 8,
+        "malig_to_benign_rate": 0.0,
+        "malig_flagged": 0,
+        "normal_to_benign_rate": 0.01923,
+        "normal_flagged": 1
+      },
+      {
+        "threshold": 0.9,
+        "benign_recall": 0.4375,
+        "benign_flagged": 7,
+        "malig_to_benign_rate": 0.0,
+        "malig_flagged": 0,
+        "normal_to_benign_rate": 0.01923,
+        "normal_flagged": 1
+      }
+    ]
+  },
+  "gate": {
+    "passed": false,
+    "auto_resolved_mode": "off",
+    "conditions": {
+      "malig_to_benign_le_5pct_val_and_test": {
+        "passed": true,
+        "val_rate": 0.0,
+        "test_rate": 0.0,
+        "threshold": 0.05
+      },
+      "other_domain_chest_ct_le_5pct_test": {
+        "passed": true,
+        "test_rate": 0.0,
+        "threshold": 0.05
+      },
+      "test_benign_ovr_auc_ge_0_75": {
+        "passed": false,
+        "test_auc": 0.4838,
+        "threshold": 0.75
+      },
+      "min_1_benign_patient_val_and_test": {
+        "passed": true,
+        "val_benign_patients": 2,
+        "test_benign_patients": 3,
+        "threshold": 1
+      }
+    },
+    "failed_conditions": [
+      "test_benign_ovr_auc >= 0.75 failed (test=0.4838)"
+    ]
+  },
+  "metrics_val": {
+    "slice_level": {
+      "level": "slice",
+      "n_units": 139,
+      "n_patients": 13,
+      "benign_patients": 2,
+      "class_counts": {
+        "Normal": 52,
+        "Benign": 16,
+        "Malignant": 71
+      },
+      "confusion_matrix_labels": [
+        "Normal",
+        "Benign",
+        "Malignant"
+      ],
+      "confusion_matrix": [
+        [
+          51,
+          1,
+          0
+        ],
+        [
+          5,
+          11,
+          0
+        ],
+        [
+          0,
+          0,
+          71
+        ]
+      ],
+      "per_class": {
+        "Normal": {
+          "precision": 0.9107,
+          "recall": 0.9808,
+          "f1": 0.9444,
+          "support": 52
+        },
+        "Benign": {
+          "precision": 0.9167,
+          "recall": 0.6875,
+          "f1": 0.7857,
+          "support": 16
+        },
+        "Malignant": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 71
+        }
+      },
+      "macro_f1": 0.9101,
+      "benign_ovr_auc": 0.9639,
+      "benign_ovr_auc_cluster_ci": {
+        "ci95_low": 0.8971,
+        "ci95_high": 1.0,
+        "valid_resamples": 880,
+        "warning": "Unreliable with <5 benign patients; interpret raw counts first."
+      },
+      "ci_note": "Only 2 benign patient(s) in this split; patient-level cluster-bootstrap CIs for benign metrics are not reliable and raw counts are reported instead.",
+      "benign_reliability_bins": [
+        {
+          "bin_low": 0.0,
+          "bin_high": 0.1,
+          "count": 58,
+          "mean_benign_score": 0.07039,
+          "empirical_benign_rate": 0.0
+        },
+        {
+          "bin_low": 0.1,
+          "bin_high": 0.2,
+          "count": 35,
+          "mean_benign_score": 0.14037,
+          "empirical_benign_rate": 0.0
+        },
+        {
+          "bin_low": 0.2,
+          "bin_high": 0.3,
+          "count": 23,
+          "mean_benign_score": 0.23958,
+          "empirical_benign_rate": 0.13043
+        },
+        {
+          "bin_low": 0.3,
+          "bin_high": 0.4,
+          "count": 6,
+          "mean_benign_score": 0.32748,
+          "empirical_benign_rate": 0.0
+        },
+        {
+          "bin_low": 0.4,
+          "bin_high": 0.5,
+          "count": 5,
+          "mean_benign_score": 0.4305,
+          "empirical_benign_rate": 0.4
+        },
+        {
+          "bin_low": 0.5,
+          "bin_high": 0.6,
+          "count": 0,
+          "mean_benign_score": null,
+          "empirical_benign_rate": null
+        },
+        {
+          "bin_low": 0.6,
+          "bin_high": 0.7,
+          "count": 0,
+          "mean_benign_score": null,
+          "empirical_benign_rate": null
+        },
+        {
+          "bin_low": 0.7,
+          "bin_high": 0.8,
+          "count": 2,
+          "mean_benign_score": 0.73846,
+          "empirical_benign_rate": 1.0
+        },
+        {
+          "bin_low": 0.8,
+          "bin_high": 0.9,
+          "count": 2,
+          "mean_benign_score": 0.85252,
+          "empirical_benign_rate": 1.0
+        },
+        {
+          "bin_low": 0.9,
+          "bin_high": 1.0,
+          "count": 8,
+          "mean_benign_score": 0.96592,
+          "empirical_benign_rate": 0.875
+        }
+      ]
+    },
+    "patient_level": {
+      "level": "patient",
+      "n_units": 13,
+      "n_patients": 13,
+      "benign_patients": 2,
+      "class_counts": {
+        "Normal": 6,
+        "Benign": 2,
+        "Malignant": 5
+      },
+      "confusion_matrix_labels": [
+        "Normal",
+        "Benign",
+        "Malignant"
+      ],
+      "confusion_matrix": [
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          5
+        ]
+      ],
+      "per_class": {
+        "Normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        "Benign": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        },
+        "Malignant": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        }
+      },
+      "macro_f1": 1.0,
+      "benign_ovr_auc": 1.0,
+      "benign_ovr_auc_cluster_ci": null,
+      "ci_note": "Only 2 benign patient(s) in this split; patient-level cluster-bootstrap CIs for benign metrics are not reliable and raw counts are reported instead.",
+      "benign_reliability_bins": null
+    },
+    "rates": {
+      "threshold": 0.7,
+      "iqoth_benign_recall_slices": {
+        "flagged": 11,
+        "total": 16,
+        "rate": 0.6875
+      },
+      "iqoth_benign_recall_patients": {
+        "flagged_patients": 1,
+        "total_patients": 2
+      },
+      "iqoth_malignant_flagged_benign_slices": {
+        "flagged": 0,
+        "total": 71,
+        "rate": 0.0
+      },
+      "iqoth_malignant_flagged_benign_patients": {
+        "flagged_patients": 0,
+        "total_patients": 5
+      },
+      "iqoth_normal_flagged_benign_slices": {
+        "flagged": 1,
+        "total": 52,
+        "rate": 0.01923
+      },
+      "iqoth_normal_flagged_benign_patients": {
+        "flagged_patients": 0,
+        "total_patients": 6
+      },
+      "chest_ct_all_flagged_benign": {
+        "flagged": 0,
+        "total": 69,
+        "rate": 0.0
+      },
+      "chest_ct_normal_flagged_benign": {
+        "flagged": 0,
+        "total": 14,
+        "rate": 0.0
+      },
+      "chest_ct_cancer_flagged_benign": {
+        "flagged": 0,
+        "total": 55,
+        "rate": 0.0
+      }
+    },
+    "main_pipeline_on_benign": {
+      "benign_slices": 16,
+      "benign_patients": 2,
+      "main_4class_predictions": {
+        "Normal (Healthy Lung)": 16
+      },
+      "called_adeno_ge_80pct": 0,
+      "called_any_malignant_ge_80pct": 0,
+      "agreement_on_benign_slices": {
+        "conflict": 10,
+        "consistent": 6
+      },
+      "agreement_on_all_split_slices": {
+        "consistent": 197,
+        "conflict": 11
+      }
+    }
+  },
+  "metrics_test": {
+    "slice_level": {
+      "level": "slice",
+      "n_units": 193,
+      "n_patients": 14,
+      "benign_patients": 3,
+      "class_counts": {
+        "Normal": 74,
+        "Benign": 22,
+        "Malignant": 97
+      },
+      "confusion_matrix_labels": [
+        "Normal",
+        "Benign",
+        "Malignant"
+      ],
+      "confusion_matrix": [
+        [
+          59,
+          15,
+          0
+        ],
+        [
+          20,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          97
+        ]
+      ],
+      "per_class": {
+        "Normal": {
+          "precision": 0.7468,
+          "recall": 0.7973,
+          "f1": 0.7712,
+          "support": 74
+        },
+        "Benign": {
+          "precision": 0.1176,
+          "recall": 0.0909,
+          "f1": 0.1026,
+          "support": 22
+        },
+        "Malignant": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 97
+        }
+      },
+      "macro_f1": 0.6246,
+      "benign_ovr_auc": 0.4838,
+      "benign_ovr_auc_cluster_ci": {
+        "ci95_low": 0.0505,
+        "ci95_high": 0.8715,
+        "valid_resamples": 958,
+        "warning": "Unreliable with <5 benign patients; interpret raw counts first."
+      },
+      "ci_note": "Only 3 benign patient(s) in this split; patient-level cluster-bootstrap CIs for benign metrics are not reliable and raw counts are reported instead.",
+      "benign_reliability_bins": [
+        {
+          "bin_low": 0.0,
+          "bin_high": 0.1,
+          "count": 77,
+          "mean_benign_score": 0.0721,
+          "empirical_benign_rate": 0.1039
+        },
+        {
+          "bin_low": 0.1,
+          "bin_high": 0.2,
+          "count": 59,
+          "mean_benign_score": 0.13732,
+          "empirical_benign_rate": 0.15254
+        },
+        {
+          "bin_low": 0.2,
+          "bin_high": 0.3,
+          "count": 27,
+          "mean_benign_score": 0.23624,
+          "empirical_benign_rate": 0.0
+        },
+        {
+          "bin_low": 0.3,
+          "bin_high": 0.4,
+          "count": 6,
+          "mean_benign_score": 0.33327,
+          "empirical_benign_rate": 0.16667
+        },
+        {
+          "bin_low": 0.4,
+          "bin_high": 0.5,
+          "count": 7,
+          "mean_benign_score": 0.44525,
+          "empirical_benign_rate": 0.28571
+        },
+        {
+          "bin_low": 0.5,
+          "bin_high": 0.6,
+          "count": 4,
+          "mean_benign_score": 0.52455,
+          "empirical_benign_rate": 0.0
+        },
+        {
+          "bin_low": 0.6,
+          "bin_high": 0.7,
+          "count": 4,
+          "mean_benign_score": 0.62896,
+          "empirical_benign_rate": 0.25
+        },
+        {
+          "bin_low": 0.7,
+          "bin_high": 0.8,
+          "count": 1,
+          "mean_benign_score": 0.71249,
+          "empirical_benign_rate": 1.0
+        },
+        {
+          "bin_low": 0.8,
+          "bin_high": 0.9,
+          "count": 3,
+          "mean_benign_score": 0.8467,
+          "empirical_benign_rate": 0.0
+        },
+        {
+          "bin_low": 0.9,
+          "bin_high": 1.0,
+          "count": 5,
+          "mean_benign_score": 0.95392,
+          "empirical_benign_rate": 0.0
+        }
+      ]
+    },
+    "patient_level": {
+      "level": "patient",
+      "n_units": 14,
+      "n_patients": 14,
+      "benign_patients": 3,
+      "class_counts": {
+        "Normal": 6,
+        "Benign": 3,
+        "Malignant": 5
+      },
+      "confusion_matrix_labels": [
+        "Normal",
+        "Benign",
+        "Malignant"
+      ],
+      "confusion_matrix": [
+        [
+          5,
+          1,
+          0
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          5
+        ]
+      ],
+      "per_class": {
+        "Normal": {
+          "precision": 0.625,
+          "recall": 0.8333,
+          "f1": 0.7143,
+          "support": 6
+        },
+        "Benign": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 3
+        },
+        "Malignant": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        }
+      },
+      "macro_f1": 0.5714,
+      "benign_ovr_auc": 0.5152,
+      "benign_ovr_auc_cluster_ci": null,
+      "ci_note": "Only 3 benign patient(s) in this split; patient-level cluster-bootstrap CIs for benign metrics are not reliable and raw counts are reported instead.",
+      "benign_reliability_bins": null
+    },
+    "rates": {
+      "threshold": 0.7,
+      "iqoth_benign_recall_slices": {
+        "flagged": 1,
+        "total": 22,
+        "rate": 0.04545
+      },
+      "iqoth_benign_recall_patients": {
+        "flagged_patients": 0,
+        "total_patients": 3
+      },
+      "iqoth_malignant_flagged_benign_slices": {
+        "flagged": 0,
+        "total": 97,
+        "rate": 0.0
+      },
+      "iqoth_malignant_flagged_benign_patients": {
+        "flagged_patients": 0,
+        "total_patients": 5
+      },
+      "iqoth_normal_flagged_benign_slices": {
+        "flagged": 8,
+        "total": 74,
+        "rate": 0.10811
+      },
+      "iqoth_normal_flagged_benign_patients": {
+        "flagged_patients": 0,
+        "total_patients": 6
+      },
+      "chest_ct_all_flagged_benign": {
+        "flagged": 0,
+        "total": 133,
+        "rate": 0.0
+      },
+      "chest_ct_normal_flagged_benign": {
+        "flagged": 0,
+        "total": 14,
+        "rate": 0.0
+      },
+      "chest_ct_cancer_flagged_benign": {
+        "flagged": 0,
+        "total": 119,
+        "rate": 0.0
+      }
+    },
+    "main_pipeline_on_benign": {
+      "benign_slices": 22,
+      "benign_patients": 3,
+      "main_4class_predictions": {
+        "Normal (Healthy Lung)": 22
+      },
+      "called_adeno_ge_80pct": 0,
+      "called_any_malignant_ge_80pct": 0,
+      "agreement_on_benign_slices": {
+        "consistent": 21,
+        "conflict": 1
+      },
+      "agreement_on_all_split_slices": {
+        "consistent": 317,
+        "conflict": 9
+      }
+    }
+  },
+  "degradation_responsiveness": {
+    "n_images": 40,
+    "degradations": {
+      "dimming": [
+        {
+          "severity": 1.0,
+          "n_images": 40,
+          "rejected": 8,
+          "benign_flagged_overall": 1,
+          "benign_flagged_rate_overall": 0.025,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0455
+        },
+        {
+          "severity": 0.7,
+          "n_images": 40,
+          "rejected": 8,
+          "benign_flagged_overall": 1,
+          "benign_flagged_rate_overall": 0.025,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0455
+        },
+        {
+          "severity": 0.45,
+          "n_images": 40,
+          "rejected": 8,
+          "benign_flagged_overall": 0,
+          "benign_flagged_rate_overall": 0.0,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0
+        },
+        {
+          "severity": 0.25,
+          "n_images": 40,
+          "rejected": 8,
+          "benign_flagged_overall": 0,
+          "benign_flagged_rate_overall": 0.0,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0
+        }
+      ],
+      "jpeg": [
+        {
+          "severity": 95,
+          "n_images": 40,
+          "rejected": 8,
+          "benign_flagged_overall": 1,
+          "benign_flagged_rate_overall": 0.025,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0455
+        },
+        {
+          "severity": 40,
+          "n_images": 40,
+          "rejected": 8,
+          "benign_flagged_overall": 1,
+          "benign_flagged_rate_overall": 0.025,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0455
+        },
+        {
+          "severity": 15,
+          "n_images": 40,
+          "rejected": 8,
+          "benign_flagged_overall": 1,
+          "benign_flagged_rate_overall": 0.025,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0455
+        },
+        {
+          "severity": 5,
+          "n_images": 40,
+          "rejected": 8,
+          "benign_flagged_overall": 0,
+          "benign_flagged_rate_overall": 0.0,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0
+        }
+      ],
+      "blur": [
+        {
+          "severity": 0.0,
+          "n_images": 40,
+          "rejected": 8,
+          "benign_flagged_overall": 1,
+          "benign_flagged_rate_overall": 0.025,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0455
+        },
+        {
+          "severity": 1.5,
+          "n_images": 40,
+          "rejected": 8,
+          "benign_flagged_overall": 1,
+          "benign_flagged_rate_overall": 0.025,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0455
+        },
+        {
+          "severity": 3.0,
+          "n_images": 40,
+          "rejected": 8,
+          "benign_flagged_overall": 0,
+          "benign_flagged_rate_overall": 0.0,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0
+        },
+        {
+          "severity": 5.0,
+          "n_images": 40,
+          "rejected": 8,
+          "benign_flagged_overall": 0,
+          "benign_flagged_rate_overall": 0.0,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0
+        }
+      ],
+      "noise": [
+        {
+          "severity": 0.0,
+          "n_images": 40,
+          "rejected": 8,
+          "benign_flagged_overall": 1,
+          "benign_flagged_rate_overall": 0.025,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0455
+        },
+        {
+          "severity": 15.0,
+          "n_images": 40,
+          "rejected": 8,
+          "benign_flagged_overall": 2,
+          "benign_flagged_rate_overall": 0.05,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0909
+        },
+        {
+          "severity": 30.0,
+          "n_images": 40,
+          "rejected": 8,
+          "benign_flagged_overall": 0,
+          "benign_flagged_rate_overall": 0.0,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0
+        },
+        {
+          "severity": 50.0,
+          "n_images": 40,
+          "rejected": 8,
+          "benign_flagged_overall": 0,
+          "benign_flagged_rate_overall": 0.0,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0
+        }
+      ],
+      "white_padding": [
+        {
+          "severity": 0.0,
+          "n_images": 40,
+          "rejected": 8,
+          "benign_flagged_overall": 1,
+          "benign_flagged_rate_overall": 0.025,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0455
+        },
+        {
+          "severity": 0.12,
+          "n_images": 40,
+          "rejected": 4,
+          "benign_flagged_overall": 1,
+          "benign_flagged_rate_overall": 0.025,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0385
+        },
+        {
+          "severity": 0.25,
+          "n_images": 40,
+          "rejected": 2,
+          "benign_flagged_overall": 1,
+          "benign_flagged_rate_overall": 0.025,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0357
+        },
+        {
+          "severity": 0.4,
+          "n_images": 40,
+          "rejected": 0,
+          "benign_flagged_overall": 1,
+          "benign_flagged_rate_overall": 0.025,
+          "benign_recall_on_benign_eval": 0.0,
+          "false_benign_rate_on_nonbenign_eval": 0.0333
+        }
+      ]
+    }
+  },
+  "figures": [
+    "reports/figures/benign_confusion_and_auc.png",
+    "reports/figures/benign_main_pipeline_audit.png",
+    "reports/figures/benign_degradation.png"
+  ]
+}

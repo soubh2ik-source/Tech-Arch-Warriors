@@ -370,10 +370,11 @@ def run_inference(image_bytes):
         w_sw = int(round(w_map.get("swin_tiny", 0.33) * 100))
         w_di = int(round(w_map.get("dinov2_small", 0.33) * 100))
         elapsed_ms = int((time.time() - start_time) * 1000)
-        return {
+        main_probs_map = {CLASSES[i]: float(probabilities[i]) for i in range(len(CLASSES))}
+        response = {
             "prediction": top_class,
             "confidence": confidence,
-            "probabilities": {CLASSES[i]: float(probabilities[i]) for i in range(len(CLASSES))},
+            "probabilities": main_probs_map,
             "profile": CLINICAL_PROFILES.get(top_class, {}),
             "backbones": backbone_breakdown,
             "validation_telemetry": validation_telemetry,
@@ -393,6 +394,24 @@ def run_inference(image_bytes):
             },
             "source": "python_backend",
         }
+        # Additive benign nodule check (omitted entirely when resolved mode is "off" or config missing)
+        try:
+            try:
+                from backend.benign.check import evaluate_benign_check
+            except ImportError:
+                from benign.check import evaluate_benign_check
+            ben_out = evaluate_benign_check(
+                p_iq=v2_out["p_iq"],
+                main_predicted_class=top_class,
+                main_probabilities=main_probs_map,
+                config=getattr(V2_ENGINE, "benign_config", None),
+                gatekeeper_passed=True,
+            )
+            if ben_out is not None:
+                response["benign_check"] = ben_out
+        except Exception:
+            pass
+        return response
 
     # Resize to model input dimensions (350x350)
     resized = pil_img.resize(IMAGE_SIZE)
@@ -570,6 +589,17 @@ class MedicalApiHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         clean_path = self.path.split("?")[0].rstrip("/")
         if clean_path in ("/api/health", "/health", "/ping", "/ready", ""):
+            try:
+                try:
+                    from backend.benign.check import resolve_benign_mode
+                except ImportError:
+                    from benign.check import resolve_benign_mode
+                ben_cfg = getattr(V2_ENGINE, "benign_config", None) if V2_ENGINE is not None else None
+                ben_mode = resolve_benign_mode(ben_cfg)
+                ben_ver = ben_cfg.get("version") if ben_cfg is not None else None
+            except Exception:
+                ben_mode = "off"
+                ben_ver = None
             payload = {
                 "status": "online",
                 "system": "PulmoVision AI Tri-Ensemble Clinical Inference Engine",
@@ -585,6 +615,8 @@ class MedicalApiHandler(BaseHTTPRequestHandler):
                     "densenet": "densenet" in LOADED_MODELS,
                 },
                 "total_backbones_active": len(LOADED_MODELS),
+                "benign_mode": ben_mode,
+                "benign_config_version": ben_ver,
                 "benchmark_accuracy": (
                     f"{V2_ENGINE.calibration.get('test_metrics', {}).get('combined_binary_acc', 0.99)*100:.2f}% cross-hospital"
                     if V2_ENGINE is not None else "90.16%"

@@ -54,3 +54,22 @@ All variants compressed to JPEG quality 45 & evaluated through `backend/api_serv
 - Trainer: `scripts/train_multitask_ensemble.py`
 - Calibration: `scripts/evaluate_and_calibrate_v2.py`
 - Runtime engine: `backend/v2_ensemble.py` & `backend/ct_preprocess.py`
+
+---
+
+### 6. Benign Class Check (`head_iqoth`, Experimental — Gate FAILED, `auto -> off`)
+
+Evaluated without retraining or modifying weights (`40/40/20` ensemble weights, 5-view TTA, `VAL`-selected threshold `0.70`). Source: `reports/benign_check.json` (`2026-12-26 17:55:32 UTC`).
+
+- **Sample sizes (single hospital: `IQ-OTH/NCCD`):** Train `10` benign pts (`77` slices); **`VAL`: `2` benign pts (`16` slices)** + `52` Normal (`6` pts) + `71` Malignant (`5` pts); **`TEST`: `3` benign pts (`22` slices)** + `74` Normal (`6` pts) + `97` Malignant (`5` pts). Other-domain `chest_ct`: `69` `VAL` / `133` `TEST` slices.
+- **3-class `TEST` performance (slice / patient):**
+  - Slice-level (`n = 193`, `14` pts, `3` benign pts): Benign P/R/F1 **`0.1176 / 0.0909 / 0.1026`**, Macro F1 **`0.6246`**, Benign OvR AUC **`0.4838`** (cluster CI `[0.0505, 0.8715]`, unreliable with `< 5` benign pts).
+  - Patient-level (`n = 14`, `3` benign pts): Benign P/R/F1 **`0.0000 / 0.0000 / 0.0000`**, Macro F1 **`0.5714`**, Benign OvR AUC **`0.5152`**.
+  - For comparison, `VAL` (`2` benign pts) looked artificially high (`AUC 0.9639` slice / `1.0` patient), illustrating severe small-patient variance.
+- **Flag rates at `threshold = 0.70` (`VAL` / `TEST`):**
+  - Benign recall: `11/16` (`68.75%`, `1/2` pts) / **`1/22` (`4.545%`, `0/3` pts)**
+  - **Malignant → Benign (dangerous):** `0/71` (`0.0%`) / `0/97` (`0.0%`)
+  - **Normal → Benign (false benign flag):** `1/52` (`1.923%`) / **`8/74` (`10.811%`)**
+  - Other-domain `chest_ct` → Benign: `0/69` (`0.0%`) / `0/133` (`0.0%`)
+- **Main 4-class pipeline on held-out benign `TEST` slices:** **`Normal (Healthy Lung): 22/22`** (`0` called Adenocarcinoma or any malignant class `>= 80%`).
+- **4-part evidence gate outcome:** **FAILED** on `test_benign_ovr_auc >= 0.75` (`test = 0.4838`). **`auto` mode resolved to `off`** (panel hidden, API omits `benign_check`). Full analysis: [`docs/benign_check.md`](docs/benign_check.md).

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { BenignBenchmarksSection } from "@/components/BenignBenchmarksSection";
 
 export const BenchmarksView: React.FC = () => {
   return (
@@ -528,6 +529,9 @@ export const BenchmarksView: React.FC = () => {
           </table>
         </div>
       </div>
+
+      {/* Benign class check subsection rendered directly from reports/benign_check.json */}
+      <BenignBenchmarksSection />
     </div>
   );
 };

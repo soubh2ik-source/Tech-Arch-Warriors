@@ -23,10 +23,52 @@ import {
   ViewportState,
   SampleScan,
   ValidationErrorPayload,
-  ValidationResult
+  ValidationResult,
+  BenignCheckPayload
 } from "@/types/medical";
 import { SAMPLE_SCANS, CLINICAL_PROFILES } from "@/lib/constants";
 import { requestPrediction, validateScan, ModalityValidationError } from "@/lib/inferenceClient";
+import { BenignCheckPanel } from "@/components/BenignCheckPanel";
+
+const DEV_BENIGN_FIXTURES: Record<"off" | "consistent" | "conflict" | "demo", BenignCheckPayload | null> = {
+  off: null,
+  consistent: {
+    scores: { normal: 0.78, benign: 0.14, malignant: 0.08 },
+    flagged: false,
+    threshold: 0.5,
+    mode: "auto-on",
+    demo: false,
+    experimental: true,
+    agreement_with_main: "consistent",
+    evidence: { benign_patients_validated: 5, benign_slices_validated: 38, val_benign_patients: 2, val_benign_slices: 16, test_benign_patients: 3, test_benign_slices: 22, hospital_count: 1, source: "IQ-OTH/NCCD" },
+    notes: [],
+    config_version: "1.0.0",
+  },
+  conflict: {
+    scores: { normal: 0.11, benign: 0.72, malignant: 0.17 },
+    flagged: true,
+    threshold: 0.5,
+    mode: "auto-on",
+    demo: false,
+    experimental: true,
+    agreement_with_main: "conflict",
+    evidence: { benign_patients_validated: 5, benign_slices_validated: 38, val_benign_patients: 2, val_benign_slices: 16, test_benign_patients: 3, test_benign_slices: 22, hospital_count: 1, source: "IQ-OTH/NCCD" },
+    notes: [],
+    config_version: "1.0.0",
+  },
+  demo: {
+    scores: { normal: 0.14, benign: 0.68, malignant: 0.18 },
+    flagged: true,
+    threshold: 0.5,
+    mode: "demo",
+    demo: true,
+    experimental: true,
+    agreement_with_main: "conflict",
+    evidence: { benign_patients_validated: 5, benign_slices_validated: 38, val_benign_patients: 2, val_benign_slices: 16, test_benign_patients: 3, test_benign_slices: 22, hospital_count: 1, source: "IQ-OTH/NCCD" },
+    notes: [],
+    config_version: "1.0.0",
+  },
+};
 
 type ValidationState = "IDLE" | "VALIDATING" | "VALID_READY" | "REJECTED" | "ANALYZING" | "COMPLETE";
 
@@ -259,6 +301,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
   const [validationState, setValidationState] = useState<ValidationState>(activeScan ? "VALID_READY" : "IDLE");
   const [validationError, setValidationError] = useState<ValidationErrorPayload | null>(null);
   const [validationLatency, setValidationLatency] = useState<number | null>(null);
+  const [devBenignMode, setDevBenignMode] = useState<"live" | "off" | "consistent" | "conflict" | "demo">("live");
   const [viewport, setViewport] = useState<ViewportState>({
     zoom: 1.0,
     panX: 0,
@@ -994,22 +1037,51 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
             </div>
           </div>
         ) : (
-          <div className={`diagnosis-tinted-panel ${isMalignant ? "is-malignant" : "is-healthy"}`}>
-            <span className="diagnosis-eyebrow-text">Predicted Class</span>
-            <div className="diagnosis-headline-row">
-              <h2 className="diagnosis-classification-title">{currentClass}</h2>
-              <span className={`diagnosis-status-tag ${isMalignant ? "tag-malignant" : "tag-normal"}`}>
-                {isMalignant ? "Malignant" : "Normal"}
-              </span>
+          <>
+            <div className={`diagnosis-tinted-panel ${isMalignant ? "is-malignant" : "is-healthy"}`}>
+              <span className="diagnosis-eyebrow-text">Predicted Class</span>
+              <div className="diagnosis-headline-row">
+                <h2 className="diagnosis-classification-title">{currentClass}</h2>
+                <span className={`diagnosis-status-tag ${isMalignant ? "tag-malignant" : "tag-normal"}`}>
+                  {isMalignant ? "Malignant" : "Normal"}
+                </span>
+              </div>
+              <p className="diagnosis-summary-desc">{findingText}</p>
+              {result && (
+                <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "10px", paddingTop: "8px", borderTop: "1px solid rgba(255,255,255,0.08)", fontSize: "11px", color: result.source === "python_backend" ? "#34d399" : "var(--text-muted)" }}>
+                  <span style={{ width: "6px", height: "6px", borderRadius: "50%", backgroundColor: result.source === "python_backend" ? "#10b981" : "#94a3b8" }} />
+                  <span>{result.source === "python_backend" ? "Tri-Ensemble Python CNN Engine (ZeroGPU • Live Active)" : "Calibrated Analytical Engine"}</span>
+                </div>
+              )}
             </div>
-            <p className="diagnosis-summary-desc">{findingText}</p>
-            {result && (
-              <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "10px", paddingTop: "8px", borderTop: "1px solid rgba(255,255,255,0.08)", fontSize: "11px", color: result.source === "python_backend" ? "#34d399" : "var(--text-muted)" }}>
-                <span style={{ width: "6px", height: "6px", borderRadius: "50%", backgroundColor: result.source === "python_backend" ? "#10b981" : "#94a3b8" }} />
-                <span>{result.source === "python_backend" ? "Tri-Ensemble Python CNN Engine (ZeroGPU • Live Active)" : "Calibrated Analytical Engine"}</span>
+
+            {(result || isAnalyzing) && (
+              <BenignCheckPanel
+                loading={isAnalyzing && !result}
+                benignCheck={
+                  process.env.NODE_ENV !== "production" && devBenignMode !== "live"
+                    ? DEV_BENIGN_FIXTURES[devBenignMode]
+                    : result?.benign_check
+                }
+              />
+            )}
+
+            {process.env.NODE_ENV !== "production" && result && (
+              <div className="benign-dev-bar" role="group" aria-label="Developer benign check preview">
+                <span>BENIGN DEV:</span>
+                {(["live", "off", "consistent", "conflict", "demo"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className={`benign-dev-btn ${devBenignMode === m ? "is-active" : ""}`}
+                    onClick={() => setDevBenignMode(m)}
+                  >
+                    {m}
+                  </button>
+                ))}
               </div>
             )}
-          </div>
+          </>
         )}
       </div>
 
