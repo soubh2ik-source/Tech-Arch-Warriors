@@ -716,24 +716,28 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     {
       key: "adeno",
       displayName: "Adenocarcinoma",
+      shortLabel: "Adeno",
       value: probAdeno,
       isPrimary: currentClass === "Adenocarcinoma"
     },
     {
       key: "squamous",
       displayName: "Squamous Cell",
+      shortLabel: "Squamous",
       value: probSquamous,
       isPrimary: currentClass === "Squamous Cell"
     },
     {
       key: "large",
       displayName: "Large Cell",
+      shortLabel: "Large Cell",
       value: probLarge,
       isPrimary: currentClass === "Large Cell"
     },
     {
       key: "normal",
       displayName: "Normal (Healthy)",
+      shortLabel: "Normal",
       value: probNormal,
       isPrimary: currentClass === "Normal (Healthy)"
     }
@@ -1121,69 +1125,75 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
           })()
         )}
       </div>
+    </div>
+  );
 
-      {/* Card 2: Probability Distribution */}
-      <div className="clean-card probability-card-box">
-        <div className="card-top-header">
-          <div className="card-header-brand">
-            <div className="header-vector-badge"><ProbabilityBarsIcon size={20} /></div>
-            <h3 className="card-heading-text">Probability Distribution</h3>
+  // ── Probability Distribution card (placed below Upload CT Scan in left column) ──
+  const probabilityCard = (
+    <div className="clean-card probability-card-box">
+      <div className="card-top-header">
+        <div className="card-header-brand">
+          <div className="header-vector-badge"><ProbabilityBarsIcon size={20} /></div>
+          <h3 className="card-heading-text">Probability Distribution</h3>
+        </div>
+      </div>
+      <div className={`distribution-chart-wrapper ${validationState === "REJECTED" || isAwaitingInference ? "is-locked" : ""}`}>
+        {validationState === "REJECTED" && (
+          <div className="chart-locked-overlay">
+            <ShieldAlertIcon size={26} />
+            <span style={{ fontWeight: 600, color: "#f8fafc" }}>Probability Metrics Suppressed</span>
+            <span style={{ fontSize: "11px", color: "#94a3b8", maxWidth: "230px" }}>
+              Out-of-distribution modality intercepted by PulmoAI Gatekeeper.
+            </span>
+          </div>
+        )}
+        {isAwaitingInference && (
+          <div className="chart-locked-overlay" style={{ background: "rgba(5, 13, 22, 0.82)" }}>
+            <ActivityIcon size={26} style={{ color: "var(--neon-accent, #02ffe0)" }} />
+            <span style={{ fontWeight: 600, color: "#f8fafc" }}>Awaiting Consensus Inference</span>
+            <span style={{ fontSize: "11px", color: "#94a3b8", maxWidth: "230px", textAlign: "center" }}>
+              Click &quot;Run Tri-Ensemble Consensus&quot; below to generate histological probabilities.
+            </span>
+          </div>
+        )}
+        <div className="chart-top-values-row">
+          {chartBars.map((bar) => (
+            <span key={bar.key} className={`bar-top-value ${bar.isPrimary ? "is-primary-val" : ""}`}>
+              {bar.value.toFixed(1)}%
+            </span>
+          ))}
+        </div>
+        <div className="chart-plot-area">
+          <div className="chart-y-axis-grid">
+            {[{ label: "100%", percent: 100 }, { label: "75%", percent: 75 }, { label: "50%", percent: 50 }, { label: "25%", percent: 25 }, { label: "0%", percent: 0 }].map((level) => (
+              <div key={level.label} className="chart-grid-level" style={{ top: `${100 - level.percent}%` }}>
+                <span className="grid-y-label">{level.label}</span>
+                <div className="grid-dash-rule" />
+              </div>
+            ))}
+          </div>
+          <div className="chart-bars-track-layer">
+            {chartBars.map((bar) => (
+              <div key={bar.key} className="chart-bar-pillar-wrap">
+                <div
+                  className={`bar-fill-pillar ${bar.isPrimary ? "pillar-primary" : "pillar-secondary"}`}
+                  style={{ height: `${Math.max(2, Math.min(100, bar.value))}%` }}
+                  title={`${bar.displayName}: ${bar.value.toFixed(1)}%`}
+                />
+              </div>
+            ))}
           </div>
         </div>
-        <div className={`distribution-chart-wrapper ${validationState === "REJECTED" || isAwaitingInference ? "is-locked" : ""}`}>
-          {validationState === "REJECTED" && (
-            <div className="chart-locked-overlay">
-              <ShieldAlertIcon size={26} />
-              <span style={{ fontWeight: 600, color: "#f8fafc" }}>Probability Metrics Suppressed</span>
-              <span style={{ fontSize: "11px", color: "#94a3b8", maxWidth: "230px" }}>
-                Out-of-distribution modality intercepted by PulmoAI Gatekeeper.
-              </span>
-            </div>
-          )}
-          {isAwaitingInference && (
-            <div className="chart-locked-overlay" style={{ background: "rgba(5, 13, 22, 0.82)" }}>
-              <ActivityIcon size={26} style={{ color: "var(--neon-accent, #02ffe0)" }} />
-              <span style={{ fontWeight: 600, color: "#f8fafc" }}>Awaiting Consensus Inference</span>
-              <span style={{ fontSize: "11px", color: "#94a3b8", maxWidth: "230px", textAlign: "center" }}>
-                Click &quot;Run Tri-Ensemble Consensus&quot; below to generate histological probabilities.
-              </span>
-            </div>
-          )}
-          <div className="chart-top-values-row">
-            {chartBars.map((bar) => (
-              <span key={bar.key} className={`bar-top-value ${bar.isPrimary ? "is-primary-val" : ""}`}>
-                {bar.value.toFixed(1)}%
-              </span>
-            ))}
-          </div>
-          <div className="chart-plot-area">
-            <div className="chart-y-axis-grid">
-              {[{ label: "100%", percent: 100 }, { label: "75%", percent: 75 }, { label: "50%", percent: 50 }, { label: "25%", percent: 25 }, { label: "0%", percent: 0 }].map((level) => (
-                <div key={level.label} className="chart-grid-level" style={{ top: `${100 - level.percent}%` }}>
-                  <span className="grid-y-label">{level.label}</span>
-                  <div className="grid-dash-rule" />
-                </div>
-              ))}
-            </div>
-            <div className="chart-bars-track-layer">
-              {chartBars.map((bar) => (
-                <div key={bar.key} className="chart-bar-pillar-wrap">
-                  <div
-                    className={`bar-fill-pillar ${bar.isPrimary ? "pillar-primary" : "pillar-secondary"}`}
-                    style={{ height: `${Math.max(2, Math.min(100, bar.value))}%` }}
-                    title={`${bar.displayName}: ${bar.value.toFixed(1)}%`}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="chart-bottom-labels-row">
-            {chartBars.map((bar) => (
-              <span key={bar.key} className={`bar-bottom-label ${bar.isPrimary ? "is-primary-label" : ""}`}>
-                {bar.displayName}
-              </span>
-            ))}
-          </div>
+        <div className="chart-bottom-labels-row">
+          {chartBars.map((bar) => (
+            <span
+              key={bar.key}
+              className={`bar-bottom-label ${bar.isPrimary ? "is-primary-label" : ""}`}
+              title={bar.displayName}
+            >
+              {bar.shortLabel}
+            </span>
+          ))}
         </div>
       </div>
     </div>
@@ -1208,10 +1218,13 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
   return (
     <div className="clean-analysis-wrapper">
       <div className="clean-studio-grid">
-        {/* COLUMN 1: Upload */}
+        {/* COLUMN 1: Upload + Probability Distribution */}
         <div className="studio-col-left">
           <div className={`panel-fade-in ${panelsVisible ? "is-visible" : ""}`} style={{ transitionDelay: "0ms" }}>
             {uploadCard}
+          </div>
+          <div className={`panel-fade-in studio-fill-wrap ${panelsVisible ? "is-visible" : ""}`} style={{ transitionDelay: "80ms" }}>
+            {probabilityCard}
           </div>
         </div>
 
@@ -1220,7 +1233,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
           {ctViewportCard}
         </div>
 
-        {/* COLUMN 3: Diagnosis + Probability */}
+        {/* COLUMN 3: Diagnosis + Confidence & Triage */}
         {diagnosisPanel}
       </div>
 

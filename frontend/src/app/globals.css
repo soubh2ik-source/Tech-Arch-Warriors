@@ -1914,9 +1914,38 @@ a {
 
 .clean-studio-grid {
   display: grid;
-  grid-template-columns: 310px minmax(400px, 1fr) 380px;
+  grid-template-columns: 350px minmax(380px, 1fr) 370px;
   gap: 20px;
-  align-items: start;
+  align-items: stretch;
+}
+
+.studio-col-left .studio-fill-wrap,
+.studio-col-left .probability-card-box,
+.studio-col-center .viewer-main-card,
+.studio-col-right .diagnosis-card-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.studio-col-left .distribution-chart-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.studio-col-left .chart-plot-area {
+  flex: 1;
+  min-height: 140px;
+}
+
+.studio-col-center .ct-viewport-stage {
+  flex: 1;
+}
+
+.studio-col-center .ct-viewer-footer-actions {
+  margin-top: auto;
+  padding-top: 14px;
 }
 
 /* ========================================================================
@@ -2853,8 +2882,8 @@ a {
 .chart-top-values-row {
   margin-left: 38px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
   margin-bottom: 8px;
 }
 
@@ -2923,8 +2952,8 @@ a {
   right: 0;
   bottom: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
   z-index: 2;
 }
 
@@ -2958,19 +2987,20 @@ a {
 .chart-bottom-labels-row {
   margin-left: 38px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
   margin-top: 10px;
   align-items: flex-start;
 }
 
 .bar-bottom-label {
-  font-size: 11px;
+  font-size: 10.5px;
   color: #94b8cc;
   text-align: center;
   line-height: 1.25;
   font-weight: 500;
   display: block;
+  min-width: 0;
   overflow-wrap: break-word;
   word-break: normal;
 }
