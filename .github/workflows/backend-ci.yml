@@ -12,6 +12,7 @@ on:
     paths:
       - "backend/**"
       - "tests/test_deploy_hardening.py"
+      - ".github/workflows/backend-ci.yml"
 
 jobs:
   test-and-build-container:
@@ -33,12 +34,25 @@ jobs:
           pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
           pip install -r backend/requirements-deploy.txt pytest
 
+      - name: Pre-bake Hugging Face cache for offline test
+        run: |
+          python - <<'EOF'
+          from transformers import AutoConfig, AutoModel
+          AutoConfig.from_pretrained("facebook/convnext-tiny-224")
+          AutoConfig.from_pretrained("microsoft/swin-tiny-patch4-window7-224")
+          AutoConfig.from_pretrained("facebook/dinov2-small")
+          AutoModel.from_pretrained("facebook/dinov2-small")
+          print("HF cache baked successfully.")
+          EOF
+
       - name: Run deployment hardening tests (CPU, no GPU)
         env:
           PULMOAI_DEVICE: cpu
           PULMOAI_ENV: production
-          ALLOWED_ORIGINS: http://localhost:3000
+          ALLOWED_ORIGINS: https://example-demo.vercel.app,http://localhost:3000
           MAX_CONCURRENT_INFERENCE: "1"
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
         run: |
           python -m pytest -v tests/test_deploy_hardening.py
 

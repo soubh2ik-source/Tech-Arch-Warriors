@@ -67,6 +67,8 @@ def _http_request(url, method="GET", data=None, headers=None, timeout=30):
 
 @pytest.fixture(scope="module")
 def live_cpu_server():
+    orig_origins = os.environ.get("ALLOWED_ORIGINS")
+    os.environ["ALLOWED_ORIGINS"] = "https://example-demo.vercel.app,http://localhost:3000"
     api_server.reload_security_config()
     if api_server.V2_ENGINE is None or not api_server.SERVER_READY:
         api_server.init_models()
@@ -74,10 +76,17 @@ def live_cpu_server():
     port = httpd.server_address[1]
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
-    yield f"http://127.0.0.1:{port}"
-    httpd.shutdown()
-    httpd.server_close()
-    thread.join(timeout=5)
+    try:
+        yield f"http://127.0.0.1:{port}"
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=5)
+        if orig_origins is None:
+            os.environ.pop("ALLOWED_ORIGINS", None)
+        else:
+            os.environ["ALLOWED_ORIGINS"] = orig_origins
+        api_server.reload_security_config()
 
 
 def test_health_ready_and_security_headers(live_cpu_server):
