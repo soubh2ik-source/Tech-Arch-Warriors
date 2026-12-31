@@ -2,8 +2,10 @@
 # Note: torch is installed separately in backend/Dockerfile from the official CPU wheel index:
 #   pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
 # Local GPU development continues using backend/requirements.txt untouched.
-transformers==4.48.3
-huggingface-hub==0.28.1
+# Match the transformers 5.x major version used to train the committed V2 checkpoints
+# (notably Swin-Tiny's q_proj/k_proj/v_proj/o_proj and mlp.fc1/fc2 state-dict keys).
+transformers==5.13.0
+huggingface-hub==1.22.0
 numpy==1.26.4
 pillow==11.1.0
 opencv-python-headless==4.10.0.84
