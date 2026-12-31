@@ -62,7 +62,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 backgroundOpacity={0}
               >
                 <span className="hero-category-dot" />
-                <span className="hero-category-text">PULMONARY AI / CT CLASSIFICATION</span>
+                <span className="hero-category-text">LUNG CT SCAN CHECKER</span>
               </GlassSurface>
             </div>
 
@@ -119,8 +119,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Editorial Subtitle */}
           <p className="hero-editorial-desc">
-            AI-assisted analysis of chest CT images,<br />
-            classifying pulmonary scans across four diagnostic categories.
+            A helper tool that checks chest CT scans<br />
+            for four lung patterns. Research use only, not a diagnosis.
           </p>
 
           {/* Actions: Primary Pill + Underline Link */}
@@ -130,7 +130,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               onClick={(e) => handleScrollTo(e, "analysis")}
               className="btn-hero-explore"
             >
-              <span>Explore the platform</span>
+              <span>Check a scan</span>
               <span className="btn-hero-arrow">&rarr;</span>
             </a>
 
@@ -139,7 +139,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               onClick={(e) => handleScrollTo(e, "benchmarks")}
               className="link-hero-performance"
             >
-              View model performance
+              See past test results
             </a>
           </div>
 
@@ -147,17 +147,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div className="hero-metrics-grid">
             <div className="hero-metric-cell">
               <div className="hero-metric-number">96.4%</div>
-              <div className="hero-metric-caption">Test accuracy</div>
+              <div className="hero-metric-caption">Right answers (earlier figure*)</div>
             </div>
 
             <div className="hero-metric-cell">
               <div className="hero-metric-number">99.62%</div>
-              <div className="hero-metric-caption">Cancer sensitivity</div>
+              <div className="hero-metric-caption">Cancers found in 315-scan test</div>
             </div>
 
             <div className="hero-metric-cell">
               <div className="hero-metric-number">315</div>
-              <div className="hero-metric-caption">Unseen patient scans</div>
+              <div className="hero-metric-caption">Scans never seen before</div>
             </div>
           </div>
         </div>

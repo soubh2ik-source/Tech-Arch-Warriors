@@ -256,3 +256,92 @@ export interface ExplainRequestOptions {
   palette?: ExplainPalette;
   alpha?: number;
 }
+
+export type DicomWindowPreset = "lung" | "mediastinum" | "auto";
+
+export interface SeriesSafeMeta {
+  instance_number?: number | null;
+  slice_location?: number | null;
+  z_position?: number | null;
+  slice_thickness?: number | null;
+  rows?: number | null;
+  columns?: number | null;
+  pixel_spacing?: number[] | null;
+  window_preset_applied?: string;
+  window_center_applied?: number;
+  window_width_applied?: number;
+  phi_stripped: boolean;
+  stripped_tag_count: number;
+}
+
+export interface SeriesSliceResult {
+  slice_index: number;
+  filename: string;
+  source_type: "dicom" | "image";
+  status: "valid" | "rejected";
+  rejection_code?: string;
+  rejection_reason?: string;
+  z_position?: number | null;
+  slice_location?: number | null;
+  instance_number?: number | null;
+  predicted_class?: DiagnosticClass;
+  confidence?: number;
+  probabilities?: Record<DiagnosticClass, number>;
+  malignancy_prob?: number;
+  gatekeeper_cosine?: number | null;
+  confidence_triage?: ConfidenceTriagePayload;
+  backbones?: PredictionResult["backbones"];
+  profile?: ClinicalProfile;
+  benign_check?: BenignCheckPayload;
+  thumbnail_b64?: string | null;
+  safe_meta?: SeriesSafeMeta;
+}
+
+export interface SeriesTriageSummary extends ConfidenceTriagePayload {
+  slice_counts: {
+    confident: number;
+    review_recommended: number;
+    refer_to_radiologist: number;
+    unavailable: number;
+  };
+}
+
+export interface SeriesPatientResult {
+  predicted_class: DiagnosticClass;
+  confidence: number;
+  malignancy_score: number;
+  probabilities: Record<DiagnosticClass, number>;
+  mean_probs: Record<DiagnosticClass, number>;
+  max_probs: Record<DiagnosticClass, number>;
+  peak_slice_index: number;
+  peak_window_indices: number[];
+  aggregation_method: string;
+  window_size: number;
+  malig_threshold: number;
+  valid_slice_count: number;
+  rejected_slice_count: number;
+  total_slice_count: number;
+  triage_summary: SeriesTriageSummary;
+  processing_latency_ms?: number;
+  timestamp?: string;
+  source?: string;
+  benign_check_summary?: {
+    mode: string;
+    demo: boolean;
+    flagged_slice_count: number;
+    total_evaluated_slices: number;
+    peak_slice_benign_check?: BenignCheckPayload;
+  };
+}
+
+export interface SeriesPredictionResponse {
+  series_id: string;
+  phi_anonymized: boolean;
+  total_stripped_tags: number;
+  dicom_slice_count: number;
+  image_slice_count: number;
+  window_preset: DicomWindowPreset;
+  sort_method: string;
+  patient_result: SeriesPatientResult;
+  slices: SeriesSliceResult[];
+}

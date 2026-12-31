@@ -1,0 +1,1764 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-12-31 10:45:06 UTC",
+    "git_commit": "931d69e (dirty)",
+    "cache_reused": false,
+    "weights_sha256": {
+      "convnext_tiny.pt": "4547e8364c41d1f70f58a9d4432cc09ea81cd2e88fe10ca1f3ffc39c09e8e8b5",
+      "swin_tiny.pt": "c9a6a14159b20c6ae60d87d87b93365422db0fd49ca384ec7228077ddde4e302",
+      "dinov2_small.pt": "f14e3a6df7e1faeb25cee6470f71e8309b0bc84b0e2573a0fa4322af36172273"
+    },
+    "weights_sha256_bundle": "bffc085af94295c316b3bf36397db7e75dfd3a85c53b0370008b312eb4f59edb",
+    "splits_sha256": "3c3a8aa98e8f478439013320d4f1cdc5ba5d6d47c9eb236e40d3f1e91e937cf4",
+    "calibration_sha256": "a66e997878a10f486afb40484d84942ea3144648447fb7ae79a6889c32427535",
+    "calibration_config": {
+      "weights": {
+        "convnext_tiny": 0.4,
+        "swin_tiny": 0.4,
+        "dinov2_small": 0.2
+      },
+      "malig_threshold": 0.5,
+      "iq_blend": 0.0,
+      "ood_threshold": 0.522
+    },
+    "alpha": 0.05,
+    "confidence_level": 0.95,
+    "n_boot": 10000,
+    "seed": 20260401,
+    "small_test_thresholds": {
+      "min_units_total": 30,
+      "min_units_minor_class": 10
+    },
+    "library_versions": {
+      "python": "3.14.4",
+      "numpy": "2.4.6",
+      "scipy": "1.18.0"
+    },
+    "methods_doc": "docs/benchmark_intervals_methods.md",
+    "limitations_note": "These ranges measure only test-set sample uncertainty within the same two hospitals. They do NOT cover new hospitals, different scanners, different populations, or image quality shifts."
+  },
+  "split_summary": {
+    "iqoth_test_total_slices": 193,
+    "iqoth_test_total_patients": 14,
+    "iqoth_binary_slices": 171,
+    "iqoth_binary_patients": 11,
+    "iqoth_normal_slices": 74,
+    "iqoth_normal_patients": 6,
+    "iqoth_malignant_slices": 97,
+    "iqoth_malignant_patients": 5,
+    "iqoth_benign_excluded_slices": 22,
+    "iqoth_benign_excluded_patients": 3,
+    "chest_ct_test_slices": 133,
+    "chest_ct_test_groups": 25,
+    "chest_ct_group_class_counts": {
+      "Adenocarcinoma": 13,
+      "Large Cell": 4,
+      "Normal": 3,
+      "Squamous": 5
+    },
+    "chest_ct_slice_class_counts": {
+      "Adenocarcinoma": 61,
+      "Large Cell": 15,
+      "Normal": 14,
+      "Squamous": 43
+    },
+    "combined_binary_slices": 304,
+    "combined_binary_units": 36,
+    "combined_normal_units": 9,
+    "combined_malignant_units": 27,
+    "exclusions_note": "IQ-OTH Benign slices (22 slices, 3 patients) are excluded from strict Normal vs Malignant binary metrics, matching evaluate_and_calibrate_v2.py."
+  },
+  "headline_benchmarks": [
+    {
+      "id": "iqoth_binary_acc",
+      "label": "IQ-OTH/NCCD Unseen Patients (Normal vs Malignant)",
+      "short_label": "IQ-OTH Binary Acc",
+      "dataset_label": "IQ-OTH/NCCD",
+      "metric_type": "proportion",
+      "point": 1.0,
+      "n_slices": 171,
+      "n_correct_slices": 171,
+      "n_units": 11,
+      "unit_noun": "patients",
+      "class_unit_counts": {
+        "Normal": 6,
+        "Malignant": 5
+      },
+      "cluster_ci": {
+        "method": "stratified_cluster_bootstrap (B=10000, seed=20260402)",
+        "low": 1.0,
+        "high": 1.0,
+        "degenerate": true,
+        "n_boot": 10000,
+        "seed": 20260402
+      },
+      "naive_wilson_ci": {
+        "method": "naive_slice_wilson (comparison only)",
+        "low": 0.9780289020315618,
+        "high": 1.0
+      },
+      "width_ratio_cluster_vs_naive": null,
+      "unit_level_exact": {
+        "aggregation_rule": "mean predicted probability vector per unit",
+        "method": "exact_clopper_pearson",
+        "k_units": 11,
+        "n_units": 11,
+        "point": 1.0,
+        "ci_low": 0.7150858470818455,
+        "ci_high": 1.0,
+        "ci_low_pct_outward": 71.5,
+        "ci_high_pct_outward": 100.0
+      },
+      "small_test": true,
+      "small_test_reasons": [
+        "fewer than 30 independent units (11)",
+        "smaller class 'Malignant' has fewer than 10 units (5)"
+      ],
+      "display": {
+        "point_text": "100.0%",
+        "ci_low_pct": 71.5,
+        "ci_high_pct": 100.0,
+        "exact_unit_lower_pct": 71.5,
+        "plain_range": "at least 71.5% across 11 patients",
+        "size_text": "tested on 171 slices from 11 patients",
+        "summary_text": "Perfect on this test (171/171 slices, 11/11 patients), but only 11 patients were tested \u2014 real accuracy could be as low as 71.5%."
+      }
+    },
+    {
+      "id": "iqoth_sensitivity",
+      "label": "IQ-OTH/NCCD Malignant Sensitivity (Recall)",
+      "short_label": "IQ-OTH Sensitivity",
+      "dataset_label": "IQ-OTH/NCCD",
+      "metric_type": "proportion",
+      "point": 1.0,
+      "n_slices": 97,
+      "n_correct_slices": 97,
+      "n_units": 5,
+      "unit_noun": "patients",
+      "class_unit_counts": {
+        "Malignant": 5
+      },
+      "cluster_ci": {
+        "method": "stratified_cluster_bootstrap (B=10000, seed=20260403)",
+        "low": 1.0,
+        "high": 1.0,
+        "degenerate": true,
+        "n_boot": 10000,
+        "seed": 20260403
+      },
+      "naive_wilson_ci": {
+        "method": "naive_slice_wilson (comparison only)",
+        "low": 0.9619059574740523,
+        "high": 1.0
+      },
+      "width_ratio_cluster_vs_naive": null,
+      "unit_level_exact": {
+        "aggregation_rule": "mean predicted probability vector per unit",
+        "method": "exact_clopper_pearson",
+        "k_units": 5,
+        "n_units": 5,
+        "point": 1.0,
+        "ci_low": 0.4781762498950185,
+        "ci_high": 1.0,
+        "ci_low_pct_outward": 47.8,
+        "ci_high_pct_outward": 100.0
+      },
+      "small_test": true,
+      "small_test_reasons": [
+        "fewer than 30 independent units (5)",
+        "smaller class 'Malignant' has fewer than 10 units (5)"
+      ],
+      "display": {
+        "point_text": "100.0%",
+        "ci_low_pct": 47.8,
+        "ci_high_pct": 100.0,
+        "exact_unit_lower_pct": 47.8,
+        "plain_range": "at least 47.8% across 5 patients",
+        "size_text": "tested on 97 slices from 5 patients",
+        "summary_text": "Perfect on this test (97/97 slices, 5/5 patients), but only 5 patients were tested \u2014 real accuracy could be as low as 47.8%."
+      }
+    },
+    {
+      "id": "iqoth_specificity",
+      "label": "IQ-OTH/NCCD Healthy Specificity",
+      "short_label": "IQ-OTH Specificity",
+      "dataset_label": "IQ-OTH/NCCD",
+      "metric_type": "proportion",
+      "point": 1.0,
+      "n_slices": 74,
+      "n_correct_slices": 74,
+      "n_units": 6,
+      "unit_noun": "patients",
+      "class_unit_counts": {
+        "Normal": 6
+      },
+      "cluster_ci": {
+        "method": "stratified_cluster_bootstrap (B=10000, seed=20260404)",
+        "low": 1.0,
+        "high": 1.0,
+        "degenerate": true,
+        "n_boot": 10000,
+        "seed": 20260404
+      },
+      "naive_wilson_ci": {
+        "method": "naive_slice_wilson (comparison only)",
+        "low": 0.950650220603614,
+        "high": 1.0
+      },
+      "width_ratio_cluster_vs_naive": null,
+      "unit_level_exact": {
+        "aggregation_rule": "mean predicted probability vector per unit",
+        "method": "exact_clopper_pearson",
+        "k_units": 6,
+        "n_units": 6,
+        "point": 1.0,
+        "ci_low": 0.5407418735600995,
+        "ci_high": 1.0,
+        "ci_low_pct_outward": 54.0,
+        "ci_high_pct_outward": 100.0
+      },
+      "small_test": true,
+      "small_test_reasons": [
+        "fewer than 30 independent units (6)",
+        "smaller class 'Normal' has fewer than 10 units (6)"
+      ],
+      "display": {
+        "point_text": "100.0%",
+        "ci_low_pct": 54.0,
+        "ci_high_pct": 100.0,
+        "exact_unit_lower_pct": 54.0,
+        "plain_range": "at least 54.0% across 6 patients",
+        "size_text": "tested on 74 slices from 6 patients",
+        "summary_text": "Perfect on this test (74/74 slices, 6/6 patients), but only 6 patients were tested \u2014 real accuracy could be as low as 54.0%."
+      }
+    },
+    {
+      "id": "iqoth_roc_auc",
+      "label": "IQ-OTH/NCCD ROC AUC (Normal vs Malignant)",
+      "short_label": "IQ-OTH ROC AUC",
+      "dataset_label": "IQ-OTH/NCCD",
+      "metric_type": "auc",
+      "point": 1.0,
+      "n_slices": 171,
+      "n_units": 11,
+      "unit_noun": "patients",
+      "class_unit_counts": {
+        "Normal": 6,
+        "Malignant": 5
+      },
+      "cluster_ci": {
+        "method": "stratified_cluster_bootstrap (B=10000, seed=20260405)",
+        "low": 1.0,
+        "high": 1.0,
+        "degenerate": true,
+        "n_boot": 10000,
+        "seed": 20260405
+      },
+      "naive_wilson_ci": {
+        "method": "naive_slice_stratified_bootstrap (comparison only for AUC)",
+        "low": 1.0,
+        "high": 1.0
+      },
+      "width_ratio_cluster_vs_naive": null,
+      "unit_level_exact": null,
+      "small_test": true,
+      "small_test_reasons": [
+        "fewer than 30 independent units (11)",
+        "smaller class 'Malignant' has fewer than 10 units (5)"
+      ],
+      "display": {
+        "point_text": "1.000",
+        "ci_low_pct": 100.0,
+        "ci_high_pct": 100.0,
+        "plain_range": "perfect separation on 11 patients (6 Normal, 5 Malignant); the interval is not reliable",
+        "size_text": "tested on 171 slices from 11 patients",
+        "summary_text": "AUC 1.000 \u2014 perfect separation on 11 patients (6 Normal, 5 Malignant); the interval is not reliable."
+      }
+    },
+    {
+      "id": "chest_binary_acc",
+      "label": "chest_ct Unseen Groups (Normal vs Cancer)",
+      "short_label": "chest_ct Binary Acc",
+      "dataset_label": "chest_ct",
+      "metric_type": "proportion",
+      "point": 0.9849624060150376,
+      "n_slices": 133,
+      "n_correct_slices": 131,
+      "n_units": 25,
+      "unit_noun": "scan groups",
+      "class_unit_counts": {
+        "Normal": 3,
+        "Cancer": 22
+      },
+      "cluster_ci": {
+        "method": "stratified_cluster_bootstrap (B=10000, seed=20260406)",
+        "low": 0.9523809523809523,
+        "high": 1.0,
+        "degenerate": false,
+        "n_boot": 10000,
+        "seed": 20260406
+      },
+      "naive_wilson_ci": {
+        "method": "naive_slice_wilson (comparison only)",
+        "low": 0.9468303454594498,
+        "high": 0.9958664155348265
+      },
+      "width_ratio_cluster_vs_naive": 0.971,
+      "unit_level_exact": {
+        "aggregation_rule": "mean predicted probability vector per unit",
+        "method": "exact_clopper_pearson",
+        "k_units": 24,
+        "n_units": 25,
+        "point": 0.96,
+        "ci_low": 0.796483086077586,
+        "ci_high": 0.9989878003006891,
+        "ci_low_pct_outward": 79.6,
+        "ci_high_pct_outward": 99.9
+      },
+      "small_test": true,
+      "small_test_reasons": [
+        "fewer than 30 independent units (25)",
+        "smaller class 'Normal' has fewer than 10 units (3)"
+      ],
+      "display": {
+        "point_text": "98.50%",
+        "ci_low_pct": 95.2,
+        "ci_high_pct": 100.0,
+        "exact_unit_lower_pct": 79.6,
+        "plain_range": "most likely between 95.2% and 100.0%",
+        "size_text": "tested on 133 slices from 25 scan groups",
+        "summary_text": "98.50% (131/133 slices, most likely between 95.2% and 100.0%)."
+      }
+    },
+    {
+      "id": "combined_binary_acc",
+      "label": "Combined Cross-Hospital Binary Accuracy",
+      "short_label": "Combined Binary Acc",
+      "dataset_label": "IQ-OTH + chest_ct",
+      "metric_type": "proportion",
+      "point": 0.993421052631579,
+      "n_slices": 304,
+      "n_correct_slices": 302,
+      "n_units": 36,
+      "unit_noun": "units (patients + groups)",
+      "class_unit_counts": {
+        "Normal": 9,
+        "Malignant": 27
+      },
+      "cluster_ci": {
+        "method": "stratified_cluster_bootstrap (B=10000, seed=20260407)",
+        "low": 0.9813069509345794,
+        "high": 1.0,
+        "degenerate": false,
+        "n_boot": 10000,
+        "seed": 20260407
+      },
+      "naive_wilson_ci": {
+        "method": "naive_slice_wilson (comparison only)",
+        "low": 0.9763336489822854,
+        "high": 0.9981939573682892
+      },
+      "width_ratio_cluster_vs_naive": 0.855,
+      "unit_level_exact": {
+        "aggregation_rule": "mean predicted probability vector per unit",
+        "method": "exact_clopper_pearson",
+        "k_units": 35,
+        "n_units": 36,
+        "point": 0.9722222222222222,
+        "ci_low": 0.8547107352531467,
+        "ci_high": 0.9992969747940952,
+        "ci_low_pct_outward": 85.4,
+        "ci_high_pct_outward": 100.0
+      },
+      "small_test": true,
+      "small_test_reasons": [
+        "smaller class 'Normal' has fewer than 10 units (9)"
+      ],
+      "display": {
+        "point_text": "99.34%",
+        "ci_low_pct": 98.1,
+        "ci_high_pct": 100.0,
+        "exact_unit_lower_pct": 85.4,
+        "plain_range": "most likely between 98.1% and 100.0%",
+        "size_text": "tested on 304 slices from 36 units (patients + groups)",
+        "summary_text": "99.34% (302/304 slices, most likely between 98.1% and 100.0%)."
+      }
+    },
+    {
+      "id": "combined_roc_auc",
+      "label": "Combined Cross-Hospital ROC AUC",
+      "short_label": "Combined ROC AUC",
+      "dataset_label": "IQ-OTH + chest_ct",
+      "metric_type": "auc",
+      "point": 1.0,
+      "n_slices": 304,
+      "n_units": 36,
+      "unit_noun": "units (patients + groups)",
+      "class_unit_counts": {
+        "Normal": 9,
+        "Malignant": 27
+      },
+      "cluster_ci": {
+        "method": "stratified_cluster_bootstrap (B=10000, seed=20260408)",
+        "low": 1.0,
+        "high": 1.0,
+        "degenerate": true,
+        "n_boot": 10000,
+        "seed": 20260408
+      },
+      "naive_wilson_ci": {
+        "method": "naive_slice_stratified_bootstrap (comparison only for AUC)",
+        "low": 1.0,
+        "high": 1.0
+      },
+      "width_ratio_cluster_vs_naive": null,
+      "unit_level_exact": null,
+      "small_test": true,
+      "small_test_reasons": [
+        "smaller class 'Normal' has fewer than 10 units (9)"
+      ],
+      "display": {
+        "point_text": "1.000",
+        "ci_low_pct": 100.0,
+        "ci_high_pct": 100.0,
+        "plain_range": "perfect separation on 36 units (patients + groups) (9 Normal, 27 Malignant); the interval is not reliable",
+        "size_text": "tested on 304 slices from 36 units (patients + groups)",
+        "summary_text": "AUC 1.000 \u2014 perfect separation on 36 units (patients + groups) (9 Normal, 27 Malignant); the interval is not reliable."
+      }
+    },
+    {
+      "id": "chest_subtype_acc",
+      "label": "chest_ct Unseen Groups (4-Class Subtype Accuracy)",
+      "short_label": "chest_ct 4-Class Acc",
+      "dataset_label": "chest_ct",
+      "metric_type": "proportion",
+      "point": 0.631578947368421,
+      "n_slices": 133,
+      "n_correct_slices": 84,
+      "n_units": 25,
+      "unit_noun": "scan groups",
+      "class_unit_counts": {
+        "Adenocarcinoma": 13,
+        "Large Cell": 4,
+        "Normal": 3,
+        "Squamous": 5
+      },
+      "cluster_ci": {
+        "method": "stratified_cluster_bootstrap (B=10000, seed=20260409)",
+        "low": 0.42499591503267975,
+        "high": 0.819675823364348,
+        "degenerate": false,
+        "n_boot": 10000,
+        "seed": 20260409
+      },
+      "naive_wilson_ci": {
+        "method": "naive_slice_wilson (comparison only)",
+        "low": 0.5469796589850541,
+        "high": 0.7087907800444008
+      },
+      "width_ratio_cluster_vs_naive": 2.439,
+      "unit_level_exact": {
+        "aggregation_rule": "mean predicted probability vector per scan group",
+        "method": "exact_clopper_pearson",
+        "k_units": 16,
+        "n_units": 25,
+        "point": 0.64,
+        "ci_low": 0.42520634955384945,
+        "ci_high": 0.8202831794163445,
+        "ci_low_pct_outward": 42.5,
+        "ci_high_pct_outward": 82.1
+      },
+      "small_test": true,
+      "small_test_reasons": [
+        "fewer than 30 independent units (25)",
+        "smaller class 'Normal' has fewer than 10 units (3)"
+      ],
+      "display": {
+        "point_text": "63.16%",
+        "ci_low_pct": 42.4,
+        "ci_high_pct": 82.0,
+        "plain_range": "most likely between 42.4% and 82.0%",
+        "size_text": "tested on 133 slices from 25 scan groups",
+        "summary_text": "63.16% (84/133 slices, most likely between 42.4% and 82.0%)."
+      }
+    },
+    {
+      "id": "chest_subtype_macro_f1",
+      "label": "chest_ct Unseen Groups (4-Class Macro F1)",
+      "short_label": "chest_ct Macro F1",
+      "dataset_label": "chest_ct",
+      "metric_type": "macro_f1",
+      "point": 0.6944229219611975,
+      "n_slices": 133,
+      "n_units": 25,
+      "unit_noun": "scan groups",
+      "class_unit_counts": {
+        "Adenocarcinoma": 13,
+        "Large Cell": 4,
+        "Normal": 3,
+        "Squamous": 5
+      },
+      "cluster_ci": {
+        "method": "stratified_cluster_bootstrap (B=10000, seed=20260409)",
+        "low": 0.39149245896629997,
+        "high": 0.8120295267900549,
+        "degenerate": false,
+        "n_boot": 10000,
+        "seed": 20260409
+      },
+      "naive_wilson_ci": {
+        "method": "naive_slice_bootstrap (comparison only for Macro F1)",
+        "low": 0.6173325768434464,
+        "high": 0.7615770360028421
+      },
+      "width_ratio_cluster_vs_naive": 2.915,
+      "unit_level_exact": null,
+      "small_test": true,
+      "small_test_reasons": [
+        "fewer than 30 independent units (25)",
+        "smaller class 'Normal' has fewer than 10 units (3)"
+      ],
+      "display": {
+        "point_text": "69.44%",
+        "ci_low_pct": 39.1,
+        "ci_high_pct": 81.3,
+        "plain_range": "most likely between 39.1% and 81.3%",
+        "size_text": "tested on 133 slices from 25 scan groups",
+        "summary_text": "69.44% (most likely between 39.1% and 81.3%)."
+      }
+    }
+  ],
+  "chest_ct_confusion_matrix": {
+    "classes": [
+      "Adenocarcinoma",
+      "Large Cell",
+      "Normal",
+      "Squamous"
+    ],
+    "full_classes": [
+      "Adenocarcinoma",
+      "Large Cell Carcinoma",
+      "Normal (Healthy Lung)",
+      "Squamous Cell Carcinoma"
+    ],
+    "matrix": [
+      [
+        50,
+        0,
+        0,
+        11
+      ],
+      [
+        1,
+        11,
+        0,
+        3
+      ],
+      [
+        2,
+        0,
+        12,
+        0
+      ],
+      [
+        32,
+        0,
+        0,
+        11
+      ]
+    ],
+    "n_slices": 133,
+    "n_groups": 25
+  },
+  "subtype_per_class": [
+    {
+      "class_idx": 0,
+      "class_name": "Adenocarcinoma",
+      "short_name": "Adenocarcinoma",
+      "support_slices": 61,
+      "predicted_slices": 85,
+      "support_groups": 13,
+      "small_class_flag": false,
+      "precision": {
+        "point": 0.5882352941176471,
+        "ci_low": 0.30701754385964913,
+        "ci_high": 0.9074145299145299,
+        "zero_pred_resamples": 0,
+        "degenerate": false,
+        "ci_low_pct_outward": 30.7,
+        "ci_high_pct_outward": 90.8
+      },
+      "recall": {
+        "point": 0.819672131147541,
+        "ci_low": 0.7142857142857143,
+        "ci_high": 0.9394385026737962,
+        "degenerate": false,
+        "ci_low_pct_outward": 71.4,
+        "ci_high_pct_outward": 94.0
+      }
+    },
+    {
+      "class_idx": 1,
+      "class_name": "Large Cell Carcinoma",
+      "short_name": "Large Cell",
+      "support_slices": 15,
+      "predicted_slices": 11,
+      "support_groups": 4,
+      "small_class_flag": true,
+      "precision": {
+        "point": 1.0,
+        "ci_low": 0.0,
+        "ci_high": 1.0,
+        "zero_pred_resamples": 3176,
+        "degenerate": false,
+        "ci_low_pct_outward": 0.0,
+        "ci_high_pct_outward": 100.0
+      },
+      "recall": {
+        "point": 0.7333333333333333,
+        "ci_low": 0.0,
+        "ci_high": 0.9705882352941176,
+        "degenerate": false,
+        "ci_low_pct_outward": 0.0,
+        "ci_high_pct_outward": 97.1
+      }
+    },
+    {
+      "class_idx": 2,
+      "class_name": "Normal (Healthy Lung)",
+      "short_name": "Normal",
+      "support_slices": 14,
+      "predicted_slices": 12,
+      "support_groups": 3,
+      "small_class_flag": true,
+      "precision": {
+        "point": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0,
+        "zero_pred_resamples": 0,
+        "degenerate": true,
+        "ci_low_pct_outward": 100.0,
+        "ci_high_pct_outward": 100.0
+      },
+      "recall": {
+        "point": 0.8571428571428571,
+        "ci_low": 0.6,
+        "ci_high": 1.0,
+        "degenerate": false,
+        "ci_low_pct_outward": 60.0,
+        "ci_high_pct_outward": 100.0
+      }
+    },
+    {
+      "class_idx": 3,
+      "class_name": "Squamous Cell Carcinoma",
+      "short_name": "Squamous",
+      "support_slices": 43,
+      "predicted_slices": 25,
+      "support_groups": 5,
+      "small_class_flag": true,
+      "precision": {
+        "point": 0.44,
+        "ci_low": 0.05555555555555555,
+        "ci_high": 0.7692307692307693,
+        "zero_pred_resamples": 0,
+        "degenerate": false,
+        "ci_low_pct_outward": 5.5,
+        "ci_high_pct_outward": 77.0
+      },
+      "recall": {
+        "point": 0.2558139534883721,
+        "ci_low": 0.03571428571428571,
+        "ci_high": 0.6,
+        "degenerate": false,
+        "ci_low_pct_outward": 3.5,
+        "ci_high_pct_outward": 60.0
+      }
+    }
+  ],
+  "per_backbone": [
+    {
+      "tag": "convnext_tiny",
+      "name": "ConvNeXt-Tiny",
+      "input_px": 288,
+      "weight": 0.4,
+      "metrics": {
+        "iq_bin_acc": {
+          "id": "convnext_iq_bin",
+          "label": "IQ-OTH binary (convnext)",
+          "short_label": "IQ-OTH (convnext)",
+          "dataset_label": "IQ-OTH/NCCD",
+          "metric_type": "proportion",
+          "point": 1.0,
+          "n_slices": 171,
+          "n_correct_slices": 171,
+          "n_units": 11,
+          "unit_noun": "patients",
+          "class_unit_counts": {
+            "Normal": 6,
+            "Malignant": 5
+          },
+          "cluster_ci": {
+            "method": "stratified_cluster_bootstrap (B=10000, seed=20260502)",
+            "low": 1.0,
+            "high": 1.0,
+            "degenerate": true,
+            "n_boot": 10000,
+            "seed": 20260502
+          },
+          "naive_wilson_ci": {
+            "method": "naive_slice_wilson (comparison only)",
+            "low": 0.9780289020315618,
+            "high": 1.0
+          },
+          "width_ratio_cluster_vs_naive": null,
+          "unit_level_exact": {
+            "aggregation_rule": "mean predicted probability vector per unit",
+            "method": "exact_clopper_pearson",
+            "k_units": 11,
+            "n_units": 11,
+            "point": 1.0,
+            "ci_low": 0.7150858470818455,
+            "ci_high": 1.0,
+            "ci_low_pct_outward": 71.5,
+            "ci_high_pct_outward": 100.0
+          },
+          "small_test": true,
+          "small_test_reasons": [
+            "fewer than 30 independent units (11)",
+            "smaller class 'Malignant' has fewer than 10 units (5)"
+          ],
+          "display": {
+            "point_text": "100.0%",
+            "ci_low_pct": 71.5,
+            "ci_high_pct": 100.0,
+            "exact_unit_lower_pct": 71.5,
+            "plain_range": "at least 71.5% across 11 patients",
+            "size_text": "tested on 171 slices from 11 patients",
+            "summary_text": "Perfect on this test (171/171 slices, 11/11 patients), but only 11 patients were tested \u2014 real accuracy could be as low as 71.5%."
+          }
+        },
+        "iq_roc_auc": {
+          "id": "convnext_iq_auc",
+          "label": "IQ-OTH AUC (convnext)",
+          "short_label": "IQ-OTH AUC (convnext)",
+          "dataset_label": "IQ-OTH/NCCD",
+          "metric_type": "auc",
+          "point": 1.0,
+          "n_slices": 171,
+          "n_units": 11,
+          "unit_noun": "patients",
+          "class_unit_counts": {
+            "Normal": 6,
+            "Malignant": 5
+          },
+          "cluster_ci": {
+            "method": "stratified_cluster_bootstrap (B=10000, seed=20260505)",
+            "low": 1.0,
+            "high": 1.0,
+            "degenerate": true,
+            "n_boot": 10000,
+            "seed": 20260505
+          },
+          "naive_wilson_ci": {
+            "method": "naive_slice_stratified_bootstrap (comparison only for AUC)",
+            "low": 1.0,
+            "high": 1.0
+          },
+          "width_ratio_cluster_vs_naive": null,
+          "unit_level_exact": null,
+          "small_test": true,
+          "small_test_reasons": [
+            "fewer than 30 independent units (11)",
+            "smaller class 'Malignant' has fewer than 10 units (5)"
+          ],
+          "display": {
+            "point_text": "1.000",
+            "ci_low_pct": 100.0,
+            "ci_high_pct": 100.0,
+            "plain_range": "perfect separation on 11 patients (6 Normal, 5 Malignant); the interval is not reliable",
+            "size_text": "tested on 171 slices from 11 patients",
+            "summary_text": "AUC 1.000 \u2014 perfect separation on 11 patients (6 Normal, 5 Malignant); the interval is not reliable."
+          }
+        },
+        "ch_bin_acc": {
+          "id": "convnext_ch_bin",
+          "label": "chest_ct binary (convnext)",
+          "short_label": "chest_ct bin (convnext)",
+          "dataset_label": "chest_ct",
+          "metric_type": "proportion",
+          "point": 0.9849624060150376,
+          "n_slices": 133,
+          "n_correct_slices": 131,
+          "n_units": 25,
+          "unit_noun": "scan groups",
+          "class_unit_counts": {
+            "Normal": 3,
+            "Cancer": 22
+          },
+          "cluster_ci": {
+            "method": "stratified_cluster_bootstrap (B=10000, seed=20260503)",
+            "low": 0.9504132231404959,
+            "high": 1.0,
+            "degenerate": false,
+            "n_boot": 10000,
+            "seed": 20260503
+          },
+          "naive_wilson_ci": {
+            "method": "naive_slice_wilson (comparison only)",
+            "low": 0.9468303454594498,
+            "high": 0.9958664155348265
+          },
+          "width_ratio_cluster_vs_naive": 1.011,
+          "unit_level_exact": {
+            "aggregation_rule": "mean predicted probability vector per unit",
+            "method": "exact_clopper_pearson",
+            "k_units": 24,
+            "n_units": 25,
+            "point": 0.96,
+            "ci_low": 0.796483086077586,
+            "ci_high": 0.9989878003006891,
+            "ci_low_pct_outward": 79.6,
+            "ci_high_pct_outward": 99.9
+          },
+          "small_test": true,
+          "small_test_reasons": [
+            "fewer than 30 independent units (25)",
+            "smaller class 'Normal' has fewer than 10 units (3)"
+          ],
+          "display": {
+            "point_text": "98.50%",
+            "ci_low_pct": 95.0,
+            "ci_high_pct": 100.0,
+            "exact_unit_lower_pct": 79.6,
+            "plain_range": "most likely between 95.0% and 100.0%",
+            "size_text": "tested on 133 slices from 25 scan groups",
+            "summary_text": "98.50% (131/133 slices, most likely between 95.0% and 100.0%)."
+          }
+        },
+        "all_bin_acc": {
+          "id": "convnext_all_bin",
+          "label": "Combined binary (convnext)",
+          "short_label": "Combined (convnext)",
+          "dataset_label": "IQ-OTH + chest_ct",
+          "metric_type": "proportion",
+          "point": 0.993421052631579,
+          "n_slices": 304,
+          "n_correct_slices": 302,
+          "n_units": 36,
+          "unit_noun": "units (patients + groups)",
+          "class_unit_counts": {
+            "Normal": 9,
+            "Malignant": 27
+          },
+          "cluster_ci": {
+            "method": "stratified_cluster_bootstrap (B=10000, seed=20260504)",
+            "low": 0.9813084112149533,
+            "high": 1.0,
+            "degenerate": false,
+            "n_boot": 10000,
+            "seed": 20260504
+          },
+          "naive_wilson_ci": {
+            "method": "naive_slice_wilson (comparison only)",
+            "low": 0.9763336489822854,
+            "high": 0.9981939573682892
+          },
+          "width_ratio_cluster_vs_naive": 0.855,
+          "unit_level_exact": {
+            "aggregation_rule": "mean predicted probability vector per unit",
+            "method": "exact_clopper_pearson",
+            "k_units": 35,
+            "n_units": 36,
+            "point": 0.9722222222222222,
+            "ci_low": 0.8547107352531467,
+            "ci_high": 0.9992969747940952,
+            "ci_low_pct_outward": 85.4,
+            "ci_high_pct_outward": 100.0
+          },
+          "small_test": true,
+          "small_test_reasons": [
+            "smaller class 'Normal' has fewer than 10 units (9)"
+          ],
+          "display": {
+            "point_text": "99.34%",
+            "ci_low_pct": 98.1,
+            "ci_high_pct": 100.0,
+            "exact_unit_lower_pct": 85.4,
+            "plain_range": "most likely between 98.1% and 100.0%",
+            "size_text": "tested on 304 slices from 36 units (patients + groups)",
+            "summary_text": "99.34% (302/304 slices, most likely between 98.1% and 100.0%)."
+          }
+        },
+        "ch_sub_acc": {
+          "point": 0.631578947368421,
+          "ci_low": 0.5103413089373681,
+          "ci_high": 0.8029224729042247,
+          "n_correct_slices": 84,
+          "n_slices": 133,
+          "n_units": 25
+        },
+        "ch_sub_macro_f1": {
+          "point": 0.6782960598561744,
+          "ci_low": 0.4548514116445659,
+          "ci_high": 0.7735594896734959,
+          "n_slices": 133,
+          "n_units": 25
+        },
+        "ch_cm": [
+          [
+            45,
+            2,
+            0,
+            14
+          ],
+          [
+            0,
+            11,
+            0,
+            4
+          ],
+          [
+            2,
+            0,
+            12,
+            0
+          ],
+          [
+            23,
+            4,
+            0,
+            16
+          ]
+        ]
+      }
+    },
+    {
+      "tag": "swin_tiny",
+      "name": "Swin-Tiny",
+      "input_px": 224,
+      "weight": 0.4,
+      "metrics": {
+        "iq_bin_acc": {
+          "id": "swin_iq_bin",
+          "label": "IQ-OTH binary (swin)",
+          "short_label": "IQ-OTH (swin)",
+          "dataset_label": "IQ-OTH/NCCD",
+          "metric_type": "proportion",
+          "point": 1.0,
+          "n_slices": 171,
+          "n_correct_slices": 171,
+          "n_units": 11,
+          "unit_noun": "patients",
+          "class_unit_counts": {
+            "Normal": 6,
+            "Malignant": 5
+          },
+          "cluster_ci": {
+            "method": "stratified_cluster_bootstrap (B=10000, seed=20260602)",
+            "low": 1.0,
+            "high": 1.0,
+            "degenerate": true,
+            "n_boot": 10000,
+            "seed": 20260602
+          },
+          "naive_wilson_ci": {
+            "method": "naive_slice_wilson (comparison only)",
+            "low": 0.9780289020315618,
+            "high": 1.0
+          },
+          "width_ratio_cluster_vs_naive": null,
+          "unit_level_exact": {
+            "aggregation_rule": "mean predicted probability vector per unit",
+            "method": "exact_clopper_pearson",
+            "k_units": 11,
+            "n_units": 11,
+            "point": 1.0,
+            "ci_low": 0.7150858470818455,
+            "ci_high": 1.0,
+            "ci_low_pct_outward": 71.5,
+            "ci_high_pct_outward": 100.0
+          },
+          "small_test": true,
+          "small_test_reasons": [
+            "fewer than 30 independent units (11)",
+            "smaller class 'Malignant' has fewer than 10 units (5)"
+          ],
+          "display": {
+            "point_text": "100.0%",
+            "ci_low_pct": 71.5,
+            "ci_high_pct": 100.0,
+            "exact_unit_lower_pct": 71.5,
+            "plain_range": "at least 71.5% across 11 patients",
+            "size_text": "tested on 171 slices from 11 patients",
+            "summary_text": "Perfect on this test (171/171 slices, 11/11 patients), but only 11 patients were tested \u2014 real accuracy could be as low as 71.5%."
+          }
+        },
+        "iq_roc_auc": {
+          "id": "swin_iq_auc",
+          "label": "IQ-OTH AUC (swin)",
+          "short_label": "IQ-OTH AUC (swin)",
+          "dataset_label": "IQ-OTH/NCCD",
+          "metric_type": "auc",
+          "point": 1.0,
+          "n_slices": 171,
+          "n_units": 11,
+          "unit_noun": "patients",
+          "class_unit_counts": {
+            "Normal": 6,
+            "Malignant": 5
+          },
+          "cluster_ci": {
+            "method": "stratified_cluster_bootstrap (B=10000, seed=20260605)",
+            "low": 1.0,
+            "high": 1.0,
+            "degenerate": true,
+            "n_boot": 10000,
+            "seed": 20260605
+          },
+          "naive_wilson_ci": {
+            "method": "naive_slice_stratified_bootstrap (comparison only for AUC)",
+            "low": 1.0,
+            "high": 1.0
+          },
+          "width_ratio_cluster_vs_naive": null,
+          "unit_level_exact": null,
+          "small_test": true,
+          "small_test_reasons": [
+            "fewer than 30 independent units (11)",
+            "smaller class 'Malignant' has fewer than 10 units (5)"
+          ],
+          "display": {
+            "point_text": "1.000",
+            "ci_low_pct": 100.0,
+            "ci_high_pct": 100.0,
+            "plain_range": "perfect separation on 11 patients (6 Normal, 5 Malignant); the interval is not reliable",
+            "size_text": "tested on 171 slices from 11 patients",
+            "summary_text": "AUC 1.000 \u2014 perfect separation on 11 patients (6 Normal, 5 Malignant); the interval is not reliable."
+          }
+        },
+        "ch_bin_acc": {
+          "id": "swin_ch_bin",
+          "label": "chest_ct binary (swin)",
+          "short_label": "chest_ct bin (swin)",
+          "dataset_label": "chest_ct",
+          "metric_type": "proportion",
+          "point": 0.9924812030075187,
+          "n_slices": 133,
+          "n_correct_slices": 132,
+          "n_units": 25,
+          "unit_noun": "scan groups",
+          "class_unit_counts": {
+            "Normal": 3,
+            "Cancer": 22
+          },
+          "cluster_ci": {
+            "method": "stratified_cluster_bootstrap (B=10000, seed=20260603)",
+            "low": 0.9754098360655737,
+            "high": 1.0,
+            "degenerate": false,
+            "n_boot": 10000,
+            "seed": 20260603
+          },
+          "naive_wilson_ci": {
+            "method": "naive_slice_wilson (comparison only)",
+            "low": 0.9586407022607314,
+            "high": 0.9986715123923707
+          },
+          "width_ratio_cluster_vs_naive": 0.614,
+          "unit_level_exact": {
+            "aggregation_rule": "mean predicted probability vector per unit",
+            "method": "exact_clopper_pearson",
+            "k_units": 25,
+            "n_units": 25,
+            "point": 1.0,
+            "ci_low": 0.8628148284692875,
+            "ci_high": 1.0,
+            "ci_low_pct_outward": 86.2,
+            "ci_high_pct_outward": 100.0
+          },
+          "small_test": true,
+          "small_test_reasons": [
+            "fewer than 30 independent units (25)",
+            "smaller class 'Normal' has fewer than 10 units (3)"
+          ],
+          "display": {
+            "point_text": "99.25%",
+            "ci_low_pct": 97.5,
+            "ci_high_pct": 100.0,
+            "exact_unit_lower_pct": 86.2,
+            "plain_range": "most likely between 97.5% and 100.0%",
+            "size_text": "tested on 133 slices from 25 scan groups",
+            "summary_text": "99.25% (132/133 slices, most likely between 97.5% and 100.0%)."
+          }
+        },
+        "all_bin_acc": {
+          "id": "swin_all_bin",
+          "label": "Combined binary (swin)",
+          "short_label": "Combined (swin)",
+          "dataset_label": "IQ-OTH + chest_ct",
+          "metric_type": "proportion",
+          "point": 0.9967105263157895,
+          "n_slices": 304,
+          "n_correct_slices": 303,
+          "n_units": 36,
+          "unit_noun": "units (patients + groups)",
+          "class_unit_counts": {
+            "Normal": 9,
+            "Malignant": 27
+          },
+          "cluster_ci": {
+            "method": "stratified_cluster_bootstrap (B=10000, seed=20260604)",
+            "low": 0.9906825042085099,
+            "high": 1.0,
+            "degenerate": false,
+            "n_boot": 10000,
+            "seed": 20260604
+          },
+          "naive_wilson_ci": {
+            "method": "naive_slice_wilson (comparison only)",
+            "low": 0.9816053661331768,
+            "high": 0.9994190909264019
+          },
+          "width_ratio_cluster_vs_naive": 0.523,
+          "unit_level_exact": {
+            "aggregation_rule": "mean predicted probability vector per unit",
+            "method": "exact_clopper_pearson",
+            "k_units": 36,
+            "n_units": 36,
+            "point": 1.0,
+            "ci_low": 0.902606244085508,
+            "ci_high": 1.0,
+            "ci_low_pct_outward": 90.2,
+            "ci_high_pct_outward": 100.0
+          },
+          "small_test": true,
+          "small_test_reasons": [
+            "smaller class 'Normal' has fewer than 10 units (9)"
+          ],
+          "display": {
+            "point_text": "99.67%",
+            "ci_low_pct": 99.0,
+            "ci_high_pct": 100.0,
+            "exact_unit_lower_pct": 90.2,
+            "plain_range": "most likely between 99.0% and 100.0%",
+            "size_text": "tested on 304 slices from 36 units (patients + groups)",
+            "summary_text": "99.67% (303/304 slices, most likely between 99.0% and 100.0%)."
+          }
+        },
+        "ch_sub_acc": {
+          "point": 0.631578947368421,
+          "ci_low": 0.43269060283687943,
+          "ci_high": 0.8454720279720277,
+          "n_correct_slices": 84,
+          "n_slices": 133,
+          "n_units": 25
+        },
+        "ch_sub_macro_f1": {
+          "point": 0.6871446014303157,
+          "ci_low": 0.3990739302967564,
+          "ci_high": 0.8145522480520013,
+          "n_slices": 133,
+          "n_units": 25
+        },
+        "ch_cm": [
+          [
+            51,
+            0,
+            0,
+            10
+          ],
+          [
+            1,
+            11,
+            0,
+            3
+          ],
+          [
+            1,
+            0,
+            13,
+            0
+          ],
+          [
+            33,
+            1,
+            0,
+            9
+          ]
+        ]
+      }
+    },
+    {
+      "tag": "dinov2_small",
+      "name": "DINOv2-Small",
+      "input_px": 224,
+      "weight": 0.2,
+      "metrics": {
+        "iq_bin_acc": {
+          "id": "dinov2_iq_bin",
+          "label": "IQ-OTH binary (dinov2)",
+          "short_label": "IQ-OTH (dinov2)",
+          "dataset_label": "IQ-OTH/NCCD",
+          "metric_type": "proportion",
+          "point": 0.9766081871345029,
+          "n_slices": 171,
+          "n_correct_slices": 167,
+          "n_units": 11,
+          "unit_noun": "patients",
+          "class_unit_counts": {
+            "Normal": 6,
+            "Malignant": 5
+          },
+          "cluster_ci": {
+            "method": "stratified_cluster_bootstrap (B=10000, seed=20260702)",
+            "low": 0.9502487562189055,
+            "high": 1.0,
+            "degenerate": false,
+            "n_boot": 10000,
+            "seed": 20260702
+          },
+          "naive_wilson_ci": {
+            "method": "naive_slice_wilson (comparison only)",
+            "low": 0.9414065142404914,
+            "high": 0.9908666496843307
+          },
+          "width_ratio_cluster_vs_naive": 1.006,
+          "unit_level_exact": {
+            "aggregation_rule": "mean predicted probability vector per unit",
+            "method": "exact_clopper_pearson",
+            "k_units": 11,
+            "n_units": 11,
+            "point": 1.0,
+            "ci_low": 0.7150858470818455,
+            "ci_high": 1.0,
+            "ci_low_pct_outward": 71.5,
+            "ci_high_pct_outward": 100.0
+          },
+          "small_test": true,
+          "small_test_reasons": [
+            "fewer than 30 independent units (11)",
+            "smaller class 'Malignant' has fewer than 10 units (5)"
+          ],
+          "display": {
+            "point_text": "97.66%",
+            "ci_low_pct": 95.0,
+            "ci_high_pct": 100.0,
+            "exact_unit_lower_pct": 71.5,
+            "plain_range": "most likely between 95.0% and 100.0%",
+            "size_text": "tested on 171 slices from 11 patients",
+            "summary_text": "97.66% (167/171 slices, most likely between 95.0% and 100.0%)."
+          }
+        },
+        "iq_roc_auc": {
+          "id": "dinov2_iq_auc",
+          "label": "IQ-OTH AUC (dinov2)",
+          "short_label": "IQ-OTH AUC (dinov2)",
+          "dataset_label": "IQ-OTH/NCCD",
+          "metric_type": "auc",
+          "point": 0.9988854834215659,
+          "n_slices": 171,
+          "n_units": 11,
+          "unit_noun": "patients",
+          "class_unit_counts": {
+            "Normal": 6,
+            "Malignant": 5
+          },
+          "cluster_ci": {
+            "method": "stratified_cluster_bootstrap (B=10000, seed=20260705)",
+            "low": 0.9958453643954268,
+            "high": 1.0,
+            "degenerate": false,
+            "n_boot": 10000,
+            "seed": 20260705
+          },
+          "naive_wilson_ci": {
+            "method": "naive_slice_stratified_bootstrap (comparison only for AUC)",
+            "low": 0.9965171356923934,
+            "high": 1.0
+          },
+          "width_ratio_cluster_vs_naive": 1.193,
+          "unit_level_exact": null,
+          "small_test": true,
+          "small_test_reasons": [
+            "fewer than 30 independent units (11)",
+            "smaller class 'Malignant' has fewer than 10 units (5)"
+          ],
+          "display": {
+            "point_text": "0.999",
+            "ci_low_pct": 99.5,
+            "ci_high_pct": 100.0,
+            "plain_range": "most likely between 0.995 and 1.000",
+            "size_text": "tested on 171 slices from 11 patients",
+            "summary_text": "AUC 0.999 (most likely between 0.995 and 1.000)."
+          }
+        },
+        "ch_bin_acc": {
+          "id": "dinov2_ch_bin",
+          "label": "chest_ct binary (dinov2)",
+          "short_label": "chest_ct bin (dinov2)",
+          "dataset_label": "chest_ct",
+          "metric_type": "proportion",
+          "point": 0.9548872180451128,
+          "n_slices": 133,
+          "n_correct_slices": 127,
+          "n_units": 25,
+          "unit_noun": "scan groups",
+          "class_unit_counts": {
+            "Normal": 3,
+            "Cancer": 22
+          },
+          "cluster_ci": {
+            "method": "stratified_cluster_bootstrap (B=10000, seed=20260703)",
+            "low": 0.8629032258064516,
+            "high": 1.0,
+            "degenerate": false,
+            "n_boot": 10000,
+            "seed": 20260703
+          },
+          "naive_wilson_ci": {
+            "method": "naive_slice_wilson (comparison only)",
+            "low": 0.9050721551368458,
+            "high": 0.9791627912221265
+          },
+          "width_ratio_cluster_vs_naive": 1.85,
+          "unit_level_exact": {
+            "aggregation_rule": "mean predicted probability vector per unit",
+            "method": "exact_clopper_pearson",
+            "k_units": 23,
+            "n_units": 25,
+            "point": 0.92,
+            "ci_low": 0.7396941578947858,
+            "ci_high": 0.9901604099812025,
+            "ci_low_pct_outward": 73.9,
+            "ci_high_pct_outward": 99.1
+          },
+          "small_test": true,
+          "small_test_reasons": [
+            "fewer than 30 independent units (25)",
+            "smaller class 'Normal' has fewer than 10 units (3)"
+          ],
+          "display": {
+            "point_text": "95.49%",
+            "ci_low_pct": 86.2,
+            "ci_high_pct": 100.0,
+            "exact_unit_lower_pct": 73.9,
+            "plain_range": "most likely between 86.2% and 100.0%",
+            "size_text": "tested on 133 slices from 25 scan groups",
+            "summary_text": "95.49% (127/133 slices, most likely between 86.2% and 100.0%)."
+          }
+        },
+        "all_bin_acc": {
+          "id": "dinov2_all_bin",
+          "label": "Combined binary (dinov2)",
+          "short_label": "Combined (dinov2)",
+          "dataset_label": "IQ-OTH + chest_ct",
+          "metric_type": "proportion",
+          "point": 0.9671052631578947,
+          "n_slices": 304,
+          "n_correct_slices": 294,
+          "n_units": 36,
+          "unit_noun": "units (patients + groups)",
+          "class_unit_counts": {
+            "Normal": 9,
+            "Malignant": 27
+          },
+          "cluster_ci": {
+            "method": "stratified_cluster_bootstrap (B=10000, seed=20260704)",
+            "low": 0.9333286908077995,
+            "high": 0.9943019943019943,
+            "degenerate": false,
+            "n_boot": 10000,
+            "seed": 20260704
+          },
+          "naive_wilson_ci": {
+            "method": "naive_slice_wilson (comparison only)",
+            "low": 0.9405169157886212,
+            "high": 0.9820358848899228
+          },
+          "width_ratio_cluster_vs_naive": 1.469,
+          "unit_level_exact": {
+            "aggregation_rule": "mean predicted probability vector per unit",
+            "method": "exact_clopper_pearson",
+            "k_units": 34,
+            "n_units": 36,
+            "point": 0.9444444444444444,
+            "ci_low": 0.813363293542446,
+            "ci_high": 0.9931996993459772,
+            "ci_low_pct_outward": 81.3,
+            "ci_high_pct_outward": 99.4
+          },
+          "small_test": true,
+          "small_test_reasons": [
+            "smaller class 'Normal' has fewer than 10 units (9)"
+          ],
+          "display": {
+            "point_text": "96.71%",
+            "ci_low_pct": 93.3,
+            "ci_high_pct": 99.5,
+            "exact_unit_lower_pct": 81.3,
+            "plain_range": "most likely between 93.3% and 99.5%",
+            "size_text": "tested on 304 slices from 36 units (patients + groups)",
+            "summary_text": "96.71% (294/304 slices, most likely between 93.3% and 99.5%)."
+          }
+        },
+        "ch_sub_acc": {
+          "point": 0.49624060150375937,
+          "ci_low": 0.2844807813982917,
+          "ci_high": 0.6962996031746032,
+          "n_correct_slices": 66,
+          "n_slices": 133,
+          "n_units": 25
+        },
+        "ch_sub_macro_f1": {
+          "point": 0.5517031630170316,
+          "ci_low": 0.21741825881869462,
+          "ci_high": 0.6771546517034347,
+          "n_slices": 133,
+          "n_units": 25
+        },
+        "ch_cm": [
+          [
+            37,
+            7,
+            0,
+            17
+          ],
+          [
+            1,
+            11,
+            0,
+            3
+          ],
+          [
+            5,
+            0,
+            9,
+            0
+          ],
+          [
+            33,
+            0,
+            1,
+            9
+          ]
+        ]
+      }
+    }
+  ],
+  "legacy_comparison": {
+    "paired_with_v2": false,
+    "plain_note": "Before vs. after scores are NOT a paired comparison. Legacy models were tested on different scans (120 IQ-OTH images with unknown patient grouping, and 45 non-leaked chest_ct images), and the legacy model files were removed so they cannot be re-run on V2's held-out patients.",
+    "metrics": [
+      {
+        "id": "legacy_iqoth_binary_acc",
+        "label": "IQ-OTH/NCCD binary accuracy (legacy TF)",
+        "k": 77,
+        "n": 120,
+        "point": 0.6416666666666667,
+        "ci_low": 0.5527053600179013,
+        "ci_high": 0.7218392094967996,
+        "ci_low_pct_outward": 55.2,
+        "ci_high_pct_outward": 72.2,
+        "method": "approximate scan-level Wilson (grouping unknown)",
+        "provenance_note": "21/40 Normal + 56/80 Malignant = 77/120 (64.2% rounded in README)"
+      },
+      {
+        "id": "legacy_iqoth_spec",
+        "label": "IQ-OTH/NCCD Normal specificity (legacy TF)",
+        "k": 21,
+        "n": 40,
+        "point": 0.525,
+        "ci_low": 0.3749736210669247,
+        "ci_high": 0.670645298873211,
+        "ci_low_pct_outward": 37.4,
+        "ci_high_pct_outward": 67.1,
+        "method": "approximate scan-level Wilson (grouping unknown)",
+        "provenance_note": "19/40 Normal falsely flagged as Adenocarcinoma -> 21/40 correct"
+      },
+      {
+        "id": "legacy_iqoth_sens",
+        "label": "IQ-OTH/NCCD Malignant sensitivity (legacy TF)",
+        "k": 56,
+        "n": 80,
+        "point": 0.7,
+        "ci_low": 0.5923184607866026,
+        "ci_high": 0.7893542873991866,
+        "ci_low_pct_outward": 59.2,
+        "ci_high_pct_outward": 79.0,
+        "method": "approximate scan-level Wilson (grouping unknown)",
+        "provenance_note": "24/80 Malignant missed as Normal -> 56/80 detected"
+      },
+      {
+        "id": "legacy_chest_bin",
+        "label": "chest_ct non-leaked binary accuracy (legacy TF)",
+        "k": 44,
+        "n": 45,
+        "point": 0.9777777777777777,
+        "ci_low": 0.8843331823158513,
+        "ci_high": 0.9960664011171667,
+        "ci_low_pct_outward": 88.4,
+        "ci_high_pct_outward": 99.7,
+        "method": "approximate scan-level Wilson (grouping unknown)",
+        "provenance_note": "README reports 97.8% on 45 non-leaked images (44/45 = 97.78%)"
+      },
+      {
+        "id": "legacy_chest_sub",
+        "label": "chest_ct non-leaked 4-class subtype (legacy TF)",
+        "k": 23,
+        "n": 45,
+        "point": 0.5111111111111111,
+        "ci_low": 0.3700446464458318,
+        "ci_high": 0.650429762471215,
+        "ci_low_pct_outward": 37.0,
+        "ci_high_pct_outward": 65.1,
+        "method": "approximate scan-level Wilson (grouping unknown)",
+        "provenance_note": "README reports 51.1% (23/45 = 51.11%) on 45 non-leaked images"
+      }
+    ]
+  },
+  "reconciliation": {
+    "has_large_discrepancy": true,
+    "entries": [
+      {
+        "metric": "IQ-OTH/NCCD binary accuracy",
+        "source": "README / calibration.json",
+        "published_pct": 100.0,
+        "recomputed_pct": 100.0,
+        "diff_pp": 0.0,
+        "flagged": false
+      },
+      {
+        "metric": "IQ-OTH/NCCD sensitivity",
+        "source": "README / calibration.json",
+        "published_pct": 100.0,
+        "recomputed_pct": 100.0,
+        "diff_pp": 0.0,
+        "flagged": false
+      },
+      {
+        "metric": "IQ-OTH/NCCD specificity",
+        "source": "README / calibration.json",
+        "published_pct": 100.0,
+        "recomputed_pct": 100.0,
+        "diff_pp": 0.0,
+        "flagged": false
+      },
+      {
+        "metric": "IQ-OTH/NCCD ROC AUC",
+        "source": "README / calibration.json (x100 scale)",
+        "published_pct": 100.0,
+        "recomputed_pct": 100.0,
+        "diff_pp": 0.0,
+        "flagged": false
+      },
+      {
+        "metric": "chest_ct binary accuracy",
+        "source": "README / calibration.json",
+        "published_pct": 98.5,
+        "recomputed_pct": 98.4962,
+        "diff_pp": -0.0038,
+        "flagged": false
+      },
+      {
+        "metric": "Combined cross-hospital binary accuracy",
+        "source": "README / calibration.json",
+        "published_pct": 99.34,
+        "recomputed_pct": 99.3421,
+        "diff_pp": 0.0021,
+        "flagged": false
+      },
+      {
+        "metric": "Combined cross-hospital ROC AUC",
+        "source": "README / calibration.json (x100 scale)",
+        "published_pct": 100.0,
+        "recomputed_pct": 100.0,
+        "diff_pp": 0.0,
+        "flagged": false
+      },
+      {
+        "metric": "chest_ct 4-class subtype accuracy",
+        "source": "README / calibration.json",
+        "published_pct": 63.16,
+        "recomputed_pct": 63.1579,
+        "diff_pp": -0.0021,
+        "flagged": false
+      },
+      {
+        "metric": "chest_ct 4-class macro F1",
+        "source": "README / calibration.json",
+        "published_pct": 69.44,
+        "recomputed_pct": 69.4423,
+        "diff_pp": 0.0023,
+        "flagged": false
+      },
+      {
+        "metric": "convnext_tiny: IQ-OTH binary",
+        "source": "BENCHMARKS.md \u00a72",
+        "published_pct": 100.0,
+        "recomputed_pct": 100.0,
+        "diff_pp": 0.0,
+        "flagged": false
+      },
+      {
+        "metric": "convnext_tiny: chest_ct binary",
+        "source": "BENCHMARKS.md \u00a72",
+        "published_pct": 98.5,
+        "recomputed_pct": 98.4962,
+        "diff_pp": -0.0038,
+        "flagged": false
+      },
+      {
+        "metric": "convnext_tiny: chest_ct subtype",
+        "source": "BENCHMARKS.md \u00a72",
+        "published_pct": 63.2,
+        "recomputed_pct": 63.1579,
+        "diff_pp": -0.0421,
+        "flagged": false
+      },
+      {
+        "metric": "convnext_tiny: combined binary",
+        "source": "BENCHMARKS.md \u00a72",
+        "published_pct": 99.3,
+        "recomputed_pct": 99.3421,
+        "diff_pp": 0.0421,
+        "flagged": false
+      },
+      {
+        "metric": "swin_tiny: IQ-OTH binary",
+        "source": "BENCHMARKS.md \u00a72",
+        "published_pct": 100.0,
+        "recomputed_pct": 100.0,
+        "diff_pp": 0.0,
+        "flagged": false
+      },
+      {
+        "metric": "swin_tiny: chest_ct binary",
+        "source": "BENCHMARKS.md \u00a72",
+        "published_pct": 99.2,
+        "recomputed_pct": 99.2481,
+        "diff_pp": 0.0481,
+        "flagged": false
+      },
+      {
+        "metric": "swin_tiny: chest_ct subtype",
+        "source": "BENCHMARKS.md \u00a72",
+        "published_pct": 63.2,
+        "recomputed_pct": 63.1579,
+        "diff_pp": -0.0421,
+        "flagged": false
+      },
+      {
+        "metric": "swin_tiny: combined binary",
+        "source": "BENCHMARKS.md \u00a72",
+        "published_pct": 99.7,
+        "recomputed_pct": 99.6711,
+        "diff_pp": -0.0289,
+        "flagged": false
+      },
+      {
+        "metric": "dinov2_small: IQ-OTH binary",
+        "source": "BENCHMARKS.md \u00a72",
+        "published_pct": 98.2,
+        "recomputed_pct": 97.6608,
+        "diff_pp": -0.5392,
+        "flagged": true
+      },
+      {
+        "metric": "dinov2_small: chest_ct binary",
+        "source": "BENCHMARKS.md \u00a72",
+        "published_pct": 95.5,
+        "recomputed_pct": 95.4887,
+        "diff_pp": -0.0113,
+        "flagged": false
+      },
+      {
+        "metric": "dinov2_small: chest_ct subtype",
+        "source": "BENCHMARKS.md \u00a72",
+        "published_pct": 49.6,
+        "recomputed_pct": 49.6241,
+        "diff_pp": 0.0241,
+        "flagged": false
+      },
+      {
+        "metric": "dinov2_small: combined binary",
+        "source": "BENCHMARKS.md \u00a72",
+        "published_pct": 97.0,
+        "recomputed_pct": 96.7105,
+        "diff_pp": -0.2895,
+        "flagged": true
+      }
+    ]
+  },
+  "latency": {
+    "n_runs": 220,
+    "min_ms": 144.26280000043334,
+    "max_ms": 186.44480000148178,
+    "mean_ms": 160.0215722727791,
+    "p50_ms": 159.08145000048535,
+    "p50_ci_low_ms": 157.28130000024976,
+    "p50_ci_high_ms": 160.67910000128904,
+    "p95_ms": 177.91310499951578,
+    "p95_ci_low_ms": 173.461014998611,
+    "p95_ci_high_ms": 180.09364000099595,
+    "n_boot": 10000,
+    "seed": 202699,
+    "device_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "sample_image": "frontend/public/samples/adenocarcinoma.png",
+    "tta_views": 5
+  },
+  "coverage_simulation": {
+    "nominal_level": 0.95,
+    "data_generating_model": "Beta-Binomial clustered slices (ICC = 1 / (1 + alpha + beta))",
+    "scenarios": [
+      {
+        "scenario": "chest_ct_like_subtype_acc_0.65_icc_0.50",
+        "true_accuracy": 0.65,
+        "within_cluster_icc": 0.5,
+        "n_clusters": 25,
+        "n_trials": 500,
+        "n_boot_per_trial": 1000,
+        "seed": 202601,
+        "cluster_bootstrap_coverage": 0.9,
+        "cluster_bootstrap_mc_se": 0.0134,
+        "cluster_bootstrap_mean_width": 0.3759,
+        "naive_wilson_coverage": 0.508,
+        "naive_wilson_mc_se": 0.0224,
+        "naive_wilson_mean_width": 0.1579,
+        "width_ratio": 2.38
+      },
+      {
+        "scenario": "combined_like_binary_acc_0.90_icc_0.50",
+        "true_accuracy": 0.9,
+        "within_cluster_icc": 0.5,
+        "n_clusters": 36,
+        "n_trials": 500,
+        "n_boot_per_trial": 1000,
+        "seed": 202602,
+        "cluster_bootstrap_coverage": 0.838,
+        "cluster_bootstrap_mc_se": 0.0165,
+        "cluster_bootstrap_mean_width": 0.1701,
+        "naive_wilson_coverage": 0.496,
+        "naive_wilson_mc_se": 0.0224,
+        "naive_wilson_mean_width": 0.0655,
+        "width_ratio": 2.597
+      },
+      {
+        "scenario": "iqoth_like_patients_acc_0.85_icc_0.60",
+        "true_accuracy": 0.85,
+        "within_cluster_icc": 0.6,
+        "n_clusters": 11,
+        "n_trials": 500,
+        "n_boot_per_trial": 1000,
+        "seed": 202603,
+        "cluster_bootstrap_coverage": 0.838,
+        "cluster_bootstrap_mc_se": 0.0165,
+        "cluster_bootstrap_mean_width": 0.2945,
+        "naive_wilson_coverage": 0.42,
+        "naive_wilson_mc_se": 0.0221,
+        "naive_wilson_mean_width": 0.1016,
+        "width_ratio": 2.9
+      }
+    ]
+  }
+}

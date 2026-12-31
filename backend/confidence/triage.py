@@ -18,14 +18,14 @@ from .calibration import apply_binary_temperature, apply_multiclass_temperature
 from .signals import CLASSES, MALIGNANT_INDICES
 
 REASON_TEXTS = {
-    "LOW_CONFIDENCE": "Detection confidence is below the minimum threshold for an automated call.",
-    "NEAR_DECISION_BOUNDARY": "Predicted malignancy probability lies close to the decision threshold.",
-    "MODEL_DISAGREEMENT": "Ensemble backbones disagreed on whether this scan appears normal or malignant.",
-    "TTA_INSTABILITY": "Predictions shifted noticeably across augmented views (flip, crop, contrast).",
-    "HEAD_CONFLICT": "Auxiliary multi-task heads disagreed with the primary binary detection head.",
-    "NEAR_OOD_BOUNDARY": "Scan similarity to the thoracic CT reference distribution is near the gatekeeper cutoff.",
-    "SUBTYPE_UNCERTAIN": "Cancer subtype probabilities are closely split; the subtype label is unreliable (does not alter binary triage).",
-    "TRIAGE_UNAVAILABLE": "Confidence calibration or uncertainty signals could not be computed for this scan.",
+    "LOW_CONFIDENCE": "The tool is not sure enough to give an automatic answer.",
+    "NEAR_DECISION_BOUNDARY": "The score is close to the cutoff between normal and cancer.",
+    "MODEL_DISAGREEMENT": "The three helper models did not agree on this scan.",
+    "TTA_INSTABILITY": "The answer changed when the scan was slightly flipped, zoomed, or darkened.",
+    "HEAD_CONFLICT": "The helper checks inside the tool disagreed with each other.",
+    "NEAR_OOD_BOUNDARY": "This image is only a little like a usual chest CT scan.",
+    "SUBTYPE_UNCERTAIN": "The scores for each cancer type are close. Treat the exact cancer type with care.",
+    "TRIAGE_UNAVAILABLE": "We could not check how sure the tool is on this scan.",
 }
 
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent.parent / "models" / "ensemble_v2" / "triage_config.json"
@@ -120,13 +120,13 @@ def evaluate_triage(signals: Dict[str, Any], config: Optional[Dict[str, Any]]) -
             hard_triggered = True
             _add_reason(
                 reasons, seen, "LOW_CONFIDENCE",
-                f"Calibrated {signals['detection_label'].lower()} confidence ({det_conf_cal*100:.1f}%) is below the {refer_thr*100:.0f}% referral cutoff.",
+                f"The tool's score ({det_conf_cal*100:.1f}%) is below the {refer_thr*100:.0f}% line for an automatic result.",
             )
         elif det_level == "moderate":
             soft_triggered = True
             _add_reason(
                 reasons, seen, "NEAR_DECISION_BOUNDARY",
-                f"Calibrated {signals['detection_label'].lower()} confidence ({det_conf_cal*100:.1f}%) is between {refer_thr*100:.0f}% and {high_thr*100:.0f}%.",
+                f"The tool's score ({det_conf_cal*100:.1f}%) is between {refer_thr*100:.0f}% and {high_thr*100:.0f}%.",
             )
 
         # Model disagreement trigger (if active)
@@ -139,7 +139,7 @@ def evaluate_triage(signals: Dict[str, Any], config: Optional[Dict[str, Any]]) -
                 soft_triggered = True
             _add_reason(
                 reasons, seen, "MODEL_DISAGREEMENT",
-                f"{disagree} of {signals.get('members_total', 3)} ensemble members disagreed with the {signals['detection_label']} call.",
+                f"{disagree} of the {signals.get('members_total', 3)} helper models gave a different answer.",
             )
 
         # TTA instability trigger (if active)
@@ -152,7 +152,7 @@ def evaluate_triage(signals: Dict[str, Any], config: Optional[Dict[str, Any]]) -
                 soft_triggered = True
                 _add_reason(
                     reasons, seen, "TTA_INSTABILITY",
-                    f"{tta_agree} of {tta_total} augmented views agreed with the final call (P(Malignant) std {tta_std:.3f}).",
+                    f"Only {tta_agree} of {tta_total} slightly changed copies gave the same answer.",
                 )
 
         # Gatekeeper margin trigger (if active and available)
@@ -163,7 +163,7 @@ def evaluate_triage(signals: Dict[str, Any], config: Optional[Dict[str, Any]]) -
                 soft_triggered = True
                 _add_reason(
                     reasons, seen, "NEAR_OOD_BOUNDARY",
-                    f"CT similarity margin above the gatekeeper cutoff is narrow (+{float(gk_margin):.3f} above {signals.get('gatekeeper_threshold', 0.522):.3f}).",
+                    "This image is only a little like a usual chest CT scan.",
                 )
 
         # Head conflict trigger (only if kept after VAL analysis)
@@ -174,7 +174,7 @@ def evaluate_triage(signals: Dict[str, Any], config: Optional[Dict[str, Any]]) -
                 soft_triggered = True
                 _add_reason(
                     reasons, seen, "HEAD_CONFLICT",
-                    f"Multi-task heads diverged on Normal probability (spread {head_spread:.2f}).",
+                    "The helper checks inside the tool disagreed with each other.",
                 )
 
         if hard_triggered:
@@ -208,7 +208,7 @@ def evaluate_triage(signals: Dict[str, Any], config: Optional[Dict[str, Any]]) -
             if sub_level != "high":
                 _add_reason(
                     reasons, seen, "SUBTYPE_UNCERTAIN",
-                    f"Leading subtype probability is {sub_top1*100:.1f}% (margin {(sub_margin*100):.1f}% over runner-up); treat subtype label cautiously.",
+                    f"The top cancer type score is {sub_top1*100:.1f}% ({(sub_margin*100):.1f}% above the next choice). Treat the exact cancer type with care.",
                 )
         else:
             sub_level = None

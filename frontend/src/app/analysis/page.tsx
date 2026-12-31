@@ -11,8 +11,8 @@ import { SAMPLE_SCANS } from "@/lib/constants";
 export default function AnalysisPage() {
   const [user, setUser] = useState<ClinicianUser>({
     name: "Dr. S. Mukherjee, MD",
-    role: "Chief of Thoracic Radiology & Oncology",
-    department: "Pulmonary Diagnostic Center",
+    role: "Lead Chest Scan Doctor",
+    department: "Lung Care Center",
     licenseId: "RAD-8820-ONC",
     badgeNumber: "HACK-2026-V1",
     isLoggedIn: true
@@ -40,8 +40,8 @@ export default function AnalysisPage() {
 
       <main className="workstation-section">
         <div className="section-header-title">
-          <span>PulmoVision Diagnostic Workstation</span>
-          <span className="tag">Live Tri-Ensemble Consensus</span>
+          <span>PulmoAI Scan Checker</span>
+          <span className="tag">Live scan check ready</span>
         </div>
 
         <DiagnosticStudio 

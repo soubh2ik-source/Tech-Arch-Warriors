@@ -25,8 +25,8 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "PulmoAI — AI-Powered Early Lung Cancer Detection",
-  description: "AI-assisted analysis of chest CT images, classifying pulmonary scans across four diagnostic categories with 90.16% accuracy.",
+  title: "PulmoAI — Chest CT Lung Cancer Check",
+  description: "Checks chest CT scans for four lung patterns, including three types of lung cancer and normal lungs. In an earlier test of 315 scans, it picked the right label 90.16% of the time. For research only, not a medical diagnosis.",
   icons: {
     icon: [
       { url: "/favicon-32x32.png?v=3", sizes: "32x32", type: "image/png" },

@@ -11,9 +11,15 @@ import sys
 import os
 import json
 import base64
+import binascii
 import io
+import signal
+import threading
 import time
-from http.server import HTTPServer, BaseHTTPRequestHandler
+import uuid
+from email import policy as email_policy
+from email.parser import BytesParser
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -26,6 +32,17 @@ try:
         CTModalityGatekeeper,
         DEFAULT_OOD_THRESHOLD
     )
+    from backend.security import (
+        ConcurrencyGate,
+        RequestGuardError,
+        SecurityConfig,
+        SlidingWindowRateLimiter,
+        check_image_header_safe,
+        extract_client_ip,
+        get_allowed_cors_origin,
+        read_json_body_limited,
+        resolve_sample_path,
+    )
 except ImportError:
     from validator import (
         ScanValidationError,
@@ -34,11 +51,42 @@ except ImportError:
         CTModalityGatekeeper,
         DEFAULT_OOD_THRESHOLD
     )
+    from security import (
+        ConcurrencyGate,
+        RequestGuardError,
+        SecurityConfig,
+        SlidingWindowRateLimiter,
+        check_image_header_safe,
+        extract_client_ip,
+        get_allowed_cors_origin,
+        read_json_body_limited,
+        resolve_sample_path,
+    )
 
 DUAL_XCEPTION_MODEL = None
 CENTROID_VECTOR = None
 GATEKEEPER = None
 V2_ENGINE = None
+SERVER_START_TIME = time.monotonic()
+SERVER_READY = False
+SECURITY_CONFIG = SecurityConfig.from_env()
+RATE_LIMITER = SlidingWindowRateLimiter(SECURITY_CONFIG.rate_limit_per_min)
+CONCURRENCY_GATE = ConcurrencyGate(
+    SECURITY_CONFIG.max_concurrent_inference,
+    SECURITY_CONFIG.inference_queue_timeout_sec,
+)
+
+
+def reload_security_config():
+    """Reloads hardening limits from environment variables (used by tests and startup)."""
+    global SECURITY_CONFIG, RATE_LIMITER, CONCURRENCY_GATE
+    SECURITY_CONFIG = SecurityConfig.from_env()
+    RATE_LIMITER = SlidingWindowRateLimiter(SECURITY_CONFIG.rate_limit_per_min)
+    CONCURRENCY_GATE = ConcurrencyGate(
+        SECURITY_CONFIG.max_concurrent_inference,
+        SECURITY_CONFIG.inference_queue_timeout_sec,
+    )
+    return SECURITY_CONFIG
 TRIAGE_STATE_COUNTS = {
     "confident": 0,
     "review_recommended": 0,
@@ -195,7 +243,8 @@ def download_models_from_hf_if_needed():
 
 def init_models():
     """Initializes V2 Multi-Task Scanner-Invariant Tri-Ensemble in memory."""
-    global LOADED_MODELS, V2_ENGINE
+    global LOADED_MODELS, V2_ENGINE, SERVER_READY
+    SERVER_READY = False
     v2_dir = BACKEND_DIR / "models" / "ensemble_v2"
     if (v2_dir / "manifest.json").exists():
         try:
@@ -205,6 +254,7 @@ def init_models():
                 from v2_ensemble import V2EnsembleEngine
             V2_ENGINE = V2EnsembleEngine(v2_dir)
             LOADED_MODELS = dict(V2_ENGINE.models)
+            SERVER_READY = bool(getattr(V2_ENGINE, "ready", False))
             print(f"[API] V2 Scanner-Invariant Multi-Task Tri-Ensemble ready ({len(V2_ENGINE.models)}/3 backbones on {V2_ENGINE.device}).")
             return
         except Exception as e:
@@ -334,7 +384,7 @@ def run_inference(image_bytes):
         if not ok_ood:
             raise ScanValidationError(
                 code="OUT_OF_DISTRIBUTION_ANATOMY",
-                title="Non-Lung Anatomical Structure",
+                title="This does not look like a chest CT scan",
                 message=(
                     f"Extracted anatomical features deviate significantly from thoracic CT manifold "
                     f"(cosine_similarity={t2_telem['cosine_similarity']:.4f} < {t2_telem['ood_threshold']:.3f} threshold). "
@@ -623,21 +673,86 @@ def run_inference(image_bytes):
     }
 
 
+def _dicom_supported() -> bool:
+    try:
+        try:
+            from backend.dicom_utils import PYDICOM_AVAILABLE
+        except ImportError:
+            from dicom_utils import PYDICOM_AVAILABLE
+        return bool(PYDICOM_AVAILABLE)
+    except Exception:
+        return False
+
+
+def _max_series_slices() -> int:
+    try:
+        try:
+            from backend.dicom_utils import MAX_SERIES_SLICES
+        except ImportError:
+            from dicom_utils import MAX_SERIES_SLICES
+        return int(MAX_SERIES_SLICES)
+    except Exception:
+        return 250
+
+
 class MedicalApiHandler(BaseHTTPRequestHandler):
-    def _set_headers(self, status=200, content_type="application/json"):
+    timeout = SECURITY_CONFIG.request_timeout_sec
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, format, *args):  # noqa: A002
+        # Never log query strings, headers, cookies, or image payloads.
+        path = (getattr(self, "path", "") or "").split("?", 1)[0]
+        cmd = getattr(self, "command", "-")
+        status = args[1] if len(args) > 1 else "-"
+        print(f"[HTTP] {cmd} {path} -> {status}")
+
+    def _set_headers(self, status=200, content_type="application/json", body_len=None, extra_headers=None):
         self.send_response(status)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, HEAD, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        if content_type:
+            self.send_header("Content-Type", content_type)
+        if body_len is not None:
+            self.send_header("Content-Length", str(body_len))
+
+        origin = self.headers.get("Origin") if self.headers else None
+        allowed = get_allowed_cors_origin(origin, SECURITY_CONFIG)
+        self.send_header("Vary", "Origin")
+        if allowed:
+            self.send_header("Access-Control-Allow-Origin", allowed)
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, HEAD, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Max-Age", "600")
+
+        # Hardened response headers
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Cache-Control", "no-store")
+        if extra_headers:
+            for hk, hv in extra_headers.items():
+                self.send_header(hk, str(hv))
+        self.send_header("Connection", "close")
         self.end_headers()
 
+    def _send_json(self, status, payload, extra_headers=None):
+        raw = json.dumps(payload).encode("utf-8")
+        self._set_headers(status, "application/json", body_len=len(raw), extra_headers=extra_headers)
+        self.wfile.write(raw)
+        self.wfile.flush()
+
+    def _send_guard_error(self, err: RequestGuardError):
+        extra = {"Retry-After": err.retry_after} if err.retry_after is not None else None
+        self._send_json(err.status, err.to_payload(), extra_headers=extra)
+
     def do_OPTIONS(self):
-        self._set_headers(200)
+        origin = self.headers.get("Origin") if self.headers else None
+        if origin and not get_allowed_cors_origin(origin, SECURITY_CONFIG):
+            self._set_headers(403, None, body_len=0)
+            return
+        self._set_headers(204, None, body_len=0)
 
     def do_HEAD(self):
-        """Allows lightweight HEAD requests from UptimeRobot and cron pings without downloading response bodies."""
-        self._set_headers(200)
+        """Allows lightweight HEAD requests from UptimeRobot and uptime checks without bodies."""
+        self._set_headers(200, "application/json", body_len=0)
 
     def do_GET(self):
         clean_path = self.path.split("?")[0].rstrip("/")
@@ -653,12 +768,20 @@ class MedicalApiHandler(BaseHTTPRequestHandler):
             except Exception:
                 ben_mode = "off"
                 ben_ver = None
+            is_ready = bool(SERVER_READY and V2_ENGINE is not None and getattr(V2_ENGINE, "ready", False))
             payload = {
-                "status": "online",
+                "status": "online" if is_ready else "starting",
+                "ready": is_ready,
+                "uptime_s": round(max(0.0, time.monotonic() - SERVER_START_TIME), 2),
+                "env": SECURITY_CONFIG.env,
                 "system": "PulmoVision AI Tri-Ensemble Clinical Inference Engine",
                 "version": "3.0.0-v2-multitask" if V2_ENGINE is not None else "2.0.0",
                 "active_engine": "v2_multitask_scanner_invariant" if V2_ENGINE is not None else "legacy_tf",
                 "device": str(V2_ENGINE.device) if V2_ENGINE is not None else "cpu",
+                "tta_views": int(getattr(V2_ENGINE, "tta_views", 5)) if V2_ENGINE is not None else 5,
+                "max_upload_bytes": SECURITY_CONFIG.max_upload_bytes,
+                "max_concurrent_inference": SECURITY_CONFIG.max_concurrent_inference,
+                "rate_limit_per_min": SECURITY_CONFIG.rate_limit_per_min,
                 "models_loaded": {
                     "convnext_tiny": "convnext_tiny" in LOADED_MODELS,
                     "swin_tiny": "swin_tiny" in LOADED_MODELS,
@@ -678,6 +801,9 @@ class MedicalApiHandler(BaseHTTPRequestHandler):
                 "explain_available": bool(V2_ENGINE is not None and getattr(V2_ENGINE, "explainer", None) is not None),
                 "benign_mode": ben_mode,
                 "benign_config_version": ben_ver,
+                "dicom_supported": _dicom_supported(),
+                "multi_slice_supported": True,
+                "max_series_slices": _max_series_slices(),
                 "benchmark_accuracy": (
                     f"{V2_ENGINE.calibration.get('test_metrics', {}).get('combined_binary_acc', 0.99)*100:.2f}% cross-hospital"
                     if V2_ENGINE is not None else "90.16%"
@@ -688,9 +814,8 @@ class MedicalApiHandler(BaseHTTPRequestHandler):
                 ),
                 "classes": CLASSES,
             }
-            self._set_headers(200)
-            self.wfile.write(json.dumps(payload).encode("utf-8"))
-        elif self.path == "/api/samples":
+            self._send_json(200, payload)
+        elif clean_path == "/api/samples":
             samples = [
                 {
                     "id": "sample_adeno",
@@ -725,198 +850,420 @@ class MedicalApiHandler(BaseHTTPRequestHandler):
                     "indication": "Centrally located cavitating lesion near main bronchus",
                 },
             ]
-            self._set_headers(200)
-            self.wfile.write(json.dumps({"samples": samples}).encode("utf-8"))
+            self._send_json(200, {"samples": samples})
         else:
-            self._set_headers(404)
-            self.wfile.write(json.dumps({"error": "Endpoint not found"}).encode("utf-8"))
+            self._send_json(404, {"error": "Endpoint not found"})
 
     def _extract_image_bytes(self, data):
-        image_raw = data.get("image") or data.get("image_data")
-        if not image_raw and data.get("sample_id"):
-            sample_map = {
-                "sample_adeno": "/samples/adenocarcinoma.png",
-                "sample_large": "/samples/large_cell.png",
-                "sample_normal": "/samples/normal_lung.png",
-                "sample_squamous": "/samples/squamous_cell.png",
-            }
-            image_raw = sample_map.get(data.get("sample_id"))
+        sample_map = {
+            "sample_adeno": "adenocarcinoma.png",
+            "sample_large": "large_cell.png",
+            "sample_normal": "normal_lung.png",
+            "sample_squamous": "squamous_cell.png",
+        }
+        samples_dir = REPO_ROOT / "frontend" / "public" / "samples"
+        if not samples_dir.exists():
+            samples_dir = BACKEND_DIR / "samples"
 
-        if not image_raw:
-            raise ValueError("No image payload provided")
+        image_raw = data.get("image") or data.get("image_data")
+        sample_id = data.get("sample_id")
+
+        if not image_raw and sample_id:
+            fname = sample_map.get(sample_id)
+            if not fname:
+                raise RequestGuardError(400, "INVALID_SAMPLE", "Unknown sample scan requested.")
+            image_raw = f"/samples/{fname}"
+
+        if not image_raw or not isinstance(image_raw, str):
+            raise RequestGuardError(400, "MISSING_IMAGE", "No image payload was provided.")
 
         if image_raw.startswith("/samples/") or image_raw.startswith("samples/"):
-            sample_rel = image_raw.lstrip("/").split("?")[0]
-            sample_path = REPO_ROOT / "frontend" / "public" / sample_rel
-            if sample_path.exists():
-                with open(sample_path, "rb") as f:
-                    return f.read()
-            else:
-                raise FileNotFoundError(f"Sample file {sample_path} not found")
-        else:
-            if "," in image_raw:
-                image_raw = image_raw.split(",", 1)[1]
-            return base64.b64decode(image_raw.strip())
+            sample_path = resolve_sample_path(samples_dir, image_raw)
+            if sample_path is None:
+                raise RequestGuardError(400, "INVALID_SAMPLE", "Requested sample image is not available.")
+            with open(sample_path, "rb") as f:
+                return f.read()
+
+        if "," in image_raw:
+            image_raw = image_raw.split(",", 1)[1]
+        try:
+            decoded = base64.b64decode(image_raw.strip(), validate=True)
+        except (binascii.Error, ValueError) as exc:
+            raise RequestGuardError(
+                400,
+                "INVALID_IMAGE_ENCODING",
+                "Could not read the uploaded image data. Please upload a PNG or JPG scan.",
+            ) from exc
+        if len(decoded) > SECURITY_CONFIG.max_upload_bytes:
+            raise RequestGuardError(
+                413,
+                "PAYLOAD_TOO_LARGE",
+                "This image is too large to check. Please upload a smaller PNG or JPG scan.",
+            )
+        return decoded
+
+    def _preflight_post(self):
+        if not SERVER_READY:
+            raise RequestGuardError(
+                status=503,
+                code="SERVER_STARTING",
+                message="The analysis server is still waking up. Please try again in a moment.",
+                retry_after=5,
+            )
+        client_ip = extract_client_ip(self.headers, self.client_address, SECURITY_CONFIG.trusted_proxy_hops)
+        allowed, retry_after = RATE_LIMITER.allow(client_ip)
+        if not allowed:
+            raise RequestGuardError(
+                status=429,
+                code="RATE_LIMITED",
+                message=f"Too many requests right now. Please wait {retry_after} seconds and try again.",
+                retry_after=retry_after,
+            )
+        data = read_json_body_limited(self.rfile, self.headers, SECURITY_CONFIG.max_upload_bytes)
+        img_bytes = self._extract_image_bytes(data)
+        check_image_header_safe(img_bytes, SECURITY_CONFIG.max_image_pixels)
+        return data, img_bytes
 
     def do_POST(self):
         clean_path = self.path.split("?")[0].rstrip("/")
+        if clean_path in ("/api/predict_series", "/predict_series"):
+            self._handle_predict_series()
+            return
+        if clean_path not in ("/api/validate", "/validate", "/api/predict", "/predict", "/api/explain", "/explain"):
+            self._send_json(404, {"error": "Endpoint not found"})
+            return
+
+        try:
+            data, img_bytes = self._preflight_post()
+        except RequestGuardError as e:
+            self._send_guard_error(e)
+            return
+
         if clean_path in ("/api/validate", "/validate"):
             try:
-                content_length = int(self.headers.get("Content-Length", 0))
-                body = self.rfile.read(content_length)
-                data = json.loads(body.decode("utf-8"))
+                with CONCURRENCY_GATE.slot():
+                    # Tier 1 Heuristics
+                    arr_norm, t1_telem = validate_axial_ct_heuristics(img_bytes)
 
-                img_bytes = self._extract_image_bytes(data)
+                    # Tier 2 Manifold & Entropy Gate
+                    t2_telem = {}
+                    if V2_ENGINE is not None:
+                        ok_ood, t2_telem = V2_ENGINE.check_ood_dinov2(img_bytes)
+                        if not ok_ood:
+                            raise ScanValidationError(
+                                code="OUT_OF_DISTRIBUTION_ANATOMY",
+                                title="This does not look like a chest CT scan",
+                                message=(
+                                    f"Extracted anatomical features deviate significantly from thoracic CT manifold "
+                                    f"(cosine_similarity={t2_telem['cosine_similarity']:.4f} < {t2_telem['ood_threshold']:.3f} threshold). "
+                                    "Scans of other anatomical regions (e.g., brain, abdomen) are rejected."
+                                ),
+                                telemetry=t2_telem,
+                            )
+                    elif DUAL_XCEPTION_MODEL is not None and CENTROID_VECTOR is not None:
+                        _, t2_telem = validate_ct_manifold_and_predict(DUAL_XCEPTION_MODEL, CENTROID_VECTOR, arr_norm)
 
-                # Tier 1 Heuristics
-                arr_norm, t1_telem = validate_axial_ct_heuristics(img_bytes)
-
-                # Tier 2 Manifold & Entropy Gate
-                t2_telem = {}
-                if V2_ENGINE is not None:
-                    ok_ood, t2_telem = V2_ENGINE.check_ood_dinov2(img_bytes)
-                    if not ok_ood:
-                        raise ScanValidationError(
-                            code="OUT_OF_DISTRIBUTION_ANATOMY",
-                            title="Non-Lung Anatomical Structure",
-                            message=(
-                                f"Extracted anatomical features deviate significantly from thoracic CT manifold "
-                                f"(cosine_similarity={t2_telem['cosine_similarity']:.4f} < {t2_telem['ood_threshold']:.3f} threshold). "
-                                "Scans of other anatomical regions (e.g., brain, abdomen) are rejected."
-                            ),
-                            telemetry=t2_telem,
-                        )
-                elif DUAL_XCEPTION_MODEL is not None and CENTROID_VECTOR is not None:
-                    _, t2_telem = validate_ct_manifold_and_predict(DUAL_XCEPTION_MODEL, CENTROID_VECTOR, arr_norm)
-
-                self._set_headers(200)
-                self.wfile.write(json.dumps({
-                    "valid": True,
-                    "telemetry": {**t1_telem, **t2_telem}
-                }).encode("utf-8"))
+                self._send_json(200, {"valid": True, "telemetry": {**t1_telem, **t2_telem}})
+            except RequestGuardError as e:
+                self._send_guard_error(e)
             except ScanValidationError as e:
-                print(f"[Gatekeeper 422] /api/validate -> {e.code} | {e.telemetry}")
-                self._set_headers(422)
-                self.wfile.write(json.dumps(e.to_dict()).encode("utf-8"))
+                print(f"[Gatekeeper 422] /api/validate -> {e.code}")
+                self._send_json(422, e.to_dict())
             except Exception as e:
-                self._set_headers(400)
-                self.wfile.write(json.dumps({
+                print(f"[Error] /api/validate -> {type(e).__name__}: {e}")
+                self._send_json(500, {
                     "valid": False,
                     "error": {
-                        "code": "BAD_REQUEST",
-                        "title": "Validation Error",
-                        "message": str(e),
-                        "telemetry": {}
-                    }
-                }).encode("utf-8"))
+                        "code": "VALIDATION_FAILED",
+                        "title": "Scan check failed",
+                        "message": "We could not check this image right now. Please try again.",
+                        "telemetry": {},
+                    },
+                })
             return
 
         elif clean_path in ("/api/predict", "/predict"):
             try:
-                content_length = int(self.headers.get("Content-Length", 0))
-                body = self.rfile.read(content_length)
-                data = json.loads(body.decode("utf-8"))
-
-                img_bytes = self._extract_image_bytes(data)
-                result = run_inference(img_bytes)
-
-                self._set_headers(200)
-                self.wfile.write(json.dumps(result).encode("utf-8"))
+                with CONCURRENCY_GATE.slot():
+                    result = run_inference(img_bytes)
+                self._send_json(200, result)
+            except RequestGuardError as e:
+                self._send_guard_error(e)
             except ScanValidationError as e:
-                print(f"[Gatekeeper 422] /api/predict -> {e.code} | {e.telemetry}")
-                self._set_headers(422)
-                self.wfile.write(json.dumps(e.to_dict()).encode("utf-8"))
+                print(f"[Gatekeeper 422] /api/predict -> {e.code}")
+                self._send_json(422, e.to_dict())
             except Exception as e:
-                self._set_headers(500)
-                self.wfile.write(json.dumps({"error": str(e)}).encode("utf-8"))
+                print(f"[Error] /api/predict -> {type(e).__name__}: {e}")
+                self._send_json(500, {
+                    "error": {
+                        "code": "PREDICT_FAILED",
+                        "message": "We could not analyze this scan right now. Please try again.",
+                    }
+                })
+            return
+
         elif clean_path in ("/api/explain", "/explain"):
             try:
-                content_length = int(self.headers.get("Content-Length", 0))
-                body = self.rfile.read(content_length)
-                data = json.loads(body.decode("utf-8"))
+                with CONCURRENCY_GATE.slot():
+                    # Tier 1 Heuristics (identical gatekeeper as /api/predict)
+                    arr_norm, _t1_telem = validate_axial_ct_heuristics(img_bytes)
 
-                img_bytes = self._extract_image_bytes(data)
+                    # Tier 2 Manifold & Entropy Gate
+                    if V2_ENGINE is not None:
+                        ok_ood, t2_telem = V2_ENGINE.check_ood_dinov2(img_bytes)
+                        if not ok_ood:
+                            raise ScanValidationError(
+                                code="OUT_OF_DISTRIBUTION_ANATOMY",
+                                title="This does not look like a chest CT scan",
+                                message=(
+                                    f"Extracted anatomical features deviate significantly from thoracic CT manifold "
+                                    f"(cosine_similarity={t2_telem['cosine_similarity']:.4f} < {t2_telem['ood_threshold']:.3f} threshold). "
+                                    "Scans of other anatomical regions (e.g., brain, abdomen) are rejected."
+                                ),
+                                telemetry=t2_telem,
+                            )
+                    elif DUAL_XCEPTION_MODEL is not None and CENTROID_VECTOR is not None:
+                        validate_ct_manifold_and_predict(DUAL_XCEPTION_MODEL, CENTROID_VECTOR, arr_norm)
 
-                # Tier 1 Heuristics (identical gatekeeper as /api/predict)
-                arr_norm, t1_telem = validate_axial_ct_heuristics(img_bytes)
+                    if V2_ENGINE is None or getattr(V2_ENGINE, "explainer", None) is None:
+                        raise RuntimeError("ConvNeXt-Tiny explainer is not available on this server.")
 
-                # Tier 2 Manifold & Entropy Gate
-                if V2_ENGINE is not None:
-                    ok_ood, t2_telem = V2_ENGINE.check_ood_dinov2(img_bytes)
-                    if not ok_ood:
-                        raise ScanValidationError(
-                            code="OUT_OF_DISTRIBUTION_ANATOMY",
-                            title="Non-Lung Anatomical Structure",
-                            message=(
-                                f"Extracted anatomical features deviate significantly from thoracic CT manifold "
-                                f"(cosine_similarity={t2_telem['cosine_similarity']:.4f} < {t2_telem['ood_threshold']:.3f} threshold). "
-                                "Scans of other anatomical regions (e.g., brain, abdomen) are rejected."
-                            ),
-                            telemetry=t2_telem,
-                        )
-                elif DUAL_XCEPTION_MODEL is not None and CENTROID_VECTOR is not None:
-                    validate_ct_manifold_and_predict(DUAL_XCEPTION_MODEL, CENTROID_VECTOR, arr_norm)
+                    target = data.get("target") or "auto"
+                    method = data.get("method") or None
+                    predicted_class = data.get("predicted_class") or None
+                    palette = data.get("palette") or "turbo"
+                    raw_alpha = data.get("alpha", 0.45)
+                    try:
+                        alpha = float(raw_alpha)
+                    except (TypeError, ValueError):
+                        alpha = 0.45
 
-                if V2_ENGINE is None or getattr(V2_ENGINE, "explainer", None) is None:
-                    raise RuntimeError("ConvNeXt-Tiny explainer is not available on this server.")
-
-                target = data.get("target") or "auto"
-                method = data.get("method") or None
-                predicted_class = data.get("predicted_class") or None
-                palette = data.get("palette") or "turbo"
-                raw_alpha = data.get("alpha", 0.45)
-                try:
-                    alpha = float(raw_alpha)
-                except (TypeError, ValueError):
-                    alpha = 0.45
-
-                result = V2_ENGINE.explain(
-                    img_bytes,
-                    target=target,
-                    method=method,
-                    predicted_class=predicted_class,
-                    palette=palette,
-                    alpha=alpha,
-                )
-                self._set_headers(200)
-                self.wfile.write(json.dumps(result).encode("utf-8"))
+                    result = V2_ENGINE.explain(
+                        img_bytes,
+                        target=target,
+                        method=method,
+                        predicted_class=predicted_class,
+                        palette=palette,
+                        alpha=alpha,
+                    )
+                self._send_json(200, result)
+            except RequestGuardError as e:
+                self._send_guard_error(e)
             except ScanValidationError as e:
-                print(f"[Gatekeeper 422] /api/explain -> {e.code} | {e.telemetry}")
-                self._set_headers(422)
-                self.wfile.write(json.dumps(e.to_dict()).encode("utf-8"))
+                print(f"[Gatekeeper 422] /api/explain -> {e.code}")
+                self._send_json(422, e.to_dict())
             except Exception as e:
-                self._set_headers(500)
-                self.wfile.write(json.dumps({
+                print(f"[Error] /api/explain -> {type(e).__name__}: {e}")
+                self._send_json(500, {
                     "error": {
                         "code": "EXPLAIN_FAILED",
-                        "message": str(e),
+                        "message": "We could not create the highlight map right now. Please try again.",
                     }
-                }).encode("utf-8"))
-        else:
-            self._set_headers(404)
-            self.wfile.write(json.dumps({"error": "Unknown POST endpoint"}).encode("utf-8"))
+                })
+
+
+    def _parse_multipart_upload(self):
+        """Parses multipart/form-data strictly in memory using stdlib email.parser."""
+        ct = self.headers.get("Content-Type", "")
+        if "multipart/form-data" not in ct.lower():
+            raise RequestGuardError(415, "UNSUPPORTED_MEDIA_TYPE", "Expected a multipart/form-data series upload.")
+        max_bytes = 150 * 1024 * 1024  # 150 MB archive cap
+        try:
+            content_length = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            raise RequestGuardError(400, "INVALID_CONTENT_LENGTH", "Invalid Content-Length header.")
+        if content_length <= 0 or content_length > max_bytes:
+            raise RequestGuardError(413, "PAYLOAD_TOO_LARGE", f"Upload size must be between 1 byte and {max_bytes // (1024 * 1024)} MB.")
+        raw_body = self.rfile.read(content_length)
+        mime_blob = f"Content-Type: {ct}\r\nMIME-Version: 1.0\r\n\r\n".encode("latin-1") + raw_body
+        msg = BytesParser(policy=email_policy.default).parsebytes(mime_blob)
+        files = []
+        fields = {}
+        for part in msg.iter_parts():
+            field_name = part.get_param("name", header="content-disposition")
+            filename = part.get_filename()
+            payload = part.get_payload(decode=True) or b""
+            if filename:
+                files.append((filename, payload))
+            elif field_name:
+                fields[field_name] = payload.decode("utf-8", errors="ignore").strip()
+        return files, fields
+
+    def _handle_predict_series(self):
+        t0 = time.perf_counter()
+        try:
+            if not SERVER_READY:
+                raise RequestGuardError(503, "SERVER_STARTING", "The analysis server is still waking up. Please try again in a moment.", retry_after=5)
+            client_ip = extract_client_ip(self.headers, self.client_address, SECURITY_CONFIG.trusted_proxy_hops)
+            allowed, retry_after = RATE_LIMITER.allow(client_ip)
+            if not allowed:
+                raise RequestGuardError(429, "RATE_LIMITED", f"Too many requests right now. Please wait {retry_after} seconds and try again.", retry_after=retry_after)
+
+            try:
+                from backend.dicom_utils import load_series_from_uploads, SeriesUploadError
+                from backend.series_aggregator import aggregate_series_predictions
+            except ImportError:
+                from dicom_utils import load_series_from_uploads, SeriesUploadError
+                from series_aggregator import aggregate_series_predictions
+
+            files, fields = self._parse_multipart_upload()
+            window_preset = (fields.get("window_preset") or "lung").strip().lower()
+            include_thumbs = (fields.get("include_thumbnails") or "true").strip().lower() not in ("false", "0", "no")
+
+            with CONCURRENCY_GATE.slot():
+                series_slices, series_meta = load_series_from_uploads(files, window_preset=window_preset)
+                malig_thr = float(V2_ENGINE.calibration.get("malig_threshold", 0.50)) if V2_ENGINE is not None else 0.50
+
+                out_slices = []
+                valid_count = 0
+                for idx, sl in enumerate(series_slices):
+                    base_entry = {
+                        "slice_index": idx,
+                        "filename": sl.filename,
+                        "source_type": sl.source_type,
+                        "z_position": sl.safe_meta.get("z_position"),
+                        "slice_location": sl.safe_meta.get("slice_location"),
+                        "instance_number": sl.safe_meta.get("instance_number"),
+                        "safe_meta": sl.safe_meta,
+                        "thumbnail_b64": sl.make_preview_b64(max_side=320, jpeg_quality=80) if (include_thumbs and sl.image_bytes is not None) else None,
+                    }
+                    if sl.decode_error is not None or sl.image_bytes is None:
+                        code, msg = sl.decode_error or ("DECODE_ERROR", "Slice could not be decoded.")
+                        base_entry.update({"status": "rejected", "rejection_code": code, "rejection_reason": msg})
+                        out_slices.append(base_entry)
+                        continue
+                    try:
+                        inf = run_inference(sl.image_bytes)
+                        probs = inf["probabilities"]
+                        m_prob = float(1.0 - probs.get("Normal (Healthy Lung)", 0.0))
+                        telem = inf.get("validation_telemetry") or {}
+                        base_entry.update({
+                            "status": "valid",
+                            "predicted_class": inf["prediction"],
+                            "confidence": round(float(inf["confidence"]), 6),
+                            "probabilities": {k: round(float(v), 6) for k, v in probs.items()},
+                            "malignancy_prob": round(m_prob, 6),
+                            "gatekeeper_cosine": telem.get("cosine_similarity"),
+                            "confidence_triage": inf.get("confidence_triage"),
+                            "backbones": inf.get("backbones"),
+                            "profile": inf.get("profile"),
+                        })
+                        if "benign_check" in inf:
+                            base_entry["benign_check"] = inf["benign_check"]
+                        valid_count += 1
+                        out_slices.append(base_entry)
+                    except ScanValidationError as sve:
+                        base_entry.update({
+                            "status": "rejected",
+                            "rejection_code": sve.code,
+                            "rejection_reason": sve.message,
+                            "gatekeeper_cosine": (sve.telemetry or {}).get("cosine_similarity"),
+                        })
+                        out_slices.append(base_entry)
+                    except Exception as exc:
+                        base_entry.update({
+                            "status": "rejected",
+                            "rejection_code": "SLICE_INFERENCE_FAILED",
+                            "rejection_reason": f"Failed to run inference on slice: {type(exc).__name__}",
+                        })
+                        out_slices.append(base_entry)
+
+            elapsed_ms = int((time.perf_counter() - t0) * 1000)
+            series_id = f"SER-{uuid.uuid4().hex[:10].upper()}"
+            print(
+                f"[Series API] {series_id} | total={len(out_slices)} valid={valid_count} "
+                f"rejected={len(out_slices) - valid_count} phi_stripped_tags={series_meta['total_stripped_tags']} "
+                f"window={window_preset} latency={elapsed_ms}ms"
+            )
+
+            if valid_count == 0:
+                self._send_json(422, {
+                    "valid": False,
+                    "series_id": series_id,
+                    "phi_anonymized": True,
+                    "total_stripped_tags": series_meta["total_stripped_tags"],
+                    "window_preset": window_preset,
+                    "sort_method": series_meta["sort_method"],
+                    "error": {
+                        "code": "NO_VALID_CT_SLICES",
+                        "title": "No valid chest CT slices",
+                        "message": "None of the uploaded slices passed the chest CT check. Please upload valid axial chest CT images.",
+                        "telemetry": {"total_slices": len(out_slices), "valid_slices": 0},
+                    },
+                    "slices": out_slices,
+                })
+                return
+
+            patient_result = aggregate_series_predictions(out_slices, malig_threshold=malig_thr, window_size=3)
+            patient_result["processing_latency_ms"] = elapsed_ms
+            patient_result["timestamp"] = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+            patient_result["source"] = "python_backend" if V2_ENGINE is not None else "fallback"
+
+            self._send_json(200, {
+                "series_id": series_id,
+                "phi_anonymized": True,
+                "total_stripped_tags": series_meta["total_stripped_tags"],
+                "dicom_slice_count": series_meta["dicom_slice_count"],
+                "image_slice_count": series_meta["image_slice_count"],
+                "window_preset": window_preset,
+                "sort_method": series_meta["sort_method"],
+                "patient_result": patient_result,
+                "slices": out_slices,
+            })
+        except RequestGuardError as rge:
+            self._send_guard_error(rge)
+        except Exception as exc:
+            if type(exc).__name__ == "SeriesUploadError":
+                self._send_json(400, {"error": {"code": getattr(exc, "code", "BAD_REQUEST"), "message": str(exc)}})
+            else:
+                print(f"[Error] /api/predict_series -> {type(exc).__name__}: {exc}")
+                self._send_json(500, {"error": {"code": "SERIES_PREDICT_FAILED", "message": "We could not process this series right now. Please try again."}})
+
+
+class PulmoThreadingServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+    request_queue_size = 32
 
 
 def run_server(port=8001):
-    init_models()
+    reload_security_config()
+    MedicalApiHandler.timeout = SECURITY_CONFIG.request_timeout_sec
     host = os.environ.get("HOST", "0.0.0.0")
-    server_address = (host, port)
-    httpd = HTTPServer(server_address, MedicalApiHandler)
+    httpd = PulmoThreadingServer((host, port), MedicalApiHandler)
+
+    def _request_shutdown(signum, _frame):
+        print(f"\n[API] Received signal {signum}; shutting down gracefully...")
+        threading.Thread(target=httpd.shutdown, daemon=True).start()
+
+    for sig_name in ("SIGTERM", "SIGINT"):
+        sig = getattr(signal, sig_name, None)
+        if sig is not None:
+            try:
+                signal.signal(sig, _request_shutdown)
+            except (ValueError, OSError):
+                pass
+
+    # Bind socket first? Actually load + warm up models before advertising ready=true.
+    init_models()
     print("\n=======================================================")
     print(" PulmoVision AI Clinical Inference Server Started")
     print(f" URL: http://{host}:{port}")
-    print(f" Health check: http://{host}:{port}/api/health")
-    print(f" Active Backbones: {len(LOADED_MODELS)} / 3 loaded")
+    print(f" Env: {SECURITY_CONFIG.env} | Device: {V2_ENGINE.device if V2_ENGINE else 'cpu'}")
+    print(f" TTA Views: {V2_ENGINE.tta_views if V2_ENGINE else 5} | Max Concurrent: {SECURITY_CONFIG.max_concurrent_inference}")
+    print(f" Rate Limit: {SECURITY_CONFIG.rate_limit_per_min}/min | Max Upload: {SECURITY_CONFIG.max_upload_bytes // (1024 * 1024)} MB")
+    print(f" Allowed Origins: {SECURITY_CONFIG.allowed_origins or '(none configured)'}")
     print("=======================================================\n")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
         print("\nShutting down server.")
+    finally:
         httpd.server_close()
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PULMO_API_PORT", os.environ.get("PORT", 8001)))
+    port = int(os.environ.get("PORT", os.environ.get("PULMO_API_PORT", 8001)))
     if len(sys.argv) > 1 and sys.argv[1].isdigit():
         port = int(sys.argv[1])
     run_server(port)

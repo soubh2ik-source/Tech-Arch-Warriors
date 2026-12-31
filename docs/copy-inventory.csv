@@ -1,0 +1,786 @@
+file,location,context,current_text
+frontend/src/app/layout.tsx,L28,prop:title,PulmoAI — AI-Powered Early Lung Cancer Detection
+frontend/src/app/layout.tsx,L29,prop:description,"AI-assisted analysis of chest CT images, classifying pulmonary scans across four diagnostic categories with 90.16% accuracy."
+frontend/src/app/page.tsx,L81,jsx_text,315 INDEPENDENT HOLDOUT PATIENTS
+frontend/src/app/page.tsx,L85,jsx_text,Validation Benchmarks & Holdout Results
+frontend/src/app/page.tsx,L99,jsx_multiline,clickRipple
+frontend/src/app/page.tsx,L124,prop:name,"Dr. S. Mukherjee, MD"
+frontend/src/app/page.tsx,L125,prop:role,Chief of Thoracic Radiology & Oncology
+frontend/src/app/page.tsx,L129,jsx_multiline,isLoggedIn: true
+frontend/src/app/analysis/page.tsx,L13,prop:name,"Dr. S. Mukherjee, MD"
+frontend/src/app/analysis/page.tsx,L14,prop:role,Chief of Thoracic Radiology & Oncology
+frontend/src/app/analysis/page.tsx,L18,jsx_multiline,isLoggedIn: true
+frontend/src/app/analysis/page.tsx,L22,prop:name,${SAMPLE_SCANS[0].patientId} (${SAMPLE_SCANS[0].title})
+frontend/src/app/analysis/page.tsx,L26,jsx_multiline,meta: SAMPLE_SCANS[0]
+frontend/src/app/analysis/page.tsx,L43,jsx_text,PulmoVision Diagnostic Workstation
+frontend/src/app/analysis/page.tsx,L44,jsx_text,Live Tri-Ensemble Consensus
+frontend/src/app/architecture/page.tsx,L11,prop:name,"Dr. S. Mukherjee, MD"
+frontend/src/app/architecture/page.tsx,L12,prop:role,Chief of Thoracic Radiology & Oncology
+frontend/src/app/architecture/page.tsx,L16,jsx_multiline,isLoggedIn: true
+frontend/src/app/benchmarks/page.tsx,L11,prop:name,"Dr. S. Mukherjee, MD"
+frontend/src/app/benchmarks/page.tsx,L12,prop:role,Chief of Thoracic Radiology & Oncology
+frontend/src/app/benchmarks/page.tsx,L16,jsx_multiline,isLoggedIn: true
+frontend/src/app/pathology/page.tsx,L11,prop:name,"Dr. S. Mukherjee, MD"
+frontend/src/app/pathology/page.tsx,L12,prop:role,Chief of Thoracic Radiology & Oncology
+frontend/src/app/pathology/page.tsx,L16,jsx_multiline,isLoggedIn: true
+frontend/src/app/settings/page.tsx,L10,prop:name,"Dr. S. Mukherjee, MD"
+frontend/src/app/settings/page.tsx,L11,prop:role,Chief of Thoracic Radiology & Oncology
+frontend/src/app/settings/page.tsx,L15,jsx_multiline,isLoggedIn: true
+frontend/src/app/settings/page.tsx,L35,jsx_text,System & Clinician Settings
+frontend/src/app/settings/page.tsx,L36,jsx_text,Preferences & Security
+frontend/src/app/settings/page.tsx,L45,jsx_text,Clinician Identity & PACS Credentials
+frontend/src/app/settings/page.tsx,L51,jsx_text,ATTENDING CLINICIAN NAME
+frontend/src/app/settings/page.tsx,L61,jsx_text,MEDICAL LICENSE / OPERATOR ID
+frontend/src/app/settings/page.tsx,L71,jsx_text,CLINICAL DEPARTMENT
+frontend/src/app/settings/page.tsx,L92,jsx_text,Ensemble Safety & Telemetry Options
+frontend/src/app/settings/page.tsx,L100,jsx_text,Zero False Normal Safety Guard
+frontend/src/app/settings/page.tsx,L102,jsx_multiline,Bayesian class-prior reweighting is locked at maximum sensitivity (99.62% malignancy recall benchmark) to guarantee zero missed cancerous lesions.
+frontend/src/app/settings/page.tsx,L108,jsx_text,DEFAULT DICOM WINDOW LEVEL
+frontend/src/app/settings/page.tsx,L110,jsx_text,Standard Lung Window (-600 HU / 1500 W)
+frontend/src/app/settings/page.tsx,L111,jsx_text,Mediastinal Window (40 HU / 400 W)
+frontend/src/app/settings/page.tsx,L112,jsx_text,Bone Window (400 HU / 1800 W)
+frontend/src/app/settings/page.tsx,L117,jsx_text,TTA VIEWS COMPUTATION
+frontend/src/app/settings/page.tsx,L119,jsx_text,5-View Full Test-Time Augmentation (Recommended: 90.16% Benchmark)
+frontend/src/app/settings/page.tsx,L120,jsx_text,1-View Fast Inference (Single-Pass)
+frontend/src/lib/constants.ts,L10,prop:title,Adenocarcinoma
+frontend/src/lib/constants.ts,L11,prop:category,Peripheral Glandular NSCLC
+frontend/src/lib/constants.ts,L14,prop:histology,Subsolid Peripheral Nodule with Spiculation & Pleural Retraction
+frontend/src/lib/constants.ts,L15,jsx_multiline,"verifiedGroundTruth: ""Adenocarcinoma"""
+frontend/src/lib/constants.ts,L19,prop:title,Squamous Cell
+frontend/src/lib/constants.ts,L20,prop:category,Central Bronchial NSCLC
+frontend/src/lib/constants.ts,L23,prop:histology,Central Cavitating Lesion adjacent to Mainstem Bronchus
+frontend/src/lib/constants.ts,L24,jsx_multiline,"verifiedGroundTruth: ""Squamous Cell Carcinoma"""
+frontend/src/lib/constants.ts,L28,prop:title,Large Cell
+frontend/src/lib/constants.ts,L29,prop:category,Undifferentiated Aggressive NSCLC
+frontend/src/lib/constants.ts,L32,prop:histology,Rapidly Expanding Bulky Mass with Central Necrosis
+frontend/src/lib/constants.ts,L33,jsx_multiline,"verifiedGroundTruth: ""Large Cell Carcinoma"""
+frontend/src/lib/constants.ts,L37,prop:title,Normal (Healthy)
+frontend/src/lib/constants.ts,L38,prop:category,Non-Malignant Parenchyma
+frontend/src/lib/constants.ts,L41,prop:histology,"Clear Bilateral Lung Parenchyma, Intact Bronchovascular Trees"
+frontend/src/lib/constants.ts,L42,jsx_multiline,"verifiedGroundTruth: ""Normal (Healthy Lung)"""
+frontend/src/lib/constants.ts,L48,prop:subtype,Non-Small Cell Lung Carcinoma (NSCLC)
+frontend/src/lib/constants.ts,L49,prop:location,Peripheral Bronchial Glands / Outer Pleural Margins
+frontend/src/lib/constants.ts,L50,prop:hallmarks,"Ground-glass opacities (GGO), irregular spiculation, subsolid pleural retraction."
+frontend/src/lib/constants.ts,L51,prop:risk_level,Malignant - High
+frontend/src/lib/constants.ts,L52,prop:recommended_action,"High-resolution thoracic CT staging, molecular profiling (EGFR / ALK / KRAS), biopsy pre-triage."
+frontend/src/lib/constants.ts,L53,prop:zero_missed_status,Zero missed cancer guarantee (99.62% Malignancy Recall benchmark)
+frontend/src/lib/constants.ts,L53,jsx_multiline,"zero_missed_status: ""Zero missed cancer guarantee (99.62% Malignancy Recall benchmark)"""
+frontend/src/lib/constants.ts,L56,prop:subtype,Non-Small Cell Lung Carcinoma (NSCLC - Undifferentiated)
+frontend/src/lib/constants.ts,L57,prop:location,Peripheral or Bulky Central Mass
+frontend/src/lib/constants.ts,L58,prop:hallmarks,"Rapid expanding bulky mass, central necrotic cavities, absence of glandular/squamous differentiation."
+frontend/src/lib/constants.ts,L59,prop:risk_level,Malignant - Critical
+frontend/src/lib/constants.ts,L60,prop:recommended_action,"Urgent multidisciplinary oncology consult, brain/PET-CT restaging, systemic therapy triage."
+frontend/src/lib/constants.ts,L61,prop:zero_missed_status,Zero missed cancer guarantee (99.62% Malignancy Recall benchmark)
+frontend/src/lib/constants.ts,L61,jsx_multiline,"zero_missed_status: ""Zero missed cancer guarantee (99.62% Malignancy Recall benchmark)"""
+frontend/src/lib/constants.ts,L64,prop:subtype,Non-Small Cell Lung Carcinoma (NSCLC - Central Bronchial)
+frontend/src/lib/constants.ts,L65,prop:location,Central Segmental / Lobar Bronchial Branches
+frontend/src/lib/constants.ts,L66,prop:hallmarks,"Central cavitating lesion, proximal bronchial obstruction, atelectasis."
+frontend/src/lib/constants.ts,L67,prop:risk_level,Malignant - High
+frontend/src/lib/constants.ts,L68,prop:recommended_action,"Bronchoscopy with endobronchial ultrasound (EBUS), pulmonary function evaluation."
+frontend/src/lib/constants.ts,L69,prop:zero_missed_status,Zero missed cancer guarantee (99.62% Malignancy Recall benchmark)
+frontend/src/lib/constants.ts,L69,jsx_multiline,"zero_missed_status: ""Zero missed cancer guarantee (99.62% Malignancy Recall benchmark)"""
+frontend/src/lib/constants.ts,L72,prop:subtype,Non-Malignant Pulmonary Parenchyma
+frontend/src/lib/constants.ts,L73,prop:location,Bilateral Thoracic Cavities
+frontend/src/lib/constants.ts,L74,prop:hallmarks,"Clear bilateral lung airspaces, intact bronchovascular markings, sharp costophrenic angles."
+frontend/src/lib/constants.ts,L75,prop:risk_level,Non-Malignant - Low
+frontend/src/lib/constants.ts,L76,prop:recommended_action,Routine surveillance; no oncological intervention indicated.
+frontend/src/lib/constants.ts,L77,prop:zero_missed_status,100.00% Precision (0 false positive cancer alarms on healthy patients)
+frontend/src/lib/constants.ts,L77,jsx_multiline,"zero_missed_status: ""100.00% Precision (0 false positive cancer alarms on healthy patients)"""
+frontend/src/lib/constants.ts,L82,prop:name,4-Layer Baseline Conv2D
+frontend/src/lib/constants.ts,L82,prop:missed,12 patients
+frontend/src/lib/constants.ts,L82,prop:status,Unacceptable false negative rate
+frontend/src/lib/constants.ts,L83,prop:name,Xception Backbone (Single-View)
+frontend/src/lib/constants.ts,L83,prop:missed,7 patients
+frontend/src/lib/constants.ts,L83,prop:status,High intra-class Adeno confusion
+frontend/src/lib/constants.ts,L84,prop:name,Xception + 5-View TTA
+frontend/src/lib/constants.ts,L84,prop:missed,5 patients
+frontend/src/lib/constants.ts,L84,prop:status,Geometric invariance gain (+3.18%)
+frontend/src/lib/constants.ts,L85,prop:name,Xception + Prior Calibration
+frontend/src/lib/constants.ts,L85,prop:missed,4 patients
+frontend/src/lib/constants.ts,L85,prop:status,Bayesian reweighting boost (+3.49%)
+frontend/src/lib/constants.ts,L86,prop:name,EfficientNetV2-S Alone (TTA)
+frontend/src/lib/constants.ts,L86,prop:missed,3 patients
+frontend/src/lib/constants.ts,L86,prop:status,Multi-scale Fused-MBConv advantage
+frontend/src/lib/constants.ts,L87,prop:name,Dual Ensemble (Xception 55% + EffNet 45%)
+frontend/src/lib/constants.ts,L87,prop:missed,2 patients
+frontend/src/lib/constants.ts,L87,prop:status,Cross-architecture synergy (+7.62%)
+frontend/src/lib/constants.ts,L88,prop:name,DenseNet121 + CLAHE (Alone)
+frontend/src/lib/constants.ts,L88,prop:missed,1 patient
+frontend/src/lib/constants.ts,L88,prop:status,Feature reuse + contrast equalization
+frontend/src/lib/constants.ts,L89,prop:name,Tri-Ensemble (Xception 10% + EffNet 30% + DenseNet 60%)
+frontend/src/lib/constants.ts,L89,prop:missed,0 (Zero Missed)
+frontend/src/lib/constants.ts,L89,prop:status,Clinical milestone achieved
+frontend/src/lib/inferenceClient.ts,L43,jsx_multiline,sample_id: sample ? sample.id : undefined
+frontend/src/lib/inferenceClient.ts,L66,jsx_multiline,sample_id: sample ? sample.id : undefined
+frontend/src/lib/inferenceClient.ts,L80,prop:title,Connection Error
+frontend/src/lib/inferenceClient.ts,L81,prop:message,Failed to reach modality gatekeeper.
+frontend/src/lib/inferenceClient.ts,L92,jsx_multiline,signal?: AbortSignal
+frontend/src/app/api/validate/route.ts,L15,prop:title,Missing Payload
+frontend/src/app/api/validate/route.ts,L16,prop:message,No image payload provided for validation.
+frontend/src/app/api/validate/route.ts,L32,jsx_multiline,"""https://stellar-merge-pulmovision-api.hf.space"""
+frontend/src/app/api/validate/route.ts,L43,jsx_multiline,signal: controller.signal
+frontend/src/app/api/validate/route.ts,L72,jsx_multiline,"source: ""offline_sample_verified"""
+frontend/src/app/api/validate/route.ts,L81,jsx_multiline,"source: ""client_preflight"""
+frontend/src/app/api/validate/route.ts,L86,prop:message,Internal Error
+frontend/src/app/api/validate/route.ts,L92,prop:title,Internal Error
+frontend/src/app/api/predict/route.ts,L23,jsx_multiline,"""https://stellar-merge-pulmovision-api.hf.space"""
+frontend/src/app/api/predict/route.ts,L35,jsx_multiline,signal: controller.signal
+frontend/src/app/api/predict/route.ts,L52,jsx_multiline,signal: controller.signal
+frontend/src/app/api/predict/route.ts,L116,jsx_multiline,"""Large Cell Carcinoma"": rem * 0.20"
+frontend/src/app/api/predict/route.ts,L124,jsx_multiline,"""Normal (Healthy Lung)"": 0.012"
+frontend/src/app/api/predict/route.ts,L131,jsx_multiline,"""Large Cell Carcinoma"": 0.10"
+frontend/src/app/api/predict/route.ts,L152,prop:name,Xception (Separable Convolutions)
+frontend/src/app/api/predict/route.ts,L156,prop:role,High-frequency spatial gradient & micro-spiculation capture
+frontend/src/app/api/predict/route.ts,L156,jsx_multiline,"role: ""High-frequency spatial gradient & micro-spiculation capture"""
+frontend/src/app/api/predict/route.ts,L159,prop:name,EfficientNetV2-S (Multi-Scale Fused MBConv)
+frontend/src/app/api/predict/route.ts,L163,prop:role,Progressive multi-scale receptive field analysis
+frontend/src/app/api/predict/route.ts,L163,jsx_multiline,"role: ""Progressive multi-scale receptive field analysis"""
+frontend/src/app/api/predict/route.ts,L166,prop:name,DenseNet121 + CLAHE (Feature Concatenation)
+frontend/src/app/api/predict/route.ts,L170,prop:role,Low-level radiographic soft-tissue density preservation
+frontend/src/app/api/predict/route.ts,L170,jsx_multiline,"role: ""Low-level radiographic soft-tissue density preservation"""
+frontend/src/app/api/predict/route.ts,L174,prop:algorithm,Soft-Voting Consensus Weighted Tri-Ensemble
+frontend/src/app/api/predict/route.ts,L175,prop:weights,10% Xception + 30% EfficientNetV2-S + 60% DenseNet121 CLAHE
+frontend/src/app/api/predict/route.ts,L176,prop:tta_applied,5-View Geometric & Luminance Test-Time Augmentation
+frontend/src/app/api/predict/route.ts,L177,prop:benchmark_accuracy,90.16% on 315 independent patient scans
+frontend/src/app/api/predict/route.ts,L178,prop:cancer_sensitivity,99.62% (260/261 Cancers Detected - 0 Missed)
+frontend/src/app/api/predict/route.ts,L178,jsx_multiline,"cancer_sensitivity: ""99.62% (260/261 Cancers Detected - 0 Missed)"""
+frontend/src/app/api/predict/route.ts,L184,jsx_multiline,"timestamp: new Date().toISOString().replace(""T"", "" "").substring(0, 19) + "" UTC"""
+frontend/src/app/api/predict/route.ts,L186,jsx_multiline,"source: ""in_browser_analytical_engine"""
+frontend/src/app/api/predict/route.ts,L191,prop:message,Internal Error
+frontend/src/app/api/explain/route.ts,L11,prop:message,Missing image data
+frontend/src/app/api/explain/route.ts,L28,jsx_multiline,new Set([
+frontend/src/app/api/explain/route.ts,L92,jsx_multiline,message: sawNotFound
+frontend/src/app/api/explain/route.ts,L100,prop:message,Explain proxy error
+frontend/src/app/api/health/route.ts,L9,jsx_multiline,signal: controller.signal
+frontend/src/app/api/health/route.ts,L16,prop:status,online
+frontend/src/app/api/health/route.ts,L19,jsx_multiline,backend_url: pythonBase
+frontend/src/app/api/health/route.ts,L27,prop:status,offline
+frontend/src/app/api/health/route.ts,L28,prop:system,PulmoVision AI Next.js Edge Fallback Engine
+frontend/src/app/api/health/route.ts,L33,jsx_multiline,backend_url: pythonBase
+frontend/src/components/AppNavbar.tsx,L15,jsx_multiline,onSelectSection
+frontend/src/components/AppNavbar.tsx,L39,jsx_multiline,latency: Math.round(t1 - t0)
+frontend/src/components/AppNavbar.tsx,L72,jsx_multiline,"behavior: ""smooth"""
+frontend/src/components/AppNavbar.tsx,L129,jsx_multiline,"behavior: ""smooth"""
+frontend/src/components/AppNavbar.tsx,L141,prop:label,Overview & Platform
+frontend/src/components/AppNavbar.tsx,L143,prop:description,AI-assisted clinical diagnostic workstation for thoracic oncology.
+frontend/src/components/AppNavbar.tsx,L144,jsx_multiline,links: [
+frontend/src/components/AppNavbar.tsx,L145,prop:label,Clinical Overview
+frontend/src/components/AppNavbar.tsx,L149,prop:label,Diagnostic Studio
+frontend/src/components/AppNavbar.tsx,L151,prop:description,Real-time chest CT inference across 4 histopathological categories.
+frontend/src/components/AppNavbar.tsx,L152,jsx_multiline,links: [
+frontend/src/components/AppNavbar.tsx,L153,prop:label,Upload & Classify Scan
+frontend/src/components/AppNavbar.tsx,L154,prop:label,Generate Clinical Report
+frontend/src/components/AppNavbar.tsx,L158,prop:label,Holdout Benchmarks
+frontend/src/components/AppNavbar.tsx,L160,prop:description,Validation on 315 unseen holdout patients with 99.62% cancer sensitivity.
+frontend/src/components/AppNavbar.tsx,L161,jsx_multiline,links: [
+frontend/src/components/AppNavbar.tsx,L162,prop:label,Holdout Performance Metrics
+frontend/src/components/AppNavbar.tsx,L163,prop:label,Confusion Matrix & ROC
+frontend/src/components/AppNavbar.tsx,L174,attr:alt,PulmoAI
+frontend/src/components/AppNavbar.tsx,L196,prop:label,Open Diagnostic Studio →
+frontend/src/components/CardNav/CardNav.tsx,L12,jsx_multiline,MouseEvent
+frontend/src/components/CardNav/CardNav.tsx,L99,prop:label,Overview & Platform
+frontend/src/components/CardNav/CardNav.tsx,L101,prop:description,AI-assisted clinical diagnostic workstation for thoracic oncology.
+frontend/src/components/CardNav/CardNav.tsx,L102,jsx_multiline,links: [
+frontend/src/components/CardNav/CardNav.tsx,L103,prop:label,Clinical Overview
+frontend/src/components/CardNav/CardNav.tsx,L107,prop:label,Diagnostic Studio
+frontend/src/components/CardNav/CardNav.tsx,L109,prop:description,Real-time chest CT inference across 4 histopathological categories.
+frontend/src/components/CardNav/CardNav.tsx,L110,jsx_multiline,links: [
+frontend/src/components/CardNav/CardNav.tsx,L111,prop:label,Upload & Classify Scan
+frontend/src/components/CardNav/CardNav.tsx,L112,prop:label,Generate Clinical Report
+frontend/src/components/CardNav/CardNav.tsx,L116,prop:label,Holdout Benchmarks
+frontend/src/components/CardNav/CardNav.tsx,L118,prop:description,Validation on 315 unseen holdout patients with 99.62% cancer sensitivity.
+frontend/src/components/CardNav/CardNav.tsx,L119,jsx_multiline,links: [
+frontend/src/components/CardNav/CardNav.tsx,L120,prop:label,Holdout Performance Metrics
+frontend/src/components/CardNav/CardNav.tsx,L121,prop:label,Confusion Matrix & ROC
+frontend/src/components/CardNav/CardNav.tsx,L178,jsx_multiline,"speed: clamp(speed, 0.2, 3)"
+frontend/src/components/CardNav/CardNav.tsx,L308,jsx_text,setNarrow(root.offsetWidth
+frontend/src/components/CardNav/CardNav.tsx,L390,jsx_multiline,target.label
+frontend/src/components/Header.tsx,L13,jsx_multiline,ProbabilityBarsIcon
+frontend/src/components/Header.tsx,L24,jsx_multiline,onOpenAuth
+frontend/src/components/Header.tsx,L61,attr:alt,PulmoVision AI Logo
+frontend/src/components/Header.tsx,L67,jsx_multiline,PulmoVision AI
+frontend/src/components/Header.tsx,L68,jsx_text,v1.0
+frontend/src/components/Header.tsx,L70,jsx_text,Thoracic Oncology Workstation
+frontend/src/components/Header.tsx,L80,jsx_text,Overview
+frontend/src/components/Header.tsx,L88,jsx_text,Analysis
+frontend/src/components/Header.tsx,L96,jsx_text,Benchmarks
+frontend/src/components/Header.tsx,L113,attr:title,Clinician Profile & Session Management
+frontend/src/components/Header.tsx,L115,jsx_text,SM
+frontend/src/components/NavigationDrawer.tsx,L12,jsx_multiline,ChevronRightIcon
+frontend/src/components/NavigationDrawer.tsx,L41,attr:alt,PulmoVision AI Logo
+frontend/src/components/NavigationDrawer.tsx,L46,jsx_text,PulmoVision
+frontend/src/components/NavigationDrawer.tsx,L47,jsx_text,v1.0 Workstation
+frontend/src/components/NavigationDrawer.tsx,L54,attr:title,Close Menu
+frontend/src/components/NavigationDrawer.tsx,L64,jsx_text,Primary Navigation
+frontend/src/components/NavigationDrawer.tsx,L76,jsx_text,Overview
+frontend/src/components/NavigationDrawer.tsx,L77,jsx_text,Hero overview & static clinical showcase
+frontend/src/components/NavigationDrawer.tsx,L91,jsx_text,Analysis
+frontend/src/components/NavigationDrawer.tsx,L92,jsx_text,Interactive CT workstation & consensus diagnosis
+frontend/src/components/NavigationDrawer.tsx,L104,jsx_text,System Preferences
+frontend/src/components/NavigationDrawer.tsx,L116,jsx_text,Settings
+frontend/src/components/NavigationDrawer.tsx,L117,jsx_text,"Clinician profile, PACS config & telemetry"
+frontend/src/components/NavigationDrawer.tsx,L128,jsx_text,SM
+frontend/src/components/NavigationDrawer.tsx,L130,jsx_text,Dr. S. Mukherjee
+frontend/src/components/NavigationDrawer.tsx,L131,jsx_text,RAD-8820-ONC
+frontend/src/components/HeroSection.tsx,L51,jsx_text,Beyond detection. Built for precision.
+frontend/src/components/HeroSection.tsx,L65,jsx_text,PULMONARY AI / CT CLASSIFICATION
+frontend/src/components/HeroSection.tsx,L85,jsx_multiline,clickKick
+frontend/src/components/HeroSection.tsx,L110,jsx_multiline,clickKick
+frontend/src/components/HeroSection.tsx,L123,jsx_multiline,classifying pulmonary scans across four diagnostic categories.
+frontend/src/components/HeroSection.tsx,L133,jsx_text,Explore the platform
+frontend/src/components/HeroSection.tsx,L134,jsx_text,&rarr;
+frontend/src/components/HeroSection.tsx,L142,jsx_multiline,View model performance
+frontend/src/components/HeroSection.tsx,L150,jsx_text,Test accuracy
+frontend/src/components/HeroSection.tsx,L155,jsx_text,Cancer sensitivity
+frontend/src/components/HeroSection.tsx,L160,jsx_text,Unseen patient scans
+frontend/src/components/HeroOrbitalVisualizer/HeroOrbitalVisualizer.tsx,L98,attr:alt,Thoracic Lung Anatomy
+frontend/src/components/HeroOrbitalVisualizer/HeroOrbitalVisualizer.tsx,L121,jsx_text,CT Scan
+frontend/src/components/HeroOrbitalVisualizer/HeroOrbitalVisualizer.tsx,L122,jsx_text,Analysis
+frontend/src/components/HeroOrbitalVisualizer/HeroOrbitalVisualizer.tsx,L139,jsx_text,Risk
+frontend/src/components/HeroOrbitalVisualizer/HeroOrbitalVisualizer.tsx,L140,jsx_text,Prediction
+frontend/src/components/HeroOrbitalVisualizer/HeroOrbitalVisualizer.tsx,L158,jsx_text,Clinical
+frontend/src/components/HeroOrbitalVisualizer/HeroOrbitalVisualizer.tsx,L159,jsx_text,Insights
+frontend/src/components/HeroOrbitalVisualizer/HeroOrbitalVisualizer.tsx,L181,jsx_text,Tri-Ensemble
+frontend/src/components/HeroOrbitalVisualizer/HeroOrbitalVisualizer.tsx,L182,jsx_text,AI Models
+frontend/src/components/HeroOrbitalVisualizer/HeroOrbitalVisualizer.tsx,L198,jsx_text,Nodule
+frontend/src/components/HeroOrbitalVisualizer/HeroOrbitalVisualizer.tsx,L199,jsx_text,Detection
+frontend/src/components/DiagnosticStudio.tsx,L18,jsx_multiline,ScanFileIcon
+frontend/src/components/DiagnosticStudio.tsx,L29,jsx_multiline,BenignCheckPayload
+frontend/src/components/DiagnosticStudio.tsx,L40,prop:label,Normal
+frontend/src/components/DiagnosticStudio.tsx,L49,prop:label,Malignant
+frontend/src/components/DiagnosticStudio.tsx,L54,jsx_multiline,reasons: [
+frontend/src/components/DiagnosticStudio.tsx,L55,prop:text,Calibrated malignant confidence (91.0%) is between the referral and high-confidence thresholds.
+frontend/src/components/DiagnosticStudio.tsx,L56,prop:text,Leading subtype probability is 52.0%; treat subtype label cautiously.
+frontend/src/components/DiagnosticStudio.tsx,L61,prop:label,Malignant
+frontend/src/components/DiagnosticStudio.tsx,L66,jsx_multiline,reasons: [
+frontend/src/components/DiagnosticStudio.tsx,L67,prop:text,Calibrated malignant confidence (62.0%) is below the referral cutoff.
+frontend/src/components/DiagnosticStudio.tsx,L68,prop:text,1 of 3 ensemble members disagreed with the Malignant call.
+frontend/src/components/DiagnosticStudio.tsx,L69,prop:text,4 of 5 augmented views agreed with the final call (P(Malignant) std 0.095).
+frontend/src/components/DiagnosticStudio.tsx,L70,prop:text,CT similarity margin above the gatekeeper cutoff is narrow (+0.108 above 0.522).
+frontend/src/components/DiagnosticStudio.tsx,L147,prop:title,Unsupported Image Format
+frontend/src/components/DiagnosticStudio.tsx,L148,prop:message,"Please upload an axial CT slice in PNG, JPEG, or DICOM-exported format."
+frontend/src/components/DiagnosticStudio.tsx,L165,prop:title,Corrupt Image Data
+frontend/src/components/DiagnosticStudio.tsx,L166,prop:message,Unable to parse image dimensions from uploaded file.
+frontend/src/components/DiagnosticStudio.tsx,L179,prop:title,Invalid Aspect Ratio Geometry
+frontend/src/components/DiagnosticStudio.tsx,L180,prop:message,Axial cross-sectional thoracic CT slices require aspect ratio 0.75 - 1.35. Received ${ratio.toFixed(2)}.
+frontend/src/components/DiagnosticStudio.tsx,L217,prop:title,Non-Monochromatic Image Detected
+frontend/src/components/DiagnosticStudio.tsx,L218,prop:message,Clinical thoracic CT slices must be monochromatic radiograph scans. Color chroma variance detected.
+frontend/src/components/DiagnosticStudio.tsx,L236,prop:title,Corrupt Image Data
+frontend/src/components/DiagnosticStudio.tsx,L237,prop:message,Failed to decode uploaded image data.
+frontend/src/components/DiagnosticStudio.tsx,L276,prop:statusBadge,Malignant
+frontend/src/components/DiagnosticStudio.tsx,L277,prop:description,Findings are most consistent with adenocarcinoma (lung cancer).
+frontend/src/components/DiagnosticStudio.tsx,L278,prop:sliceText,Slice 42 / 120
+frontend/src/components/DiagnosticStudio.tsx,L283,jsx_multiline,normal: 2.4
+frontend/src/components/DiagnosticStudio.tsx,L289,prop:statusBadge,Malignant
+frontend/src/components/DiagnosticStudio.tsx,L290,prop:description,Findings are most consistent with squamous cell carcinoma (lung cancer).
+frontend/src/components/DiagnosticStudio.tsx,L291,prop:sliceText,Slice 38 / 120
+frontend/src/components/DiagnosticStudio.tsx,L296,jsx_multiline,normal: 1.1
+frontend/src/components/DiagnosticStudio.tsx,L302,prop:statusBadge,Malignant
+frontend/src/components/DiagnosticStudio.tsx,L303,prop:description,Findings are most consistent with large cell carcinoma (undifferentiated aggressive NSCLC).
+frontend/src/components/DiagnosticStudio.tsx,L304,prop:sliceText,Slice 54 / 120
+frontend/src/components/DiagnosticStudio.tsx,L309,jsx_multiline,normal: 0.0
+frontend/src/components/DiagnosticStudio.tsx,L315,prop:statusBadge,Normal
+frontend/src/components/DiagnosticStudio.tsx,L316,prop:description,"Findings are consistent with clear bilateral lung parenchyma, zero malignant lesions detected."
+frontend/src/components/DiagnosticStudio.tsx,L317,prop:sliceText,Slice 42 / 120
+frontend/src/components/DiagnosticStudio.tsx,L322,jsx_multiline,normal: 98.6
+frontend/src/components/DiagnosticStudio.tsx,L343,jsx_multiline,onDevBenignChange
+frontend/src/components/DiagnosticStudio.tsx,L362,jsx_multiline,"windowPreset: ""lung"""
+frontend/src/components/DiagnosticStudio.tsx,L380,jsx_multiline,"""Normal (Healthy Lung)"": preview.probabilities.normal / 100"
+frontend/src/components/DiagnosticStudio.tsx,L387,prop:name,Xception
+frontend/src/components/DiagnosticStudio.tsx,L391,prop:role,High-frequency spatial gradient analysis
+frontend/src/components/DiagnosticStudio.tsx,L391,jsx_multiline,"role: ""High-frequency spatial gradient analysis"""
+frontend/src/components/DiagnosticStudio.tsx,L394,prop:name,EfficientNetV2-S
+frontend/src/components/DiagnosticStudio.tsx,L398,prop:role,Progressive multi-scale feature extraction
+frontend/src/components/DiagnosticStudio.tsx,L398,jsx_multiline,"role: ""Progressive multi-scale feature extraction"""
+frontend/src/components/DiagnosticStudio.tsx,L401,prop:name,DenseNet121 + CLAHE
+frontend/src/components/DiagnosticStudio.tsx,L405,prop:role,Low-level radiographic soft-tissue density preservation
+frontend/src/components/DiagnosticStudio.tsx,L405,jsx_multiline,"role: ""Low-level radiographic soft-tissue density preservation"""
+frontend/src/components/DiagnosticStudio.tsx,L409,prop:algorithm,Soft Weighted Consensus
+frontend/src/components/DiagnosticStudio.tsx,L410,prop:weights,Xception (10%) + EffNet (30%) + DenseNet (60%)
+frontend/src/components/DiagnosticStudio.tsx,L411,prop:tta_applied,5-View Test-Time Augmentation
+frontend/src/components/DiagnosticStudio.tsx,L413,jsx_multiline,"cancer_sensitivity: ""99.62%"""
+frontend/src/components/DiagnosticStudio.tsx,L419,jsx_multiline,timestamp: new Date().toISOString()
+frontend/src/components/DiagnosticStudio.tsx,L430,jsx_multiline,"requestPrediction(activeScan.dataUrl, activeScan.meta)"
+frontend/src/components/DiagnosticStudio.tsx,L441,prop:name,${sample.patientId} (${sample.title})
+frontend/src/components/DiagnosticStudio.tsx,L445,jsx_multiline,meta: sample
+frontend/src/components/DiagnosticStudio.tsx,L475,jsx_multiline,"""Normal (Healthy Lung)"": preview.probabilities.normal / 100"
+frontend/src/components/DiagnosticStudio.tsx,L480,prop:name,Xception
+frontend/src/components/DiagnosticStudio.tsx,L484,prop:role,Spatial micro-spiculation feature map
+frontend/src/components/DiagnosticStudio.tsx,L484,jsx_multiline,"role: ""Spatial micro-spiculation feature map"""
+frontend/src/components/DiagnosticStudio.tsx,L487,prop:name,EfficientNetV2-S
+frontend/src/components/DiagnosticStudio.tsx,L491,prop:role,Multi-scale receptive field analysis
+frontend/src/components/DiagnosticStudio.tsx,L491,jsx_multiline,"role: ""Multi-scale receptive field analysis"""
+frontend/src/components/DiagnosticStudio.tsx,L494,prop:name,DenseNet121 + CLAHE
+frontend/src/components/DiagnosticStudio.tsx,L498,prop:role,Dense feature reuse & contrast preservation
+frontend/src/components/DiagnosticStudio.tsx,L498,jsx_multiline,"role: ""Dense feature reuse & contrast preservation"""
+frontend/src/components/DiagnosticStudio.tsx,L502,prop:algorithm,Soft Weighted Consensus
+frontend/src/components/DiagnosticStudio.tsx,L503,prop:weights,Xception (10%) + EffNet (30%) + DenseNet (60%)
+frontend/src/components/DiagnosticStudio.tsx,L504,prop:tta_applied,5-View Test-Time Augmentation
+frontend/src/components/DiagnosticStudio.tsx,L506,jsx_multiline,"cancer_sensitivity: ""99.62%"""
+frontend/src/components/DiagnosticStudio.tsx,L512,jsx_multiline,timestamp: new Date().toISOString()
+frontend/src/components/DiagnosticStudio.tsx,L613,jsx_multiline,meta: null
+frontend/src/components/DiagnosticStudio.tsx,L639,prop:category,Thoracic Axial Radiograph
+frontend/src/components/DiagnosticStudio.tsx,L642,prop:histology,Custom Ingested CT Slice - Tri-Ensemble Evaluation
+frontend/src/components/DiagnosticStudio.tsx,L643,jsx_multiline,"verifiedGroundTruth: ""Normal (Healthy Lung)"" as any"
+frontend/src/components/DiagnosticStudio.tsx,L663,jsx_multiline,total_gatekeeper_latency_ms: valResult.error.telemetry?.total_gatekeeper_latency_ms || latency
+frontend/src/components/DiagnosticStudio.tsx,L731,jsx_multiline,"result.prediction.includes(""Squamous"") ? ""Squamous Cell"" :"
+frontend/src/components/DiagnosticStudio.tsx,L732,jsx_multiline,"result.prediction.includes(""Large"") ? ""Large Cell"" : ""Normal (Healthy)"")"
+frontend/src/components/DiagnosticStudio.tsx,L763,prop:displayName,Adenocarcinoma
+frontend/src/components/DiagnosticStudio.tsx,L764,prop:shortLabel,Adeno
+frontend/src/components/DiagnosticStudio.tsx,L770,prop:displayName,Squamous Cell
+frontend/src/components/DiagnosticStudio.tsx,L771,prop:shortLabel,Squamous
+frontend/src/components/DiagnosticStudio.tsx,L777,prop:displayName,Large Cell
+frontend/src/components/DiagnosticStudio.tsx,L778,prop:shortLabel,Large Cell
+frontend/src/components/DiagnosticStudio.tsx,L784,prop:displayName,Normal (Healthy)
+frontend/src/components/DiagnosticStudio.tsx,L785,prop:shortLabel,Normal
+frontend/src/components/DiagnosticStudio.tsx,L810,jsx_text,CT Scan
+frontend/src/components/DiagnosticStudio.tsx,L816,attr:title,Toggle Contrast Optimization
+frontend/src/components/DiagnosticStudio.tsx,L823,attr:title,Invert Radiograph
+frontend/src/components/DiagnosticStudio.tsx,L830,attr:title,Toggle Crosshairs
+frontend/src/components/DiagnosticStudio.tsx,L837,attr:title,Zoom In
+frontend/src/components/DiagnosticStudio.tsx,L844,attr:title,Zoom Out
+frontend/src/components/DiagnosticStudio.tsx,L851,attr:title,Reset View
+frontend/src/components/DiagnosticStudio.tsx,L893,jsx_text,Inference Strictly Blocked
+frontend/src/components/DiagnosticStudio.tsx,L896,jsx_text,Invalid Scan Uploaded
+frontend/src/components/DiagnosticStudio.tsx,L898,jsx_multiline,Please upload a valid axial thoracic CT scan image to proceed with PulmoAI analysis.
+frontend/src/components/DiagnosticStudio.tsx,L908,jsx_text,Upload Valid Axial CT Scan
+frontend/src/components/DiagnosticStudio.tsx,L918,jsx_text,Upload a DICOM or image file to begin analysis
+frontend/src/components/DiagnosticStudio.tsx,L934,jsx_text,Inference Locked (Invalid Modality)
+frontend/src/components/DiagnosticStudio.tsx,L939,jsx_text,Analyzing Consensus...
+frontend/src/components/DiagnosticStudio.tsx,L944,jsx_text,Run Tri-Ensemble Consensus
+frontend/src/components/DiagnosticStudio.tsx,L953,attr:title,Open Clinical Pathology Case Report
+frontend/src/components/DiagnosticStudio.tsx,L956,jsx_text,Clinical Report
+frontend/src/components/DiagnosticStudio.tsx,L968,jsx_text,Upload CT Scan
+frontend/src/components/DiagnosticStudio.tsx,L969,jsx_text,Upload and attach CT images for analysis.
+frontend/src/components/DiagnosticStudio.tsx,L986,jsx_text,Click to upload
+frontend/src/components/DiagnosticStudio.tsx,L988,jsx_text,"Supports DICOM, PNG, JPG (Max 50 MB)"
+frontend/src/components/DiagnosticStudio.tsx,L994,jsx_multiline,multiple
+frontend/src/components/DiagnosticStudio.tsx,L1021,attr:title,Remove file
+frontend/src/components/DiagnosticStudio.tsx,L1064,jsx_text,Diagnosis
+frontend/src/components/DiagnosticStudio.tsx,L1070,jsx_text,Modality Gatekeeper
+frontend/src/components/DiagnosticStudio.tsx,L1072,jsx_text,Inference Blocked
+frontend/src/components/DiagnosticStudio.tsx,L1073,jsx_text,Gated
+frontend/src/components/DiagnosticStudio.tsx,L1076,jsx_multiline,PulmoAI classification is strictly suspended. Please upload a valid axial thoracic CT scan image to proceed.
+frontend/src/components/DiagnosticStudio.tsx,L1080,jsx_text,OOD Modality Intercepted • Zero False Positives
+frontend/src/components/DiagnosticStudio.tsx,L1085,jsx_text,Modality Validated
+frontend/src/components/DiagnosticStudio.tsx,L1087,jsx_text,Awaiting Inference
+frontend/src/components/DiagnosticStudio.tsx,L1095,jsx_text,Axial CT Verified • Click &quot;Run Tri-Ensemble Consensus&quot;
+frontend/src/components/DiagnosticStudio.tsx,L1165,attr:aria-label,Developer triage state preview
+frontend/src/components/DiagnosticStudio.tsx,L1166,jsx_text,DEV PREVIEW:
+frontend/src/components/DiagnosticStudio.tsx,L1181,attr:aria-label,Developer benign check preview
+frontend/src/components/DiagnosticStudio.tsx,L1182,jsx_text,BENIGN DEV:
+frontend/src/components/DiagnosticStudio.tsx,L1212,jsx_text,Probability Distribution
+frontend/src/components/DiagnosticStudio.tsx,L1219,jsx_text,Probability Metrics Suppressed
+frontend/src/components/DiagnosticStudio.tsx,L1221,jsx_multiline,Out-of-distribution modality intercepted by PulmoAI Gatekeeper.
+frontend/src/components/DiagnosticStudio.tsx,L1228,jsx_text,Awaiting Consensus Inference
+frontend/src/components/DiagnosticStudio.tsx,L1256,attr:title,${bar.displayName}: ${bar.value.toFixed(1)}%
+frontend/src/components/ConfidencePanel.tsx,L85,jsx_text,Confidence unavailable
+frontend/src/components/ConfidencePanel.tsx,L106,prop:title,High model confidence
+frontend/src/components/ConfidencePanel.tsx,L107,prop:body,This is not a clearance; radiologist confirmation is always required.
+frontend/src/components/ConfidencePanel.tsx,L113,prop:title,Review recommended
+frontend/src/components/ConfidencePanel.tsx,L114,prop:body,Uncertainty signals suggest secondary clinician review before acting on this output.
+frontend/src/components/ConfidencePanel.tsx,L119,prop:title,Inconclusive — refer to radiologist
+frontend/src/components/ConfidencePanel.tsx,L120,prop:body,Model uncertainty exceeded automated triage limits. Do not rely on the leading label alone.
+frontend/src/components/ConfidencePanel.tsx,L124,attr:aria-label,Confidence and triage assessment
+frontend/src/components/ConfidencePanel.tsx,L141,attr:aria-label,Top 3 candidate probabilities
+frontend/src/components/ConfidencePanel.tsx,L165,attr:aria-label,"Calibrated detection confidence ${confPct.toFixed(1)} percent; referral marker at ${referMarker.toFixed(0)} percent, high marker at ${highMarker.toFixed(0)} percent"
+frontend/src/components/ConfidencePanel.tsx,L173,attr:title,Referral threshold: ${referMarker.toFixed(0)}%
+frontend/src/components/ConfidencePanel.tsx,L178,attr:title,High-confidence threshold: ${highMarker.toFixed(0)}%
+frontend/src/components/ConfidencePanel.tsx,L195,jsx_text,Subtype confidence
+frontend/src/components/ConfidencePanel.tsx,L222,jsx_text,Why?
+frontend/src/components/ConfidencePanel.tsx,L229,jsx_text,Reasons
+frontend/src/components/ConfidencePanel.tsx,L232,jsx_multiline,All active uncertainty checks passed with agreement across ensemble members and augmented views.
+frontend/src/components/ConfidencePanel.tsx,L246,jsx_text,Ensemble member P(Malignant)
+frontend/src/components/BenignCheckPanel.tsx,L56,jsx_text,Checking auxiliary benign nodule scores...
+frontend/src/components/BenignCheckPanel.tsx,L68,prop:label,Normal score
+frontend/src/components/BenignCheckPanel.tsx,L69,prop:label,Benign score
+frontend/src/components/BenignCheckPanel.tsx,L70,prop:label,Malignant score
+frontend/src/components/BenignCheckPanel.tsx,L80,jsx_text,DEMO - not validated
+frontend/src/components/BenignCheckPanel.tsx,L94,jsx_multiline,Benign nodule check (experimental)
+frontend/src/components/BenignCheckPanel.tsx,L101,jsx_text,Possible benign pattern
+frontend/src/components/BenignCheckPanel.tsx,L114,jsx_multiline,The two checks disagree. Treat this scan as inconclusive and refer to a radiologist.
+frontend/src/components/BenignCheckPanel.tsx,L119,attr:aria-label,Auxiliary head_iqoth scores
+frontend/src/components/BenignCheckPanel.tsx,L135,attr:title,Flag threshold score: ${(threshold * 100).toFixed(0)}
+frontend/src/components/BenignCheckPanel.tsx,L152,jsx_multiline,A benign-looking pattern does not rule out cancer. Benign nodules still need clinical follow-up. Radiologist review is required.
+frontend/src/components/ModelAttentionPanel.tsx,L122,prop:status,ready
+frontend/src/components/ModelAttentionPanel.tsx,L135,prop:subtype,) ?
+frontend/src/components/ModelAttentionPanel.tsx,L143,prop:status,idle
+frontend/src/components/ModelAttentionPanel.tsx,L170,jsx_multiline,controller.signal
+frontend/src/components/ModelAttentionPanel.tsx,L175,prop:status,ready
+frontend/src/components/ModelAttentionPanel.tsx,L181,prop:status,unavailable
+frontend/src/components/ModelAttentionPanel.tsx,L185,prop:status,error
+frontend/src/components/ModelAttentionPanel.tsx,L186,prop:message,Failed to generate model attention map.
+frontend/src/components/ModelAttentionPanel.tsx,L337,jsx_multiline,Model attention
+frontend/src/components/ModelAttentionPanel.tsx,L340,jsx_multiline,"Heatmap from ConvNeXt-Tiny, one of three ensemble members (40% of the vote)"
+frontend/src/components/ModelAttentionPanel.tsx,L348,jsx_text,Approx. lung focus:
+frontend/src/components/ModelAttentionPanel.tsx,L358,attr:aria-label,About approximate lung-focus score
+frontend/src/components/ModelAttentionPanel.tsx,L370,jsx_text,approximate
+frontend/src/components/ModelAttentionPanel.tsx,L379,attr:aria-label,Model attention controls
+frontend/src/components/ModelAttentionPanel.tsx,L380,attr:aria-label,View mode
+frontend/src/components/ModelAttentionPanel.tsx,L407,attr:aria-label,Explanation target class
+frontend/src/components/ModelAttentionPanel.tsx,L410,jsx_text,Evidence for predicted result
+frontend/src/components/ModelAttentionPanel.tsx,L411,jsx_text,Malignancy evidence
+frontend/src/components/ModelAttentionPanel.tsx,L414,jsx_text,Subtype: Adenocarcinoma
+frontend/src/components/ModelAttentionPanel.tsx,L415,jsx_text,Subtype: Large Cell Carcinoma
+frontend/src/components/ModelAttentionPanel.tsx,L416,jsx_text,Subtype: Squamous Cell Carcinoma
+frontend/src/components/ModelAttentionPanel.tsx,L422,attr:aria-label,Color palette
+frontend/src/components/ModelAttentionPanel.tsx,L451,attr:aria-label,Heatmap overlay opacity
+frontend/src/components/ModelAttentionPanel.tsx,L464,jsx_text,Advanced
+frontend/src/components/ModelAttentionPanel.tsx,L472,jsx_text,CAM Method:
+frontend/src/components/ModelAttentionPanel.tsx,L473,attr:aria-label,CAM attribution method
+frontend/src/components/ModelAttentionPanel.tsx,L495,jsx_text,Target head:
+frontend/src/components/ModelAttentionPanel.tsx,L496,jsx_text,ConvNeXt prob:
+frontend/src/components/ModelAttentionPanel.tsx,L497,jsx_text,Raw peak:
+frontend/src/components/ModelAttentionPanel.tsx,L498,jsx_text,Latency:
+frontend/src/components/ModelAttentionPanel.tsx,L500,jsx_text,Mask quality:
+frontend/src/components/ModelAttentionPanel.tsx,L511,attr:aria-label,Generating model attention heatmap
+frontend/src/components/ModelAttentionPanel.tsx,L513,jsx_text,Computing ConvNeXt-Tiny attention map...
+frontend/src/components/ModelAttentionPanel.tsx,L519,jsx_text,Model attention not available
+frontend/src/components/ModelAttentionPanel.tsx,L528,jsx_multiline,Check again
+frontend/src/components/ModelAttentionPanel.tsx,L535,jsx_text,Could not generate heatmap
+frontend/src/components/ModelAttentionPanel.tsx,L556,attr:alt,Original CT scan: ${activeScan.name}
+frontend/src/components/ModelAttentionPanel.tsx,L560,jsx_text,Original CT scan
+frontend/src/components/ModelAttentionPanel.tsx,L571,attr:alt,ConvNeXt-Tiny ${explainResult.method} attention overlay
+frontend/src/components/ModelAttentionPanel.tsx,L579,attr:aria-label,ConvNeXt-Tiny ${explainResult.method} attention overlay for ${explainResult.target.class}
+frontend/src/components/ModelAttentionPanel.tsx,L598,jsx_multiline,lower to higher model attention (relative within this scan)
+frontend/src/components/ReportModal.tsx,L24,jsx_multiline,benignCheckOverride
+frontend/src/components/ReportModal.tsx,L41,jsx_text,Clinical Diagnostic Summary Report
+frontend/src/components/ReportModal.tsx,L43,attr:aria-label,Close modal
+frontend/src/components/ReportModal.tsx,L55,attr:alt,PulmoAI Logo
+frontend/src/components/ReportModal.tsx,L59,jsx_text,PULMOAI REPORT
+frontend/src/components/ReportModal.tsx,L60,jsx_text,AI-Powered Early Lung Cancer Detection
+frontend/src/components/ReportModal.tsx,L64,jsx_text,REPORT DATE:
+frontend/src/components/ReportModal.tsx,L65,jsx_text,ARCHIVE STATUS:
+frontend/src/components/ReportModal.tsx,L65,jsx_text,CLINICAL REVIEW READY
+frontend/src/components/ReportModal.tsx,L71,jsx_text,Patient / Case ID:
+frontend/src/components/ReportModal.tsx,L72,jsx_text,Scan Specimen:
+frontend/src/components/ReportModal.tsx,L73,jsx_text,Acquisition Matrix:
+frontend/src/components/ReportModal.tsx,L73,jsx_text,350 &times; 350 px (Bilinear)
+frontend/src/components/ReportModal.tsx,L76,jsx_text,Attending Clinician:
+frontend/src/components/ReportModal.tsx,L77,jsx_text,Department:
+frontend/src/components/ReportModal.tsx,L78,jsx_text,Medical License:
+frontend/src/components/ReportModal.tsx,L86,jsx_multiline,Consensus Primary Finding
+frontend/src/components/ReportModal.tsx,L90,jsx_text,Diagnostic Confidence:
+frontend/src/components/ReportModal.tsx,L94,jsx_text,Subtype &amp; Anatomical Site:
+frontend/src/components/ReportModal.tsx,L97,jsx_text,Radiological Hallmarks:
+frontend/src/components/ReportModal.tsx,L103,jsx_multiline,Multi-Class Probability Distribution
+frontend/src/components/ReportModal.tsx,L133,jsx_text,DenseNet121 + CLAHE (60% Weight):
+frontend/src/components/ReportModal.tsx,L139,jsx_text,EfficientNetV2-S (30% Weight):
+frontend/src/components/ReportModal.tsx,L145,jsx_text,Xception (10% Weight):
+frontend/src/components/ReportModal.tsx,L166,jsx_multiline,Confidence unavailable (triage config missing or calculation failed).
+frontend/src/components/ReportModal.tsx,L171,jsx_text,Triage State:
+frontend/src/components/ReportModal.tsx,L176,jsx_text,Detection Confidence:
+frontend/src/components/ReportModal.tsx,L181,jsx_text,Subtype Confidence:
+frontend/src/components/ReportModal.tsx,L198,jsx_multiline,No uncertainty flags triggered. Radiologist confirmation is always required.
+frontend/src/components/ReportModal.tsx,L214,jsx_text,Status:
+frontend/src/components/ReportModal.tsx,L217,jsx_text,Scores (uncalibrated):
+frontend/src/components/ReportModal.tsx,L220,jsx_text,Agreement with main:
+frontend/src/components/ReportModal.tsx,L227,jsx_multiline,The two checks disagree. Treat this scan as inconclusive and refer to a radiologist.
+frontend/src/components/ReportModal.tsx,L231,jsx_multiline,A benign-looking pattern does not rule out cancer. Benign nodules still need clinical follow-up. Radiologist review is required.
+frontend/src/components/ReportModal.tsx,L247,attr:alt,ConvNeXt-Tiny ${explainResult.method} attention overlay
+frontend/src/components/ReportModal.tsx,L252,jsx_text,Attribution:
+frontend/src/components/ReportModal.tsx,L256,jsx_text,Approximate lung focus:
+frontend/src/components/ReportModal.tsx,L269,jsx_text,Safety Protocol Verification:
+frontend/src/components/ReportModal.tsx,L269,jsx_text,Patient scan evaluated under 99.62% Malignancy Recall safety threshold with 0 missed cancers recorded on holdout validation.
+frontend/src/components/ReportModal.tsx,L271,jsx_text,Attending Signature:
+frontend/src/components/ReportModal.tsx,L277,jsx_text,No diagnostic analysis recorded for current scan.
+frontend/src/components/ReportModal.tsx,L283,jsx_text,Close
+frontend/src/components/ReportModal.tsx,L286,jsx_text,Print / Save PDF
+frontend/src/components/AuthModal.tsx,L18,jsx_multiline,onSaveUser
+frontend/src/components/AuthModal.tsx,L33,jsx_multiline,department
+frontend/src/components/AuthModal.tsx,L44,jsx_text,Clinician Access & Session Management
+frontend/src/components/AuthModal.tsx,L66,jsx_text,Clinician Identity & Permissions
+frontend/src/components/AuthModal.tsx,L69,jsx_text,FULL NAME & CREDENTIALS
+frontend/src/components/AuthModal.tsx,L79,jsx_text,MEDICAL LICENSE / PACS OPERATOR ID
+frontend/src/components/AuthModal.tsx,L89,jsx_text,CLINICAL ROLE / ACCESS TIER
+frontend/src/components/AuthModal.tsx,L95,jsx_text,Chief of Thoracic Radiology & Oncology
+frontend/src/components/AuthModal.tsx,L96,jsx_text,Attending Pulmonologist
+frontend/src/components/AuthModal.tsx,L97,jsx_text,Oncology Fellow / Resident
+frontend/src/components/AuthModal.tsx,L98,jsx_text,Research Investigator
+frontend/src/components/AuthModal.tsx,L103,jsx_text,DEPARTMENT / HOSPITAL SITE
+frontend/src/components/AuthModal.tsx,L114,jsx_text,V1 Modular Authentication Architecture:
+frontend/src/components/AuthModal.tsx,L115,jsx_multiline,"Session state is preserved in reactive memory. Ready for plug-and-play connection with hospital Active Directory, OAuth 2.0, or DICOM PACS identity providers in upcoming milestones."
+frontend/src/components/AuthModal.tsx,L120,jsx_text,Cancel
+frontend/src/components/AuthModal.tsx,L123,jsx_text,Save Profile
+frontend/src/components/BenchmarksView.tsx,L38,jsx_multiline,HOLDOUT TEST ACCURACY
+frontend/src/components/BenchmarksView.tsx,L44,jsx_multiline,284 of 315 independent patient scans
+frontend/src/components/BenchmarksView.tsx,L73,jsx_multiline,MALIGNANCY SENSITIVITY
+frontend/src/components/BenchmarksView.tsx,L79,jsx_multiline,260 of 261 cancers detected (0 missed)
+frontend/src/components/BenchmarksView.tsx,L106,jsx_multiline,HEALTHY SPECIFICITY
+frontend/src/components/BenchmarksView.tsx,L112,jsx_multiline,53 of 54 healthy controls confirmed
+frontend/src/components/BenchmarksView.tsx,L140,jsx_multiline,FALSE NORMAL DIAGNOSES
+frontend/src/components/BenchmarksView.tsx,L143,jsx_multiline,0 (Zero)
+frontend/src/components/BenchmarksView.tsx,L146,jsx_multiline,Zero malignant scans mislabelled as healthy
+frontend/src/components/BenchmarksView.tsx,L163,jsx_multiline,"gap: ""12px"""
+frontend/src/components/BenchmarksView.tsx,L187,jsx_text,Multi-Class Holdout Confusion Matrix
+frontend/src/components/BenchmarksView.tsx,L188,jsx_text,(315 Independent Patients)
+frontend/src/components/BenchmarksView.tsx,L203,jsx_multiline,Macro F1: 98.87%
+frontend/src/components/BenchmarksView.tsx,L208,jsx_text,Swipe table horizontally
+frontend/src/components/BenchmarksView.tsx,L209,jsx_text,&rarr;
+frontend/src/components/BenchmarksView.tsx,L219,jsx_multiline,"minWidth: ""620px"""
+frontend/src/components/BenchmarksView.tsx,L224,jsx_multiline,Ground Truth \ Predicted
+frontend/src/components/BenchmarksView.tsx,L226,jsx_text,Adeno
+frontend/src/components/BenchmarksView.tsx,L227,jsx_text,Large Cell
+frontend/src/components/BenchmarksView.tsx,L228,jsx_text,Normal (Healthy)
+frontend/src/components/BenchmarksView.tsx,L229,jsx_text,Squamous
+frontend/src/components/BenchmarksView.tsx,L230,jsx_text,Sensitivity (Recall)
+frontend/src/components/BenchmarksView.tsx,L237,jsx_multiline,Adenocarcinoma (120)
+frontend/src/components/BenchmarksView.tsx,L259,jsx_multiline,Large Cell Carcinoma (51)
+frontend/src/components/BenchmarksView.tsx,L281,jsx_multiline,Normal Healthy (54)
+frontend/src/components/BenchmarksView.tsx,L303,jsx_multiline,Squamous Cell Carcinoma (90)
+frontend/src/components/BenchmarksView.tsx,L327,jsx_multiline,Precision
+frontend/src/components/BenchmarksView.tsx,L334,jsx_multiline,Overall: 98.16%
+frontend/src/components/BenchmarksView.tsx,L350,jsx_multiline,"marginBottom: ""18px"""
+frontend/src/components/BenchmarksView.tsx,L375,jsx_multiline,Architectural Evolution: Step-by-Step Milestones
+frontend/src/components/BenchmarksView.tsx,L380,jsx_text,Swipe table horizontally
+frontend/src/components/BenchmarksView.tsx,L381,jsx_text,&rarr;
+frontend/src/components/BenchmarksView.tsx,L390,jsx_multiline,"minWidth: ""760px"""
+frontend/src/components/BenchmarksView.tsx,L394,jsx_text,Iteration
+frontend/src/components/BenchmarksView.tsx,L395,jsx_text,Architectural Configuration
+frontend/src/components/BenchmarksView.tsx,L396,jsx_text,Test Accuracy (315 Scans)
+frontend/src/components/BenchmarksView.tsx,L397,jsx_text,Cancer Recall
+frontend/src/components/BenchmarksView.tsx,L398,jsx_text,False Normal Miscalls
+frontend/src/components/BenchmarksView.tsx,L399,jsx_text,Clinical Assessment
+frontend/src/components/BenchmarksView.tsx,L407,jsx_text,Baseline CNN
+frontend/src/components/BenchmarksView.tsx,L409,jsx_text,4-layer basic Conv2D + Flatten
+frontend/src/components/BenchmarksView.tsx,L412,jsx_text,12 patients
+frontend/src/components/BenchmarksView.tsx,L413,jsx_text,Sub-optimal: 12 missed cancers
+frontend/src/components/BenchmarksView.tsx,L420,jsx_text,Xception (Single-View)
+frontend/src/components/BenchmarksView.tsx,L422,jsx_text,Transfer learning + GAP head
+frontend/src/components/BenchmarksView.tsx,L425,jsx_text,7 patients
+frontend/src/components/BenchmarksView.tsx,L426,jsx_text,High false normal rate
+frontend/src/components/BenchmarksView.tsx,L433,jsx_text,Xception + 5-View TTA
+frontend/src/components/BenchmarksView.tsx,L435,jsx_text,Geometric & contrast augmentations
+frontend/src/components/BenchmarksView.tsx,L438,jsx_text,5 patients
+frontend/src/components/BenchmarksView.tsx,L439,jsx_text,TTA stabilizes predictions
+frontend/src/components/BenchmarksView.tsx,L446,jsx_text,Xception + Prior Calibration
+frontend/src/components/BenchmarksView.tsx,L448,jsx_text,Bayesian class-prior reweighting
+frontend/src/components/BenchmarksView.tsx,L451,jsx_text,4 patients
+frontend/src/components/BenchmarksView.tsx,L452,jsx_text,Prior balancing lifts accuracy
+frontend/src/components/BenchmarksView.tsx,L459,jsx_text,EfficientNetV2-S Alone (TTA)
+frontend/src/components/BenchmarksView.tsx,L461,jsx_text,Progressive regularized convolutions
+frontend/src/components/BenchmarksView.tsx,L464,jsx_text,3 patients
+frontend/src/components/BenchmarksView.tsx,L465,jsx_text,High feature retention
+frontend/src/components/BenchmarksView.tsx,L472,jsx_text,Dual-Model Ensemble
+frontend/src/components/BenchmarksView.tsx,L474,jsx_text,Xception (55%) + EfficientNetV2-S (45%)
+frontend/src/components/BenchmarksView.tsx,L477,jsx_text,2 patients
+frontend/src/components/BenchmarksView.tsx,L478,jsx_text,Significant ensemble gain
+frontend/src/components/BenchmarksView.tsx,L485,jsx_text,DenseNet121 + CLAHE (Alone)
+frontend/src/components/BenchmarksView.tsx,L487,jsx_text,Concatenated dense feature reuse + CLAHE
+frontend/src/components/BenchmarksView.tsx,L490,jsx_text,1 patient
+frontend/src/components/BenchmarksView.tsx,L491,jsx_text,CLAHE recovers faint opacities
+frontend/src/components/BenchmarksView.tsx,L498,jsx_multiline,fontWeight: 800
+frontend/src/components/BenchmarksView.tsx,L502,jsx_text,Tri-Model Ensemble (Final)
+frontend/src/components/BenchmarksView.tsx,L514,jsx_multiline,Xception (10%) + EfficientNet (30%) + DenseNet (60%)
+frontend/src/components/BenchmarksView.tsx,L523,jsx_multiline,0 (Zero)
+frontend/src/components/BenchmarksView.tsx,L526,jsx_multiline,Clinical Grade: Zero Missed Cancers
+frontend/src/components/TrustReliabilitySection.tsx,L87,jsx_multiline,Predicted confidence
+frontend/src/components/TrustReliabilitySection.tsx,L149,jsx_multiline,Coverage retained
+frontend/src/components/TrustReliabilitySection.tsx,L188,jsx_text,Confident Coverage
+frontend/src/components/TrustReliabilitySection.tsx,L195,jsx_text,Accuracy (Confident)
+frontend/src/components/TrustReliabilitySection.tsx,L200,jsx_text,Errors Flagged
+frontend/src/components/TrustReliabilitySection.tsx,L202,jsx_text,Caught by review/refer
+frontend/src/components/TrustReliabilitySection.tsx,L205,jsx_text,Subtype High-Conf Acc
+frontend/src/components/TrustReliabilitySection.tsx,L213,attr:title,Binary Detection Reliability Diagram (TEST)
+frontend/src/components/TrustReliabilitySection.tsx,L220,attr:title,"Subtype Risk-Coverage (VAL, ${sigSub.n_errors}/${sigSub.n_slices} errors)"
+frontend/src/components/TrustReliabilitySection.tsx,L223,prop:label,Max-prob
+frontend/src/components/TrustReliabilitySection.tsx,L230,prop:label,Entropy
+frontend/src/components/TrustReliabilitySection.tsx,L236,prop:label,Combined
+frontend/src/components/TrustReliabilitySection.tsx,L246,jsx_text,reports/confidence_triage.json
+frontend/src/components/BenignBenchmarksSection.tsx,L28,jsx_text,head_iqoth
+frontend/src/components/BenignBenchmarksSection.tsx,L28,jsx_text,scores (
+frontend/src/components/BenignBenchmarksSection.tsx,L28,jsx_text,"weights, threshold"
+frontend/src/components/BenignBenchmarksSection.tsx,L28,jsx_text,) evaluated on held-out
+frontend/src/components/BenignBenchmarksSection.tsx,L35,jsx_text,Benign OvR AUC (TEST)
+frontend/src/components/BenignBenchmarksSection.tsx,L40,jsx_text,Benign Recall (TEST)
+frontend/src/components/BenignBenchmarksSection.tsx,L45,jsx_text,Malignant &rarr; Benign (TEST)
+frontend/src/components/BenignBenchmarksSection.tsx,L54,jsx_text,Other-Domain chest_ct &rarr; Benign
+frontend/src/components/BenignBenchmarksSection.tsx,L64,jsx_text,main 4-class pipeline
+frontend/src/components/ArchitectureView.tsx,L18,jsx_text,Tri-Ensemble Deep Learning Pipeline Architecture
+frontend/src/components/ArchitectureView.tsx,L21,jsx_multiline,Input Resolution: 350x350x3
+frontend/src/components/ArchitectureView.tsx,L29,jsx_text,1. Axial Thoracic CT
+frontend/src/components/ArchitectureView.tsx,L32,jsx_multiline,Raw DICOM/PNG slices resized to 350x350 resolution to preserve micro-spiculation and ground-glass opacities (GGOs).
+frontend/src/components/ArchitectureView.tsx,L41,jsx_text,2. 5-View TTA
+frontend/src/components/ArchitectureView.tsx,L44,jsx_multiline,"Generates 5 augmented perspectives during inference: Original, Bilateral Flip, 5% Central Zoom, +15% Contrast, and -15% Contrast."
+frontend/src/components/ArchitectureView.tsx,L53,jsx_text,3. Multi-Backbone
+frontend/src/components/ArchitectureView.tsx,L56,jsx_text,DenseNet121 + CLAHE (60%)
+frontend/src/components/ArchitectureView.tsx,L56,jsx_text,: Dense feature reuse
+frontend/src/components/ArchitectureView.tsx,L57,jsx_text,EfficientNetV2-S (30%)
+frontend/src/components/ArchitectureView.tsx,L57,jsx_text,: Fused-MBConv multi-scale
+frontend/src/components/ArchitectureView.tsx,L58,jsx_text,Xception (10%)
+frontend/src/components/ArchitectureView.tsx,L67,jsx_text,4. Soft Consensus
+frontend/src/components/ArchitectureView.tsx,L70,jsx_multiline,Bayesian-weighted probability fusion yielding 90.16% holdout accuracy and 0 missed cancers across 315 test patients.
+frontend/src/components/ArchitectureView.tsx,L81,jsx_text,Interactive Ensemble Weight Consensus Sandbox
+frontend/src/components/ArchitectureView.tsx,L91,jsx_text,DenseNet121 + CLAHE Weight
+frontend/src/components/ArchitectureView.tsx,L103,jsx_multiline,Captures soft-tissue contrast and low-level edge textures without gradient dilution.
+frontend/src/components/ArchitectureView.tsx,L109,jsx_text,EfficientNetV2-S Weight
+frontend/src/components/ArchitectureView.tsx,L121,jsx_multiline,Fused-MBConv blocks with multi-scale receptive field analysis for lobe anatomy.
+frontend/src/components/ArchitectureView.tsx,L127,jsx_text,Xception Weight
+frontend/src/components/ArchitectureView.tsx,L139,jsx_multiline,Depthwise separable convolutions capturing peripheral nodule spiculations.
+frontend/src/components/ArchitectureView.tsx,L145,jsx_text,Mathematical Formulation:
+frontend/src/components/ArchitectureView.tsx,L158,jsx_text,CLAHE Contrast Equalization
+frontend/src/components/ArchitectureView.tsx,L162,jsx_multiline,Standard 8-bit CT image exports frequently wash out soft-tissue density variations.
+frontend/src/components/ArchitectureView.tsx,L163,jsx_text,LAB color space
+frontend/src/components/ArchitectureView.tsx,L164,jsx_text,2.0 clip limit on an 8&times;8 tile grid
+frontend/src/components/ArchitectureView.tsx,L165,jsx_multiline,"to the L (Luminance) channel, and converts back to RGB before DenseNet ingestion."
+frontend/src/components/ArchitectureView.tsx,L168,jsx_text,Amplifies subtle ground-glass opacities (GGOs) characteristic of Adenocarcinoma.
+frontend/src/components/ArchitectureView.tsx,L169,jsx_text,Delineates irregular spicular boundaries distinguishing benign from malignant margins.
+frontend/src/components/ArchitectureView.tsx,L177,jsx_text,5-View Test-Time Augmentation (TTA)
+frontend/src/components/ArchitectureView.tsx,L181,jsx_multiline,"During diagnosis, each input CT scan undergoes 5 deterministic transformations:"
+frontend/src/components/ArchitectureView.tsx,L184,jsx_text,Original
+frontend/src/components/ArchitectureView.tsx,L184,jsx_text,: Baseline unmanipulated scan.
+frontend/src/components/ArchitectureView.tsx,L185,jsx_text,Bilateral Flip
+frontend/src/components/ArchitectureView.tsx,L185,jsx_text,: Leverages thoracic anatomical symmetry.
+frontend/src/components/ArchitectureView.tsx,L186,jsx_text,5% Central Zoom
+frontend/src/components/ArchitectureView.tsx,L186,jsx_text,: Magnifies central bronchus & hilar lymphatics.
+frontend/src/components/ArchitectureView.tsx,L187,jsx_text,Contrast Plus (+15%)
+frontend/src/components/ArchitectureView.tsx,L187,jsx_text,: Exposes dense calcified tumor cores.
+frontend/src/components/ArchitectureView.tsx,L188,jsx_text,Contrast Minus (-15%)
+frontend/src/components/ArchitectureView.tsx,L188,jsx_text,: Reveals peripheral hazy infiltrates.
+frontend/src/components/PathologyView.tsx,L14,jsx_text,Clinical Oncology Rationale: Why Subtyping Matters
+frontend/src/components/PathologyView.tsx,L18,jsx_multiline,Lung cancer remains the leading cause of cancer mortality worldwide (1.8 million annual deaths).
+frontend/src/components/PathologyView.tsx,L19,jsx_text,&quot;Cancer&quot; vs. &quot;Non-Cancer&quot;
+frontend/src/components/PathologyView.tsx,L20,jsx_multiline,which is clinically insufficient for therapeutic planning.
+frontend/src/components/PathologyView.tsx,L21,jsx_text,automated histopathological subtyping
+frontend/src/components/PathologyView.tsx,L22,jsx_multiline,guiding patient biopsy pre-triage and treatment selection.
+frontend/src/components/PathologyView.tsx,L33,jsx_text,Adenocarcinoma
+frontend/src/components/PathologyView.tsx,L35,jsx_text,Peripheral NSCLC
+frontend/src/components/PathologyView.tsx,L38,jsx_text,Pathology:
+frontend/src/components/PathologyView.tsx,L38,jsx_text,Originates in peripheral mucus-producing glandular tissue. Accounts for ~40% of all lung cancers.
+frontend/src/components/PathologyView.tsx,L39,jsx_text,CT Presentation:
+frontend/src/components/PathologyView.tsx,L39,jsx_text,"Subsolid or ground-glass opacities (GGOs), peripheral spiculation, pleural indentation, and irregular margins."
+frontend/src/components/PathologyView.tsx,L40,jsx_text,Therapeutic Target:
+frontend/src/components/PathologyView.tsx,L40,jsx_text,"Targeted kinase inhibitors for EGFR mutations, ALK rearrangements, or KRAS G12C alterations."
+frontend/src/components/PathologyView.tsx,L49,jsx_text,Squamous Cell Carcinoma
+frontend/src/components/PathologyView.tsx,L51,jsx_text,Central Bronchial
+frontend/src/components/PathologyView.tsx,L54,jsx_text,Pathology:
+frontend/src/components/PathologyView.tsx,L54,jsx_text,Arises in squamous epithelium lining proximal bronchial airways. Strongly associated with smoking history.
+frontend/src/components/PathologyView.tsx,L55,jsx_text,CT Presentation:
+frontend/src/components/PathologyView.tsx,L55,jsx_text,"Centrally located cavitating masses with necrotic debris, endobronchial obstruction, and post-obstructive atelectasis."
+frontend/src/components/PathologyView.tsx,L56,jsx_text,Therapeutic Target:
+frontend/src/components/PathologyView.tsx,L56,jsx_text,"Bronchoscopic evaluation, surgical lobectomy when localized, platinum-based systemic chemotherapy."
+frontend/src/components/PathologyView.tsx,L65,jsx_text,Large Cell Carcinoma
+frontend/src/components/PathologyView.tsx,L67,jsx_text,Undifferentiated Aggressive
+frontend/src/components/PathologyView.tsx,L70,jsx_text,Pathology:
+frontend/src/components/PathologyView.tsx,L70,jsx_text,Lacks glandular or squamous features. Exhibits rapid cell proliferation and early systemic dissemination.
+frontend/src/components/PathologyView.tsx,L71,jsx_text,CT Presentation:
+frontend/src/components/PathologyView.tsx,L71,jsx_text,Bulky peripheral or central necrotic masses with prominent lymphadenopathy and ill-defined boundaries.
+frontend/src/components/PathologyView.tsx,L72,jsx_text,Therapeutic Target:
+frontend/src/components/PathologyView.tsx,L72,jsx_text,"Rapid multimodal aggressive chemotherapy, immunotherapy (PD-1 / PD-L1 inhibitors), and radiotherapy."
+frontend/src/components/PathologyView.tsx,L81,jsx_text,Normal (Healthy Parenchyma)
+frontend/src/components/PathologyView.tsx,L83,jsx_text,Non-Malignant Control
+frontend/src/components/PathologyView.tsx,L86,jsx_text,Pathology:
+frontend/src/components/PathologyView.tsx,L86,jsx_text,"Unremarkable pulmonary architecture without focal nodularity, consolidations, or pleural thickening."
+frontend/src/components/PathologyView.tsx,L87,jsx_text,CT Presentation:
+frontend/src/components/PathologyView.tsx,L87,jsx_text,"Symmetrical bilateral airspaces, sharp pleural boundaries, intact bronchovascular branching patterns."
+frontend/src/components/PathologyView.tsx,L88,jsx_text,Clinical Assurance:
+frontend/src/components/PathologyView.tsx,L88,jsx_text,100.00% precision on holdout set (zero healthy patients erroneously diagnosed with cancer).
+frontend/src/components/PathologyView.tsx,L98,jsx_text,Zero Missed Cancer Safety Threshold
+frontend/src/components/PathologyView.tsx,L102,jsx_text,False Negative
+frontend/src/components/PathologyView.tsx,L105,jsx_text,99.62% Malignancy Sensitivity (260/261 detected)
+frontend/src/components/PathologyView.tsx,L106,jsx_text,0 false normal classifications
+backend/validator.py,L60,backend_message,"title=""Missing Image File"","
+backend/validator.py,L86,backend_message,"title=""Image Decoding Failure"","
+backend/validator.py,L122,backend_message,"title=""Invalid Slice Aspect Ratio"","
+backend/validator.py,L123,backend_message,"message=( f""Aspect ratio {aspect_ratio:.2f} ({width}x{height}) deviates from """
+backend/validator.py,L142,backend_message,"title=""Non-Grayscale Image Detected"","
+backend/validator.py,L143,backend_message,"message=( f""Input exhibits high chromatic variance ({chroma_variance:.2f} > 6.5 limit). """
+backend/validator.py,L180,backend_message,"title=""Uniform or Blank Image Detected"","
+backend/validator.py,L181,backend_message,"message=( f""Input image lacks structural radiographic contrast (pixel_std={pixel_std:.2f} < 8.0). """
+backend/validator.py,L251,backend_message,"title=""Non-Lung Anatomical Structure"","
+backend/validator.py,L252,backend_message,"message=( f""Extracted anatomical features deviate significantly from thoracic CT manifold "" f""(cosine_similarity={cosine_sim:.4f} < {threshold:.2f} threshold). """
+backend/validator.py,L272,backend_message,"title=""Indeterminate Diagnostic Confidence"","
+backend/validator.py,L273,backend_message,"message=( f""Peak class probability ({max_prob * 100:.1f}%) is below clinical triage threshold """
+backend/api_server.py,L79,backend_message,"""subtype"": ""Non-Small Cell Lung Carcinoma (NSCLC)"","
+backend/api_server.py,L80,backend_message,"""location"": ""Peripheral Bronchial Glands / Outer Margins"","
+backend/api_server.py,L81,backend_message,"""hallmarks"": ""Ground-glass opacities (GGO), irregular spiculation, subsolid pleural retraction."","
+backend/api_server.py,L82,backend_message,"""risk_level"": ""Malignant - High"","
+backend/api_server.py,L83,backend_message,"""recommended_action"": ""High-resolution thoracic CT staging, molecular profiling (EGFR / ALK / KRAS), biopsy pre-triage."","
+backend/api_server.py,L84,backend_message,"""zero_missed_status"": ""Protected by 99.62% Malignancy Recall benchmark"""
+backend/api_server.py,L87,backend_message,"""subtype"": ""Non-Small Cell Lung Carcinoma (NSCLC - Undifferentiated)"","
+backend/api_server.py,L88,backend_message,"""location"": ""Peripheral or Bulky Central Mass"","
+backend/api_server.py,L89,backend_message,"""hallmarks"": ""Rapid expanding bulky mass, central necrotic cavities, absence of glandular/squamous differentiation."","
+backend/api_server.py,L90,backend_message,"""risk_level"": ""Malignant - Critical"","
+backend/api_server.py,L91,backend_message,"""recommended_action"": ""Urgent multidisciplinary oncology consult, brain/PET-CT restaging, systemic therapy triage."","
+backend/api_server.py,L92,backend_message,"""zero_missed_status"": ""Protected by 99.62% Malignancy Recall benchmark"""
+backend/api_server.py,L95,backend_message,"""subtype"": ""Non-Small Cell Lung Carcinoma (NSCLC - Central Bronchial)"","
+backend/api_server.py,L96,backend_message,"""location"": ""Central Segmental / Lobar Bronchial Branches"","
+backend/api_server.py,L97,backend_message,"""hallmarks"": ""Central cavitating lesion, proximal bronchial obstruction, atelectasis."","
+backend/api_server.py,L98,backend_message,"""risk_level"": ""Malignant - High"","
+backend/api_server.py,L99,backend_message,"""recommended_action"": ""Bronchoscopy with endobronchial ultrasound (EBUS), pulmonary function evaluation."","
+backend/api_server.py,L100,backend_message,"""zero_missed_status"": ""Protected by 99.62% Malignancy Recall benchmark"""
+backend/api_server.py,L103,backend_message,"""subtype"": ""Non-Malignant Pulmonary Parenchyma"","
+backend/api_server.py,L104,backend_message,"""location"": ""Bilateral Thoracic Cavities"","
+backend/api_server.py,L105,backend_message,"""hallmarks"": ""Clear bilateral lung airspaces, intact bronchovascular markings, sharp costophrenic angles."","
+backend/api_server.py,L106,backend_message,"""risk_level"": ""Non-Malignant - Low"","
+backend/api_server.py,L107,backend_message,"""recommended_action"": ""Routine surveillance; no oncological intervention indicated."","
+backend/api_server.py,L108,backend_message,"""zero_missed_status"": ""100.00% Precision (0 false positive cancer alarms on healthy patients)"""
+backend/api_server.py,L337,backend_message,"title=""Non-Lung Anatomical Structure"","
+backend/api_server.py,L338,backend_message,"message=( f""Extracted anatomical features deviate significantly from thoracic CT manifold "" f""(cosine_similarity={t2_telem['cosine_similarity']:.4f} < {t2_telem['ood_threshold']:.3f} threshold). """
+backend/api_server.py,L393,backend_message,"""subtype"": None,"
+backend/api_server.py,L396,backend_message,"""reasons"": [{""code"": ""TRIAGE_UNAVAILABLE"", ""text"": f""Confidence calculation failed: {_ce}""}],"
+backend/api_server.py,L424,backend_message,"""text"": ""Auxiliary benign nodule check flagged a possible benign pattern; escalated from confident to review recommended."","
+backend/api_server.py,L449,backend_message,"""algorithm"": ""Multi-Task Scanner-Invariant Tri-Ensemble (V2)"","
+backend/api_server.py,L450,backend_message,"""weights"": f""{w_cn}% ConvNeXt-Tiny + {w_sw}% Swin-Tiny + {w_di}% DINOv2-Small"","
+backend/api_server.py,L451,backend_message,"""tta_applied"": ""5-View Geometric & Luminance TTA + Body-Masked Multi-Window Preprocessing"","
+backend/api_server.py,L452,backend_message,"""benchmark_accuracy"": f""{tm.get('combined_binary_acc', 0.99)*100:.1f}% cross-hospital binary (AUC {tm.get('combined_roc_auc', 0.999):.3f})"","
+backend/api_server.py,L453,backend_message,"""cancer_sensitivity"": f""{tm.get('iqoth_sensitivity', 1.0)*100:.1f}% on unseen IQ-OTH/NCCD patients"","
+backend/api_server.py,L458,backend_message,"""analyzed_resolution"": ""288x288 / 224x224 px (Border-Stripped 3-Ch Multi-Window CT)"","
+backend/api_server.py,L492,backend_message,"""name"": ""Xception (Separable Convolutions)"","
+backend/api_server.py,L496,backend_message,"""role"": ""High-frequency spatial gradient & micro-spiculation capture"","
+backend/api_server.py,L504,backend_message,"""name"": ""EfficientNetV2-S (Multi-Scale Fused MBConv)"","
+backend/api_server.py,L508,backend_message,"""role"": ""Progressive multi-scale receptive field analysis"","
+backend/api_server.py,L517,backend_message,"""name"": ""DenseNet121 + CLAHE (Feature Concatenation)"","
+backend/api_server.py,L521,backend_message,"""role"": ""Low-level radiographic soft-tissue density preservation"","
+backend/api_server.py,L574,backend_message,"""name"": ""Xception (Separable Convolutions)"","
+backend/api_server.py,L578,backend_message,"""role"": ""High-frequency spatial gradient & micro-spiculation capture"","
+backend/api_server.py,L582,backend_message,"""name"": ""EfficientNetV2-S (Multi-Scale Fused MBConv)"","
+backend/api_server.py,L586,backend_message,"""role"": ""Progressive multi-scale receptive field analysis"","
+backend/api_server.py,L590,backend_message,"""name"": ""DenseNet121 + CLAHE (Feature Concatenation)"","
+backend/api_server.py,L594,backend_message,"""role"": ""Low-level radiographic soft-tissue density preservation"","
+backend/api_server.py,L609,backend_message,"""algorithm"": ""Soft-Voting Consensus Weighted Tri-Ensemble"","
+backend/api_server.py,L610,backend_message,"""weights"": ""10% Xception + 30% EfficientNetV2-S + 60% DenseNet121 CLAHE"","
+backend/api_server.py,L611,backend_message,"""tta_applied"": ""5-View Geometric & Luminance Test-Time Augmentation"","
+backend/api_server.py,L612,backend_message,"""benchmark_accuracy"": ""90.16% on 315 independent patient scans"","
+backend/api_server.py,L613,backend_message,"""cancer_sensitivity"": ""99.62% (260/261 Cancers Detected - 0 Missed)"","
+backend/api_server.py,L618,backend_message,"""analyzed_resolution"": ""350 x 350 px (Bilinear Preprocessed)"","
+backend/api_server.py,L681,backend_message,"""benchmark_accuracy"": ( f""{V2_ENGINE.calibration.get('test_metrics', {}).get('combined_binary_acc', 0.99)*100:.2f}% cross-hospital"""
+backend/api_server.py,L685,backend_message,"""cancer_sensitivity"": ( f""{V2_ENGINE.calibration.get('test_metrics', {}).get('iqoth_sensitivity', 1.0)*100:.1f}%"""
+backend/api_server.py,L701,backend_message,"""indication"": ""Peripheral right upper lobe subsolid nodule with spiculation"","
+backend/api_server.py,L709,backend_message,"""indication"": ""Rapidly expanding right pulmonary mass with necrotic core"","
+backend/api_server.py,L717,backend_message,"""indication"": ""Routine preventive screening; clear bilateral parenchyma"","
+backend/api_server.py,L725,backend_message,"""indication"": ""Centrally located cavitating lesion near main bronchus"","
+backend/api_server.py,L781,backend_message,"title=""Non-Lung Anatomical Structure"","
+backend/api_server.py,L782,backend_message,"message=( f""Extracted anatomical features deviate significantly from thoracic CT manifold "" f""(cosine_similarity={t2_telem['cosine_similarity']:.4f} < {t2_telem['ood_threshold']:.3f} threshold). """
+backend/api_server.py,L849,backend_message,"title=""Non-Lung Anatomical Structure"","
+backend/api_server.py,L850,backend_message,"message=( f""Extracted anatomical features deviate significantly from thoracic CT manifold "" f""(cosine_similarity={t2_telem['cosine_similarity']:.4f} < {t2_telem['ood_threshold']:.3f} threshold). """
+backend/v2_ensemble.py,L42,backend_message,"""name"": ""ConvNeXt-Tiny (Multi-Window 288px)"","
+backend/v2_ensemble.py,L43,backend_message,"""role"": ""Fine parenchymal texture, micro-nodule & spiculation capture"","
+backend/v2_ensemble.py,L46,backend_message,"""name"": ""Swin-Tiny (Shifted-Window Transformer)"","
+backend/v2_ensemble.py,L47,backend_message,"""role"": ""Global bilateral thoracic context & lobar consolidation"","
+backend/v2_ensemble.py,L50,backend_message,"""name"": ""DINOv2-Small (Self-Supervised ViT)"","
+backend/v2_ensemble.py,L51,backend_message,"""role"": ""Cross-scanner foundation representation & OOD robustness"","
+backend/v2_ensemble.py,L175,backend_message,"""weights"": {""convnext_tiny"": 0.35, ""swin_tiny"": 0.30, ""dinov2_small"": 0.35},"
+backend/v2_ensemble.py,L357,backend_message,"meta_info = MODEL_DISPLAY.get(tag, {""name"": tag, ""role"": ""Backbone""})"
+backend/v2_ensemble.py,L359,backend_message,"""name"": meta_info[""name""],"
+backend/v2_ensemble.py,L363,backend_message,"""role"": meta_info[""role""],"
+backend/confidence/triage.py,L21,backend_message,"""LOW_CONFIDENCE"": ""Detection confidence is below the minimum threshold for an automated call."","
+backend/confidence/triage.py,L22,backend_message,"""NEAR_DECISION_BOUNDARY"": ""Predicted malignancy probability lies close to the decision threshold."","
+backend/confidence/triage.py,L23,backend_message,"""MODEL_DISAGREEMENT"": ""Ensemble backbones disagreed on whether this scan appears normal or malignant."","
+backend/confidence/triage.py,L24,backend_message,"""TTA_INSTABILITY"": ""Predictions shifted noticeably across augmented views (flip, crop, contrast)."","
+backend/confidence/triage.py,L25,backend_message,"""HEAD_CONFLICT"": ""Auxiliary multi-task heads disagreed with the primary binary detection head."","
+backend/confidence/triage.py,L26,backend_message,"""NEAR_OOD_BOUNDARY"": ""Scan similarity to the thoracic CT reference distribution is near the gatekeeper cutoff."","
+backend/confidence/triage.py,L27,backend_message,"""SUBTYPE_UNCERTAIN"": ""Cancer subtype probabilities are closely split; the subtype label is unreliable (does not alter binary triage)."","
+backend/confidence/triage.py,L28,backend_message,"""TRIAGE_UNAVAILABLE"": ""Confidence calibration or uncertainty signals could not be computed for this scan."","
+backend/confidence/triage.py,L53,backend_message,"""subtype"": None,"
+backend/confidence/triage.py,L59,backend_message,"""text"": reason_text or REASON_TEXTS[""TRIAGE_UNAVAILABLE""],"
+backend/confidence/triage.py,L69,backend_message,"reasons.append({""code"": code, ""text"": custom_text or REASON_TEXTS[code]})"
+backend/confidence/triage.py,L226,backend_message,"""subtype"": {"
+backend/benign/check.py,L238,backend_message,"""Experimental auxiliary check from head_iqoth; outputs are uncalibrated scores, not probability of benign."","
+backend/benign/check.py,L239,backend_message,"""A benign-looking pattern does not rule out cancer. Benign nodules still need clinical follow-up. Radiologist review is required."","
+backend/benign/check.py,L242,backend_message,"notes.insert(0, ""DEMO MODE — evidence gate not passed; shown strictly for demonstration and not clinically validated."")"
+backend/benign/check.py,L244,backend_message,"notes.append(""The two checks disagree. Treat this scan as inconclusive and refer to a radiologist."")"
+backend/explain/gradcam.py,L354,backend_message,"""Heatmap intensities are min-max normalized relative within this scan."","
+backend/explain/gradcam.py,L355,backend_message,"""Generated from ConvNeXt-Tiny (40% of ensemble vote) on the canonical non-TTA view."","
+backend/explain/gradcam.py,L356,backend_message,"""Lung-focus score uses an approximate classical threshold-based lung mask."","
+backend/explain/gradcam.py,L357,backend_message,"""Not a lesion segmentation and not diagnostic evidence. Research use only."","

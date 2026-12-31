@@ -52,19 +52,26 @@ def load_image_normalized(
     pil_img: Optional[Image.Image] = None
 
     try:
+        max_pixels = int(getattr(Image, "MAX_IMAGE_PIXELS", 16_000_000) or 16_000_000)
         if isinstance(image_input, (str, Path)):
             p = Path(image_input)
             if not p.exists():
                 raise ScanValidationError(
                     code="CORRUPT_FILE",
-                    title="Missing Image File",
-                    message=f"Image file does not exist at path: {p.name}",
+                    title="Image file not found",
+                    message=f"We could not find the image file ({p.name}). Please choose a file and try again.",
                     telemetry={"input_path": str(p)}
                 )
             pil_img = Image.open(str(p))
+            w_hdr, h_hdr = pil_img.size
+            if w_hdr * h_hdr > max_pixels:
+                raise Image.DecompressionBombError(f"Image size {w_hdr}x{h_hdr} exceeds limit")
             pil_img.load()
         elif isinstance(image_input, bytes):
             pil_img = Image.open(io.BytesIO(image_input))
+            w_hdr, h_hdr = pil_img.size
+            if w_hdr * h_hdr > max_pixels:
+                raise Image.DecompressionBombError(f"Image size {w_hdr}x{h_hdr} exceeds limit")
             pil_img.load()
         elif isinstance(image_input, Image.Image):
             pil_img = image_input
@@ -83,8 +90,8 @@ def load_image_normalized(
         latency = (time.perf_counter() - t0) * 1000.0
         raise ScanValidationError(
             code="CORRUPT_FILE",
-            title="Image Decoding Failure",
-            message=f"Unable to parse or decode uploaded image file: {str(e)}",
+            title="Could not read image",
+            message="This file could not be opened as an image. Please upload a PNG or JPG chest CT scan.",
             telemetry={"decode_latency_ms": round(latency, 2)}
         )
 
@@ -119,10 +126,11 @@ def validate_axial_ct_heuristics(
         latency_ms = (time.perf_counter() - t0) * 1000.0
         raise ScanValidationError(
             code="INVALID_ASPECT_RATIO",
-            title="Invalid Slice Aspect Ratio",
+            title="Image shape looks wrong",
             message=(
-                f"Aspect ratio {aspect_ratio:.2f} ({width}x{height}) deviates from "
-                "standard cross-sectional thoracic CT geometry (0.75 - 1.35)."
+                f"This image is too wide or too tall for a chest CT scan "
+                f"(shape {aspect_ratio:.2f}, {width}x{height}; expected 0.75 to 1.35). "
+                "Please upload a square-ish chest CT image."
             ),
             telemetry={
                 "aspect_ratio": round(aspect_ratio, 3),
@@ -139,10 +147,10 @@ def validate_axial_ct_heuristics(
         latency_ms = (time.perf_counter() - t0) * 1000.0
         raise ScanValidationError(
             code="NON_GRAYSCALE_IMAGE",
-            title="Non-Grayscale Image Detected",
+            title="Color image uploaded",
             message=(
-                f"Input exhibits high chromatic variance ({chroma_variance:.2f} > 6.5 limit). "
-                "Diagnostic axial thoracic CT scans are monochromatic."
+                f"This image is in color (color level {chroma_variance:.2f}; limit 6.5). "
+                "Chest CT scans are black and white. Please upload a black-and-white chest CT scan."
             ),
             telemetry={
                 "chroma_variance": round(chroma_variance, 2),
@@ -177,10 +185,10 @@ def validate_axial_ct_heuristics(
         latency_ms = (time.perf_counter() - t0) * 1000.0
         raise ScanValidationError(
             code="INVALID_MODALITY_FOV",
-            title="Uniform or Blank Image Detected",
+            title="Image looks blank or flat",
             message=(
-                f"Input image lacks structural radiographic contrast (pixel_std={pixel_std:.2f} < 8.0). "
-                "Please upload a valid axial chest CT slice."
+                f"This image does not have enough light and dark detail to be a CT scan (detail score {pixel_std:.2f}; needs 8.0 or more). "
+                "Please upload a clear chest CT image."
             ),
             telemetry={
                 "pixel_std": round(pixel_std, 2),
@@ -248,11 +256,10 @@ def validate_ct_manifold_and_predict(
         latency_ms = (time.perf_counter() - t0) * 1000.0
         raise ScanValidationError(
             code="OUT_OF_DISTRIBUTION_ANATOMY",
-            title="Non-Lung Anatomical Structure",
+            title="Not a chest CT scan",
             message=(
-                f"Extracted anatomical features deviate significantly from thoracic CT manifold "
-                f"(cosine_similarity={cosine_sim:.4f} < {threshold:.2f} threshold). "
-                "Scans of other anatomical regions (e.g., brain, abdomen) are rejected."
+                "This does not look like a chest CT scan. "
+                "Please upload a black-and-white CT image of the chest."
             ),
             telemetry={
                 "cosine_similarity": round(cosine_sim, 4),
@@ -269,10 +276,11 @@ def validate_ct_manifold_and_predict(
         latency_ms = (time.perf_counter() - t0) * 1000.0
         raise ScanValidationError(
             code="LOW_DIAGNOSTIC_CONFIDENCE",
-            title="Indeterminate Diagnostic Confidence",
+            title="Image could not be read reliably",
             message=(
-                f"Peak class probability ({max_prob * 100:.1f}%) is below clinical triage threshold "
-                f"({MIN_CONFIDENCE_THRESHOLD * 100:.1f}%). Input may contain severe slice artifact."
+                f"The tool's top match score ({max_prob * 100:.1f}%) is too low "
+                f"(minimum {MIN_CONFIDENCE_THRESHOLD * 100:.1f}%). "
+                "The image may be blurry or damaged. Please upload a clearer chest CT scan."
             ),
             telemetry={
                 "max_confidence": round(max_prob, 4),

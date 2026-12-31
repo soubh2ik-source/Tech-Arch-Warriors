@@ -41,9 +41,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <div className="modal-header">
           <span className="modal-title">
             <LockIcon size={18} />
-            <span>Clinician Access & Session Management</span>
+            <span>Doctor Profile</span>
           </span>
-          <button className="tool-btn" onClick={onClose}>
+          <button className="tool-btn" onClick={onClose} aria-label="Close profile window">
             <CloseIcon size={16} />
           </button>
         </div>
@@ -63,10 +63,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <span className="section-label">Clinician Identity & Permissions</span>
+            <span className="section-label">Your details</span>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <label style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 600 }}>FULL NAME & CREDENTIALS</label>
+              <label style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 600 }}>FULL NAME</label>
               <input 
                 type="text" 
                 value={name} 
@@ -76,7 +76,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <label style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 600 }}>MEDICAL LICENSE / PACS OPERATOR ID</label>
+              <label style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 600 }}>LICENSE OR STAFF ID</label>
               <input 
                 type="text" 
                 value={licenseId} 
@@ -86,21 +86,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <label style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 600 }}>CLINICAL ROLE / ACCESS TIER</label>
+              <label style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 600 }}>ROLE</label>
               <select 
                 value={role} 
                 onChange={(e) => setRole(e.target.value)} 
                 style={{ background: "var(--bg-surface-elevated)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-sm)", padding: "8px 12px", fontSize: 13, color: "#fff" }}
               >
-                <option value="Chief of Thoracic Radiology & Oncology">Chief of Thoracic Radiology & Oncology</option>
-                <option value="Attending Pulmonologist">Attending Pulmonologist</option>
-                <option value="Oncology Fellow / Resident">Oncology Fellow / Resident</option>
-                <option value="Research Investigator">Research Investigator</option>
+                <option value="Lead Chest Scan Doctor">Lead Chest Scan Doctor</option>
+                <option value="Lung Doctor">Lung Doctor</option>
+                <option value="Doctor in Training">Doctor in Training</option>
+                <option value="Researcher">Researcher</option>
               </select>
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <label style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 600 }}>DEPARTMENT / HOSPITAL SITE</label>
+              <label style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 600 }}>DEPARTMENT OR HOSPITAL</label>
               <input 
                 type="text" 
                 value={department} 
@@ -111,8 +111,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
 
           <div style={{ padding: 12, background: "rgba(56, 189, 248, 0.05)", border: "1px dashed rgba(56, 189, 248, 0.25)", borderRadius: "var(--radius-sm)", fontSize: 11, color: "var(--text-secondary)", lineHeight: 1.5 }}>
-            <strong>V1 Modular Authentication Architecture:</strong>
-            Session state is preserved in reactive memory. Ready for plug-and-play connection with hospital Active Directory, OAuth 2.0, or DICOM PACS identity providers in upcoming milestones.
+            <strong>About sign-in:</strong> These details stay only on your device while this page is open. Hospital sign-in can be added later.
           </div>
         </div>
 
@@ -120,7 +119,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <button className="btn-secondary" onClick={onClose}>Cancel</button>
           <button className="btn-primary" onClick={handleSave}>
             <CheckIcon size={16} />
-            <span>Save Profile</span>
+            <span>Save profile</span>
           </button>
         </div>
       </div>

@@ -183,7 +183,7 @@ export const ModelAttentionPanel: React.FC<ModelAttentionPanelProps> = ({
           setFetchState({
             key: requestKey,
             status: "error",
-            errorMessage: err instanceof Error ? err.message : "Failed to generate model attention map.",
+            errorMessage: err instanceof Error ? err.message : "Could not make the highlight map. Please try again.",
           });
         }
       });
@@ -334,10 +334,10 @@ export const ModelAttentionPanel: React.FC<ModelAttentionPanelProps> = ({
           </div>
           <div>
             <h3 id="model-attention-heading" className="card-heading-text">
-              Model attention
+              Where the tool looked
             </h3>
             <p className="attention-attribution">
-              Heatmap from ConvNeXt-Tiny, one of three ensemble members (40% of the vote)
+              Highlight map from the main helper model (40% of the vote, 1 of 3 models)
             </p>
           </div>
         </div>
@@ -345,17 +345,17 @@ export const ModelAttentionPanel: React.FC<ModelAttentionPanelProps> = ({
         {status === "ready" && showLungFocus && lf && lf.score !== null && (
           <div className="attention-lung-badge-wrap">
             <div className="attention-lung-badge">
-              <span className="attention-lung-badge-label">Approx. lung focus:</span>
+              <span className="attention-lung-badge-label">Rough share inside lungs:</span>
               <strong className="attention-lung-badge-val">
                 {(lf.score * 100).toFixed(1)}%
               </strong>
               <span className="attention-lung-baseline">
-                (area {(lf.lung_area_fraction * 100).toFixed(1)}%)
+                (lung area {(lf.lung_area_fraction * 100).toFixed(1)}%)
               </span>
               <button
                 type="button"
                 className="attention-info-btn"
-                aria-label="About approximate lung-focus score"
+                aria-label="Learn what rough share inside lungs means"
                 aria-expanded={tooltipOpen}
                 onClick={() => setTooltipOpen((o) => !o)}
                 onBlur={() => setTooltipOpen(false)}
@@ -367,8 +367,8 @@ export const ModelAttentionPanel: React.FC<ModelAttentionPanelProps> = ({
             </div>
             {tooltipOpen && (
               <div role="tooltip" className="attention-tooltip">
-                Uses an <strong>approximate</strong> classical threshold mask inside the body contour (not a segmentation model).
-                Baseline lung area is {(lf.lung_area_fraction * 100).toFixed(1)}% of the body. Focus near baseline means attention is no more lung-concentrated than chance.
+                This is a <strong>rough guess</strong> of where the lungs are inside the chest outline.
+                The lungs cover about {(lf.lung_area_fraction * 100).toFixed(1)}% of the body area. If the share is close to that number, the map is spread around and not focused on the lungs.
               </div>
             )}
           </div>
@@ -376,12 +376,12 @@ export const ModelAttentionPanel: React.FC<ModelAttentionPanelProps> = ({
       </div>
 
       {/* Controls Toolbar */}
-      <div className="attention-controls-bar" role="region" aria-label="Model attention controls">
-        <div className="attention-control-group" role="group" aria-label="View mode">
+      <div className="attention-controls-bar" role="region" aria-label="Highlight map controls">
+        <div className="attention-control-group" role="group" aria-label="View choice">
           {(
             [
               ["original", "Original"],
-              ["overlay", "Heatmap overlay"],
+              ["overlay", "Colored map"],
               ["side-by-side", "Side by side"],
             ] as Array<[ExplainViewMode, string]>
           ).map(([mode, label]) => (
@@ -399,31 +399,31 @@ export const ModelAttentionPanel: React.FC<ModelAttentionPanelProps> = ({
 
         <label className="attention-control-field">
           <span className="attention-field-label">
-            Target
+            Show spots for
           </span>
           <select
             className="attention-select"
             value={effectiveTarget}
-            aria-label="Explanation target class"
+            aria-label="Which result to highlight"
             onChange={(e) => setTarget(e.target.value)}
           >
-            <option value="auto">Evidence for predicted result</option>
-            <option value="malignant">Malignancy evidence</option>
+            <option value="auto">The tool&apos;s top match</option>
+            <option value="malignant">Signs of cancer</option>
             {isMalignant && (
               <>
-                <option value="subtype:Adenocarcinoma">Subtype: Adenocarcinoma</option>
-                <option value="subtype:Large Cell Carcinoma">Subtype: Large Cell Carcinoma</option>
-                <option value="subtype:Squamous Cell Carcinoma">Subtype: Squamous Cell Carcinoma</option>
+                <option value="subtype:Adenocarcinoma">Type: Adenocarcinoma</option>
+                <option value="subtype:Large Cell Carcinoma">Type: Large Cell Carcinoma</option>
+                <option value="subtype:Squamous Cell Carcinoma">Type: Squamous Cell Carcinoma</option>
               </>
             )}
           </select>
         </label>
 
-        <div className="attention-control-group" role="group" aria-label="Color palette">
+        <div className="attention-control-group" role="group" aria-label="Color style">
           {(
             [
-              ["turbo", "Turbo"],
-              ["grayscale", "Grayscale"],
+              ["turbo", "Color"],
+              ["grayscale", "Black & white"],
             ] as Array<[ExplainPalette, string]>
           ).map(([pal, label]) => (
             <button
@@ -440,7 +440,7 @@ export const ModelAttentionPanel: React.FC<ModelAttentionPanelProps> = ({
 
         <label className="attention-opacity-field">
           <span className="attention-field-label">
-            Opacity <strong className="attention-opacity-val">{opacity}%</strong>
+            Strength <strong className="attention-opacity-val">{opacity}%</strong>
           </span>
           <input
             type="range"
@@ -448,7 +448,7 @@ export const ModelAttentionPanel: React.FC<ModelAttentionPanelProps> = ({
             max={100}
             step={1}
             value={opacity}
-            aria-label="Heatmap overlay opacity"
+            aria-label="How strongly to show the colored map"
             className="attention-slider"
             onChange={(e) => setOpacity(Number(e.target.value))}
           />
@@ -461,16 +461,16 @@ export const ModelAttentionPanel: React.FC<ModelAttentionPanelProps> = ({
           aria-controls="attention-advanced-panel"
           onClick={() => setAdvancedOpen((o) => !o)}
         >
-          <span>Advanced</span>
+          <span>Technical details</span>
           <ChevronIcon open={advancedOpen} />
         </button>
       </div>
 
       {advancedOpen && (
-        <div id="attention-advanced-panel" className="attention-advanced-drawer">
+        <div id="attention-advanced-panel" data-technical-details className="attention-advanced-drawer">
           <div className="attention-advanced-row">
-            <span className="attention-field-label">CAM Method:</span>
-            <div className="attention-control-group" role="group" aria-label="CAM attribution method">
+            <span className="attention-field-label">Map method (ConvNeXt-Tiny):</span>
+            <div className="attention-control-group" role="group" aria-label="Map method">
               {(
                 [
                   ["gradcam", "Grad-CAM (stage 4, 9×9)"],
@@ -493,12 +493,12 @@ export const ModelAttentionPanel: React.FC<ModelAttentionPanelProps> = ({
           {explainResult && (
             <div className="attention-meta-grid">
               <span><strong>Target head:</strong> {explainResult.target.head} ({explainResult.target.class})</span>
-              <span><strong>ConvNeXt prob:</strong> {(explainResult.target.probability * 100).toFixed(1)}%</span>
+              <span><strong>ConvNeXt score:</strong> {(explainResult.target.probability * 100).toFixed(1)}%</span>
               <span><strong>Raw peak:</strong> {explainResult.raw_peak.toFixed(4)}</span>
-              <span><strong>Latency:</strong> {explainResult.latency_ms} ms</span>
+              <span><strong>Time:</strong> {explainResult.latency_ms} ms</span>
               <span>
                 <strong>Mask quality:</strong> {explainResult.lung_focus.quality}
-                {explainResult.lung_focus.quality === "low" ? " (focus score hidden)" : ""}
+                {explainResult.lung_focus.quality === "low" ? " (share hidden)" : ""}
               </span>
             </div>
           )}
@@ -508,38 +508,38 @@ export const ModelAttentionPanel: React.FC<ModelAttentionPanelProps> = ({
       {/* Main Content Stage */}
       <div className="attention-body">
         {status === "loading" && (
-          <div className="attention-skeleton" role="status" aria-live="polite" aria-label="Generating model attention heatmap">
+          <div className="attention-skeleton" role="status" aria-live="polite" aria-label="Making the highlight map">
             <div className="attention-skeleton-box" />
-            <span className="attention-skeleton-text">Computing ConvNeXt-Tiny attention map...</span>
+            <span className="attention-skeleton-text">Drawing highlight map...</span>
           </div>
         )}
 
         {status === "unavailable" && (
           <div className="attention-status-box" role="status">
-            <p className="attention-status-title">Model attention not available</p>
+            <p className="attention-status-title">Highlight map not available</p>
             <p className="attention-status-desc">
-              {errorMessage || "The active inference backend does not provide /api/explain."}
+              {errorMessage || "The scan service does not offer highlight maps right now."}
             </p>
             <button
               type="button"
               className="attention-retry-btn"
               onClick={() => setRetryToken((t) => t + 1)}
             >
-              Check again
+              Try again
             </button>
           </div>
         )}
 
         {status === "error" && (
           <div className="attention-status-box is-error" role="alert">
-            <p className="attention-status-title">Could not generate heatmap</p>
+            <p className="attention-status-title">Could not make highlight map</p>
             <p className="attention-status-desc">{errorMessage}</p>
             <button
               type="button"
               className="attention-retry-btn"
               onClick={() => setRetryToken((t) => t + 1)}
             >
-              Retry
+              Try again
             </button>
           </div>
         )}
@@ -553,7 +553,7 @@ export const ModelAttentionPanel: React.FC<ModelAttentionPanelProps> = ({
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={activeScan.dataUrl}
-                      alt={`Original CT scan: ${activeScan.name}`}
+                      alt={`Original chest CT scan: ${activeScan.name}`}
                       className="attention-media"
                     />
                   </div>
@@ -568,7 +568,7 @@ export const ModelAttentionPanel: React.FC<ModelAttentionPanelProps> = ({
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
                         src={explainResult.overlay_png_b64}
-                        alt={`ConvNeXt-Tiny ${explainResult.method} attention overlay`}
+                        alt="Colored highlight map placed over the chest CT scan"
                         className="attention-media"
                       />
                     ) : (
@@ -576,13 +576,12 @@ export const ModelAttentionPanel: React.FC<ModelAttentionPanelProps> = ({
                         ref={canvasRef}
                         className="attention-media"
                         role="img"
-                        aria-label={`ConvNeXt-Tiny ${explainResult.method} attention overlay for ${explainResult.target.class}`}
+                        aria-label={`Colored highlight map showing spots that mattered most for ${explainResult.target.class}`}
                       />
                     )}
                   </div>
                   <figcaption className="attention-caption">
-                    {explainResult.method === "layercam" ? "LayerCAM" : "Grad-CAM"} overlay &bull;{" "}
-                    {explainResult.target.class} ({(explainResult.target.probability * 100).toFixed(1)}% ConvNeXt-Tiny)
+                    Highlight map &bull; {explainResult.target.class} ({(explainResult.target.probability * 100).toFixed(1)}% main model score)
                   </figcaption>
                 </figure>
               )}
@@ -595,7 +594,7 @@ export const ModelAttentionPanel: React.FC<ModelAttentionPanelProps> = ({
                 aria-hidden="true"
               />
               <span className="attention-legend-label">
-                lower to higher model attention (relative within this scan)
+                less to more important to the main model (within this scan only)
               </span>
             </div>
           </>
@@ -604,7 +603,7 @@ export const ModelAttentionPanel: React.FC<ModelAttentionPanelProps> = ({
 
       {/* Mandatory Honest Disclaimer */}
       <p className="attention-disclaimer">
-        Not a lesion segmentation and not diagnostic evidence. It shows where this model&apos;s score is most sensitive. Research use only.
+        This map does not outline a tumor and is not medical proof. It only shows which parts of this scan changed the main model&apos;s score most. For research only.
       </p>
     </section>
   );

@@ -15,7 +15,7 @@
   <b>An end-to-end medical deep learning platform featuring scanner-invariant CT preprocessing, a 2-tier Out-of-Distribution (OOD) modality gatekeeper, and a multi-task Vision Transformer + ConvNet ensemble for axial chest CT analysis.</b>
 </p>
 
-[What's New in V2](#whats-new-in-v2) · [Architecture](#system-architecture) · [Diagnostic Classes](#diagnostic-categories) · [Benchmarks](#clinical-benchmarks) · [Confidence & Triage](#confidence-triage) · [Explainability](#explainability-grad-cam) · [Benign Check](#benign-nodule-check) · [Studio UI Updates](#studio-ui-updates) · [Quickstart](#quickstart) · [Repository Structure](#repository-structure)
+[What's New in V2](#whats-new-in-v2) · [Architecture](#system-architecture) · [Benchmarks](#clinical-benchmarks) · [Confidence & Triage](#confidence-triage) · [Explainability](#explainability-grad-cam) · [Benign Check](#benign-nodule-check) · [Multi-Slice & DICOM](#multi-slice-dicom) · [PDF Report](#pdf-report-export) · [Plain-Language UI](#plain-language-ui) · [Deployment](#public-deployment) · [Quickstart](#quickstart) · [Repository Structure](#repository-structure)
 
 ---
 
@@ -55,8 +55,9 @@ An audit of the original single-source `mohamedhanyyy/chest-ctscan-images` datas
 | :--- | :--- |
 | **Frontend Clinical Studio** | Next.js 16 (Turbopack), React 19, TypeScript 5, CSS Glassmorphism UI |
 | **Deep Learning (V2)** | PyTorch (CUDA AMP fp16 / CPU), Hugging Face `transformers` (`ConvNeXt-Tiny`, `Swin-Tiny`, `DINOv2-Small`) |
-| **Medical Imaging & Eval** | OpenCV (CLAHE, morphological body masking), Pillow, NumPy, SciPy, scikit-learn |
-| **Backend API** | Python 3.10+, HTTP/REST server (`backend/api_server.py`, port `8001`), auto-logging `[Gatekeeper 422]` diagnostics |
+| **Medical Imaging & Eval** | OpenCV (CLAHE, morphological body masking), Pillow, NumPy, SciPy, scikit-learn, `pydicom` (in-memory HU windowing & PHI stripping), Matplotlib |
+| **Client PDF & UI** | `pdf-lib` (lazy client-side formal A4 PDF export), plain-language glossary & copy checker |
+| **Backend API** | Python 3.10+, hardened `ThreadingHTTPServer` (`backend/api_server.py`, port `8001`; `7860` in Docker), CORS allowlist, rate limiter, bounded concurrency |
 
 ---
 
@@ -111,18 +112,32 @@ At inference, the ensemble fuses weighted probabilities (`40% ConvNeXt-Tiny + 40
 
 <a id="clinical-benchmarks"></a>
 
-## 📊 Honest Zero-Leakage Benchmarks (Before vs. After)
+## 📊 Honest Zero-Leakage Benchmarks (With Cluster-Aware 95% Ranges)
 
-All V2 test scores are evaluated strictly on **held-out scan groups (`chest_ct`) and held-out patients (`IQ-OTH/NCCD`)** with zero overlap against training/validation:
+All V2 test scores are evaluated strictly on **held-out scan groups (`chest_ct`) and held-out patients (`IQ-OTH/NCCD`)** with zero overlap against training/validation. Because slices from the same patient or scan series are correlated, headline ranges resample whole **patients** or **scan groups** (`10,000` stratified bootstrap draws). **Every benchmark below is flagged `Small test`** (`< 30` independent units or `< 10` in the smaller class).
 
-| Benchmark | Legacy TF Ensemble | **V2 Tri-Ensemble (`40/40/20`)** |
-| :--- | :---: | :---: |
-| **`IQ-OTH/NCCD` unseen patients (`Normal` vs `Malignant`)** | `64.2%` *(52.5% N / 70.0% M)* | **`100.0%`** *(Sens `100%`, Spec `100%`, AUC `1.000`)* |
-| **`chest_ct` unseen groups (`Normal` vs `Cancer`)** | `97.8%` *(45 non-leaked imgs)* | **`98.5%`** |
-| **Combined cross-hospital binary (`Normal` vs `Malignant`)** | — | **`99.34%`** *(AUC `1.000`)* |
-| **`chest_ct` unseen groups (4-class subtype)** | `51.1%` *(23/45 non-leaked)* | **`63.16%`** *(Macro F1 `69.44%`)* |
-| **Model Weights Size** | `~291 MiB` (`.h5` removed) | **`147.9 MiB`** (`.pt` committed in repo) |
-| **Warm Inference Latency (5-view TTA)** | CPU-only | **`~285–373 ms`** on RTX 3050 CUDA |
+> **Not a paired comparison:** Earlier TensorFlow models (removed) were tested on **different scans** (`120` `IQ-OTH` images with unknown patient grouping, and `45` non-leaked `chest_ct` images), so they cannot be re-run on V2's held-out patients. Legacy ranges below are approximate scan-level Wilson intervals.
+
+| Benchmark | Earlier TF Ensemble *(approx., diff. scans)* | **V2 Tri-Ensemble (`40/40/20`)** | **Cluster-Aware 95% Range & Test Size** |
+| :--- | :---: | :---: | :--- |
+| **`IQ-OTH/NCCD` unseen patients (`Normal` vs `Malignant`)** | `64.2%` (`77/120`, `55.2–72.2%`) | **`100.0%`** (`171/171`) | **At least `71.5%`** across `11` patients (`171` slices: `6` N, `5` M) — *Small test* |
+| **`IQ-OTH/NCCD` healthy specificity** | `52.5%` (`21/40`, `37.4–67.1%`) | **`100.0%`** (`74/74`) | **At least `54.0%`** across `6` patients (`74` slices) — *Small test* |
+| **`IQ-OTH/NCCD` malignant sensitivity** | `70.0%` (`56/80`, `59.2–79.0%`) | **`100.0%`** (`97/97`) | **At least `47.8%`** across `5` patients (`97` slices) — *Small test* |
+| **`IQ-OTH/NCCD` ROC AUC** | — | **`1.000`** | Perfect separation on `11` patients (`6` N, `5` M); **interval not reliable** — *Small test* |
+| **`chest_ct` unseen groups (`Normal` vs `Cancer`)** | `97.8%` (`44/45`, `88.4–99.7%`) | **`98.50%`** (`131/133`) | **`95.2%–100.0%`** (`133` slices, `25` scan groups: `3` N, `22` Cancer) — *Small test* |
+| **Combined cross-hospital binary (`Normal` vs `Malignant`)** | — | **`99.34%`** (`302/304`) | **`98.1%–100.0%`** (`304` slices, `36` units: `9` N, `27` M) — *Small test* |
+| **Combined cross-hospital ROC AUC** | — | **`1.000`** | Perfect separation on `36` units (`9` N, `27` M); **interval not reliable** — *Small test* |
+| **`chest_ct` unseen groups (4-class subtype)** | `51.1%` (`23/45`, `37.0–65.1%`) | **`63.16%`** (`84/133`) | **`42.4%–82.0%`** (`133` slices, `25` groups: `13` A, `4` L, `3` N, `5` S) — *Small test* |
+| **`chest_ct` unseen groups (4-class macro F1)** | — | **`69.44%`** | **`39.1%–81.3%`** (`133` slices, `25` scan groups) — *Small test* |
+| **Model Weights Size** | `~291 MiB` (`.h5` removed) | **`147.9 MiB`** (`.pt` committed in repo) | — |
+| **Warm Inference Latency (5-view TTA)** | CPU-only | **`159.1 ms` model median** *(p95 `177.9 ms`)* | `220` warm runs on RTX 3050 (`157.3–160.7 ms` p50; HTTP API incl. gatekeeper was `~285–373 ms`) |
+
+*How to read these ranges:* A 95% range shows where the true score most likely lies within these same two hospitals' scans — **not** a guarantee for new hospitals, scanners, or populations. For zero-error scores, we report the exact unit-level Clopper-Pearson lower bound (`"at least X%"`) instead of `"100% (100–100%)"`. Full methodology, coverage simulation, and forest plot: [`docs/benchmark_intervals_methods.md`](docs/benchmark_intervals_methods.md), [`BENCHMARKS.md`](BENCHMARKS.md), and [`reports/figures/benchmark_forest_plot.png`](reports/figures/benchmark_forest_plot.png).
+
+*Regenerate all cached test predictions, reconciliation checks, intervals, and the forest plot with one command:*
+```bash
+python scripts/compute_benchmark_intervals.py
+```
 
 ### Live End-to-End API Smoke Tests (`http://127.0.0.1:8001`)
 - **`/api/validate` (5/5 PASS):** `normal_lung.png` (`200`, `cos=0.8649`), `hero_ct_scan.png` (`200`, `cos=0.8070`), `case2_rgb_photo.png` (`422 NON_GRAYSCALE_IMAGE`), `case3_chest_xray_rect.png` (`422 INVALID_ASPECT_RATIO`), `case4_brain_mri.png` (`422 OUT_OF_DISTRIBUTION_ANATOMY`).
@@ -179,11 +194,52 @@ After `/api/predict` finishes, the frontend asynchronously calls **`POST /api/ex
 - **Important caveat:** Heatmaps are **not** lesion segmentations and **not** diagnostic evidence; they only reflect relative sensitivity of `ConvNeXt-Tiny` within each scan.
 
 ### API Endpoints
-- `GET  /api/health` — engine status, active backbones, `triage_available`, `triage_config_version`, `triage_state_counts`, `explain_available`, `benign_mode`, and `benign_config_version` flags
+- `GET  /api/health` — readiness & capability flags (`ready`, `device`, `tta_views`, `env`, `triage_available`, `triage_config_version`, `triage_state_counts`, `explain_available`, `benign_mode`, `benign_config_version`, `dicom_supported`, `multi_slice_supported`, `max_series_slices`)
 - `GET  /api/samples` — curated sample CT scan metadata
 - `POST /api/validate` — 2-tier OOD modality gatekeeper (`200` or `422`)
-- `POST /api/predict` — Tri-Ensemble 4-class prediction with 5-view TTA + additive `confidence_triage` (with Decision B2 `BENIGN_PATTERN_CONFLICT` escalation when active) + optional `benign_check` (omitted when `off`; `200` or `422`)
+- `POST /api/predict` — Tri-Ensemble 4-class prediction with 5-view TTA + additive `confidence_triage` (with Decision B2 `BENIGN_PATTERN_CONFLICT` escalation when active) + optional `benign_check` (omitted when `off`; `200`, `422`, `429`, or `503`)
 - `POST /api/explain` — `ConvNeXt-Tiny` Grad-CAM / LayerCAM overlay (`target`, `method`, `predicted_class`; `200`, `422` gatekeeper pass-through, or `500 EXPLAIN_FAILED`)
+- `POST /api/predict_series` — multipart upload for single `.dcm`, multi-slice `.dcm`/`.png`/`.jpg`/`.webp`, or `.zip` archive (max `250` slices, strict in-memory PHI stripping, HU window presets `lung | mediastinum | auto`, rolling 3-slice peak aggregation; `200` or `422 NO_VALID_CT_SLICES`)
+
+---
+
+<a id="multi-slice-dicom"></a>
+
+## 🩻 Multi-Slice & DICOM Series Upload
+
+Upload a single `.dcm` file, multiple `.dcm`/`.png`/`.jpg` axial CT slices, or a `.zip` archive in **`Multi-Slice / DICOM`** mode:
+- **In-memory DICOM safety ([`backend/dicom_utils.py`](backend/dicom_utils.py)):** Extracts Hounsfield Units (`RescaleSlope` / `RescaleIntercept`), handles `MONOCHROME1` inversion, applies CT window presets (`lung: -600/1500`, `mediastinum: 40/400`, `auto`), guards against zip-slip paths, enforces `MAX_SERIES_SLICES = 250`, and **strips all patient/institution/date/UID/private/PN PHI tags** strictly in memory before any logging or API response.
+- **Deterministic anatomical sorting:** `ImagePositionPatient[2]` → `SliceLocation` → `InstanceNumber` → natural filename order.
+- **Patient-level aggregation ([`backend/series_aggregator.py`](backend/series_aggregator.py)):** Contiguous **3-slice rolling peak window (`rolling_3slice_peak_fusion`)** prevents a single noisy outlier slice from triggering a false alarm while still catching multi-slice tumors; conservatively escalates patient-level triage if the peak slice or a high share of slices trigger review/refer.
+- **Interactive UI:** [`SliceSliderViewer`](frontend/src/components/SliceSliderViewer.tsx) (`←`/`→`/`Space`, `5 fps` play/pause cine loop, peak & rejected ticks, Gatekeeper 422 overlay on rejected slices) + [`SliceProbabilityCurve`](frontend/src/components/SliceProbabilityCurve.tsx) (click/drag bidirectional sync, `50%` threshold, optional subtype curves) + **side-by-side** layout with `ModelAttentionPanel` whenever both appear together.
+- *Transfer-syntax caveat:* Uncompressed CT DICOMs work out of the box via `pydicom>=2.4.0`. Compressed JPEG/JPEG2000/JPEG-LS DICOMs return a clear per-slice `DICOM_DECODE_FAILED` notice recommending optional `pylibjpeg` + `pylibjpeg-libjpeg`.
+
+---
+
+<a id="pdf-report-export"></a>
+
+## 📄 Formal White-Page A4 PDF Report Export
+
+[`ReportModal.tsx`](frontend/src/components/ReportModal.tsx) renders matching **UI preview, print preview, and client-side downloaded PDF** (formal white-page A4, ≤ 2 pages, navy accent, grayscale-legible, permanent disclaimers on every page, blank optional reviewer-notes section, optional sanitized 40-char case label, zero prescription/doctor/patient-ID fields) built entirely in the browser via lazily loaded `pdf-lib` (`1.17.1`, MIT). See [`docs/pdf_report.md`](docs/pdf_report.md) and [`docs/DECISIONS_pdf_report.md`](docs/DECISIONS_pdf_report.md).
+
+---
+
+<a id="plain-language-ui"></a>
+
+## 💬 Plain-Language UI & Glossary
+
+User-facing copy across pages, modals, tooltips, and backend messages follows the always-on writing rule in [`.agents/rules/plain-language-ui.md`](.agents/rules/plain-language-ui.md), backed by [`frontend/src/components/GlossaryTooltip.tsx`](frontend/src/components/GlossaryTooltip.tsx), [`frontend/src/content/glossary.ts`](frontend/src/content/glossary.ts), [`docs/plain-language-glossary.md`](docs/plain-language-glossary.md), and the automated copy checker `node scripts/check-copy.mjs`. Safety caveats and numbers are never softened or altered.
+
+---
+
+<a id="public-deployment"></a>
+
+## ☁️ Public Backend Deployment *(Prepared — Not Deployed Yet)*
+
+- **Hardening ([`backend/security.py`](backend/security.py)):** `ThreadingHTTPServer`, strict `ALLOWED_ORIGINS` CORS allowlist, pre-read upload limit (`10 MB`), header-only decompression-bomb guard (`16 MP`), per-IP rate limiting (`429` + `Retry-After`), bounded inference concurrency (`503`), generic error bodies, security headers, `SIGTERM` graceful shutdown, and non-root `UID 1000`.
+- **Portable CPU container:** [`backend/Dockerfile`](backend/Dockerfile) (`python:3.11-slim`, CPU-only PyTorch, baked offline `HF_HOME`, `HF_HUB_OFFLINE=1`), [`backend/requirements-deploy.txt`](backend/requirements-deploy.txt), [`backend/requirements-deploy.lock`](backend/requirements-deploy.lock) (local Windows Python `3.14` snapshot — regenerate inside the Linux Python `3.11` container on deploy day), and [`scripts/assemble_hf_space.py`](scripts/assemble_hf_space.py) (provisional HF Spaces Docker SDK target; `deploy/hf-space/` is gitignored as a generated artifact).
+- **Direct frontend wiring:** When `NEXT_PUBLIC_API_BASE_URL` is set, the browser calls the backend directly (bypassing Vercel's `4.5 MB` serverless body limit checked `2026-12-31` — re-verify before deploying) and shows a calm waking-up banner with backoff + privacy notice. When unset, local `/api/*` proxies are used.
+- **Re-runnable readiness gate:** `python scripts/predeploy_check.py` (reads [`deploy/smoke_routes.json`](deploy/smoke_routes.json)) writes `reports/predeploy_report.md`. See [`docs/deployment.md`](docs/deployment.md) and [`docs/DEPLOY_STEPS.md`](docs/DEPLOY_STEPS.md) (*TO DO LATER*).
 
 ---
 
@@ -191,11 +247,9 @@ After `/api/predict` finishes, the frontend asynchronously calls **`POST /api/ex
 
 ## 🖥️ Diagnostic Studio, Report & Benchmarks Updates
 
-- **3-column Diagnostic Studio layout:** Moved **Probability Distribution** beneath **Upload CT Scan** in the left column, widened the left track (`350px`) with `repeat(4, minmax(0, 1fr))` and concise labels (`Adeno`, `Squamous`, `Large Cell`, `Normal`) to eliminate side clipping, and stretched all 3 columns (`align-items: stretch`) so their bottom edges align.
-- **Integrated diagnostic panels:** Added [`ConfidencePanel`](frontend/src/components/ConfidencePanel.tsx) (level bar, threshold markers, `"Why?"` breakdown, calm non-alarmist refer state), [`BenignCheckPanel`](frontend/src/components/BenignCheckPanel.tsx) (collapsible uncalibrated score bars, conflict banner, `"DEMO - not validated"` ribbon, hidden in `auto → off`), and [`ModelAttentionPanel`](frontend/src/components/ModelAttentionPanel.tsx) (non-blocking async fetch, client-side Turbo/Grayscale colorization, opacity slider `0–100%`, target selector, Advanced `Grad-CAM`/`LayerCAM` toggle, approximate lung-focus badge).
-- **Clinical Report Modal ([`ReportModal.tsx`](frontend/src/components/ReportModal.tsx)):** Now renders Consensus Finding, Multi-Class Probabilities, **Confidence & Triage Assessment**, **Benign Nodule Check (Experimental)** (when active on the API or previewed via the dev-only `BENIGN DEV` bar), and the **Model Attention** overlay thumbnail.
-- **Benchmarks View ([`BenchmarksView.tsx`](frontend/src/components/BenchmarksView.tsx)):** Added **Trust and Reliability** ([`TrustReliabilitySection.tsx`](frontend/src/components/TrustReliabilitySection.tsx)) and **Benign Class Check (Experimental • Single Hospital)** ([`BenignBenchmarksSection.tsx`](frontend/src/components/BenignBenchmarksSection.tsx)) subsections rendered directly from `frontend/src/data/*_public.json` (no hardcoded values).
-- **Branch-merge fixes:** Removed a stray closing brace in `globals.css` after combining feature branches (`3f7ac43`) and mirrored dev-only `BENIGN DEV` preview selections into `ReportModal` (`cbe2597`).
+- **3-column Diagnostic Studio layout:** Probability Distribution / Match Scores sits beneath **Upload CT Scan** in the left column with aligned bottom edges across all 3 columns; **Per-Slice Probability Curve** and **Model attention** automatically render **side by side** whenever both are visible (stacking cleanly on narrow screens).
+- **Integrated diagnostic panels:** [`ConfidencePanel`](frontend/src/components/ConfidencePanel.tsx), [`BenignCheckPanel`](frontend/src/components/BenignCheckPanel.tsx), [`ModelAttentionPanel`](frontend/src/components/ModelAttentionPanel.tsx), [`SliceSliderViewer`](frontend/src/components/SliceSliderViewer.tsx), [`SliceProbabilityCurve`](frontend/src/components/SliceProbabilityCurve.tsx), [`GlossaryTooltip`](frontend/src/components/GlossaryTooltip.tsx), server waking-up banner, and upload privacy notice.
+- **Benchmarks View ([`BenchmarksView.tsx`](frontend/src/components/BenchmarksView.tsx)):** Fully data-driven from [`benchmark_intervals_public.json`](frontend/src/data/benchmark_intervals_public.json) (legacy hardcoded 315-scan cards removed!), displaying cluster-aware 95% dot-and-whisker bars, `Small test` badges, `"at least X%"` bounds for zero-error scores, non-paired legacy disclaimer, expandable **Technical details**, plus [`TrustReliabilitySection`](frontend/src/components/TrustReliabilitySection.tsx) and [`BenignBenchmarksSection`](frontend/src/components/BenignBenchmarksSection.tsx).
 
 ---
 
@@ -205,50 +259,56 @@ After `/api/predict` finishes, the frontend asynchronously calls **`POST /api/ex
 
 ```text
 Tech-Arch-Warriors/
+├── .agents/                           # Repo rules & workflows (incl. plain-language-ui.md)
+├── .github/workflows/backend-ci.yml   # Hardening & container smoke CI workflow
+├── deploy/smoke_routes.json           # Data-driven smoke route manifest
 ├── frontend/                          # Next.js 16 Clinical Diagnostic Studio
-│   ├── src/app/                       # App Router pages & /api/validate, /api/predict, /api/explain proxies
-│   ├── src/components/                # DiagnosticStudio, ConfidencePanel, BenignCheckPanel, ModelAttentionPanel,
-│   │                                  # TrustReliabilitySection, BenignBenchmarksSection, BenchmarksView, ReportModal
-│   ├── src/data/                      # Slim generated JSONs (confidence_triage_public.json, benign_check_public.json)
+│   ├── src/app/                       # App Router pages & /api/{health,validate,predict,explain,predict_series}
+│   ├── src/components/                # DiagnosticStudio, SliceSliderViewer, SliceProbabilityCurve, ConfidencePanel,
+│   │                                  # BenignCheckPanel, ModelAttentionPanel, GlossaryTooltip, BenchmarksView, ReportModal
+│   ├── src/content/                   # glossary.ts, reportCopy.ts
+│   ├── src/data/                      # benchmark_intervals_public.json, confidence_triage_public.json, benign_check_public.json
+│   ├── src/lib/pdf/                   # Pure browser/Node formal A4 PDF builder (pdf-lib)
+│   ├── tests/pdfReport.test.mjs       # Node unit tests for formal PDF report export
 │   └── public/samples/                # Sample axial CT scans
 │
 ├── backend/                           # V2 Inference API Server & Preprocessing
-│   ├── api_server.py                  # REST server (Port 8001): /api/health, /api/validate, /api/predict, /api/explain
+│   ├── api_server.py                  # Hardened ThreadingHTTPServer (Port 8001; 7860 in Docker)
+│   ├── security.py                    # CORS allowlist, rate limiter, concurrency gate, pixel-bomb & path guards
+│   ├── dicom_utils.py                 # In-memory DICOM parsing, PHI stripping, HU windowing & series sorting
+│   ├── series_aggregator.py           # Rolling 3-slice peak fusion & patient triage escalation
 │   ├── benign/                        # Evidence-gated head_iqoth benign nodule check (currently auto -> off)
 │   ├── confidence/                    # Uncertainty signals, calibration & triage rule (v1.0.0, T=1.0)
 │   ├── explain/                       # ConvNeXt-Tiny Grad-CAM / LayerCAM, approx. lung mask & rendering
-│   ├── v2_ensemble.py                 # V2 PyTorch Multi-Task Tri-Ensemble + Frozen DINOv2 Gatekeeper
+│   ├── v2_ensemble.py                 # V2 PyTorch Multi-Task Tri-Ensemble + Frozen DINOv2 Gatekeeper (CPU/CUDA/offline)
 │   ├── ct_preprocess.py               # Scanner-invariant border strip + body mask + 3-channel windowing
-│   ├── validator.py                   # Tier 1 pixel/geometry/blank heuristics & ScanValidationError
-│   ├── models/ensemble_v2/            # Committed V2 weights & calibration/triage/benign artifacts
-│   │   ├── convnext_tiny.pt           # 53.14 MiB (fp16 state dict)
-│   │   ├── swin_tiny.pt               # 52.58 MiB (fp16 state dict)
-│   │   ├── dinov2_small.pt            # 42.16 MiB (fp16 state dict)
-│   │   ├── dinov2_frozen_centroid.npy # 384-dim multi-hospital CT centroid
-│   │   ├── dinov2_frozen_stats.json   # Gatekeeper calibration metadata (thr=0.522)
-│   │   ├── calibration.json           # Optimal ensemble weights & test metrics (untouched)
-│   │   ├── triage_config.json         # Validated triage thresholds (v1.0.0, T=1.0)
-│   │   ├── benign_config.json         # Benign gate outcome (v1.0.0, thr=0.70, resolved=off)
-│   │   └── manifest.json              # Model specs & class metadata
-│   └── requirements.txt               # Backend Python dependencies
+│   ├── validator.py                   # Tier 1 pixel/geometry/blank/pixel-bomb heuristics & ScanValidationError
+│   ├── Dockerfile                     # Portable python:3.11-slim CPU-only container (non-root UID 1000)
+│   ├── requirements-deploy.txt / lock # Pinned CPU deploy deps & local Python 3.14 snapshot
+│   ├── models/ensemble_v2/            # Committed V2 weights (.pt) & calibration/triage/benign configs
+│   └── requirements.txt               # Backend Python dependencies (incl. pydicom>=2.4.0)
 │
-├── scripts/                           # Reproducible V2 Data, Training & Evaluation Scripts
-│   ├── build_splits_and_cache.py      # Leak-free grouped splits + 288x288x3 preprocessing cache
-│   ├── train_multitask_ensemble.py    # RTX 3050 AMP fp16 trainer for ConvNeXt, Swin, and DINOv2
-│   ├── evaluate_and_calibrate_v2.py   # 5-view TTA evaluation & VAL-based calibration
-│   ├── evaluate_gradcam.py            # Deletion, randomization & lung-focus validation
-│   ├── evaluate_confidence_triage.py  # Calibration, signal analysis, cluster-bootstrap & degradation eval
-│   ├── evaluate_benign_check.py       # 3-class head_iqoth eval, 4-part evidence gate & degradation eval
-│   └── smoke_explain_live.py          # Live /api/explain sample smoke test
+├── scripts/                           # Reproducible Data, Training, Evaluation & Verification Scripts
+│   ├── benchmark_intervals/           # Wilson, Clopper-Pearson, cluster bootstrap, coverage sim & forest plot
+│   ├── compute_benchmark_intervals.py # One-command cache, reconciliation, 95% CIs & forest plot generator
+│   ├── assemble_hf_space.py           # Builds gitignored deploy/hf-space/ bundle
+│   ├── predeploy_check.py             # Re-runnable readiness gate -> reports/predeploy_report.md
+│   ├── load_test_deploy.py            # CPU latency & RSS load-test script
+│   ├── check-copy.mjs                 # Plain-language copy & readability checker
+│   ├── check_benchmark_numbers.mjs    # Verifies BenchmarksView.tsx has zero hardcoded benchmark numbers
+│   ├── verify_pdf_samples.py          # Renders & checks formal PDF sample fixtures
+│   └── build_splits_and_cache.py / train_multitask_ensemble.py / evaluate_*.py / smoke_explain_live.py
 │
-├── tests/                             # pytest suites + golden /api/predict regression fixtures
-│   ├── test_gradcam.py                # CAM range, geometry, hook cleanup, 422/200 & golden regression
-│   ├── test_confidence_triage.py      # Signals, rule table, fail-safe unavailable & golden regression
-│   └── test_benign_check.py           # Fusion math, 4-part gate, modes, missing config & golden regression
+├── tests/                             # pytest suites + golden regression fixtures
+│   ├── test_dicom_series.py           # PHI stripping, HU windowing, sorting, zip-slip, aggregator & /api/predict_series
+│   ├── test_benchmark_intervals.py    # Clopper-Pearson, Wilson, degenerate scores, cluster bootstrap & schema
+│   ├── test_deploy_hardening.py       # Security, 413/415/429/503, CORS, offline startup & parity tests
+│   └── test_gradcam.py / test_confidence_triage.py / test_benign_check.py
 │
-├── reports/                           # Executed evaluation JSONs, recon notes & generated figures
-├── BENCHMARKS.md                      # Detailed V2 zero-leakage benchmarks, §6 Reliability & §7 Benign Check
-└── docs/                              # gradcam.md, confidence_triage.md, benign_check.md & DECISIONS_*.md
+├── reports/                           # Executed JSONs, reconciliation, PDF samples, forest plot & anonymized cache
+├── BENCHMARKS.md                      # Zero-leakage benchmarks w/ 95% CIs, §6 Reliability & §7 Benign Check
+└── docs/                              # gradcam, confidence_triage, benign_check, benchmark_intervals_methods,
+                                       # plain-language, pdf_report, deployment, DEPLOY_STEPS & DECISIONS_*.md
 ```
 
 *(Note: `Lung-cancer-model-train/` retains the original legacy training scripts for historical reference, while all legacy `.h5` weights and Xception centroid files have been removed.)*
@@ -297,10 +357,22 @@ python -u scripts/train_multitask_ensemble.py
 python -u scripts/evaluate_and_calibrate_v2.py
 ```
 
-### 5. Running Test Suites & Re-running Evaluation Reports (Optional)
+### 5. Running Test Suites & Quality Checks (Optional)
 
 ```bash
-python -m pytest -v tests/test_gradcam.py tests/test_confidence_triage.py tests/test_benign_check.py
+# Python regression, DICOM/multi-slice, interval & deploy hardening tests
+python -m pytest -v tests/test_dicom_series.py tests/test_benchmark_intervals.py tests/test_gradcam.py tests/test_confidence_triage.py tests/test_benign_check.py tests/test_deploy_hardening.py
+
+# Regenerate benchmark confidence intervals & forest plot
+python scripts/compute_benchmark_intervals.py
+
+# Frontend PDF tests, copy check & hardcoded-number guard
+node --test frontend/tests/pdfReport.test.mjs
+node scripts/check-copy.mjs
+node scripts/check_benchmark_numbers.mjs
+
+# Re-runnable pre-deployment readiness gate
+python scripts/predeploy_check.py
 ```
 
 *(Optionally set `BENIGN_CHECK_MODE=demo` before starting `backend/api_server.py` to force the unvalidated benign nodule check panel on for UI inspection only; default is `auto`, which resolves to `off`.)*

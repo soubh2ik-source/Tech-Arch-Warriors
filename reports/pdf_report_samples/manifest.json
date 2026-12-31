@@ -1,0 +1,266 @@
+{
+  "paletteHex": {
+    "white": "#FFFFFF",
+    "text": "#111111",
+    "navy": "#1F3A5F",
+    "headerShade": "#F3F4F6",
+    "muted": "#6B7280"
+  },
+  "bannedTerms": [
+    "safe",
+    "clear",
+    "guarantee",
+    "guaranteed",
+    "harmless",
+    "cancer-free",
+    "healthy for sure",
+    "diagnosis is",
+    "zero missed",
+    "chance",
+    "Rx",
+    "authorised",
+    "authorized",
+    "certified",
+    "approved",
+    "verified",
+    "validated",
+    "signed",
+    "prescription",
+    "medical report",
+    "radiology report",
+    "official"
+  ],
+  "footerDisclaimer": "Automated research output. Not a medical diagnosis, prescription or clinical report. It must be reviewed by a qualified doctor or radiologist.",
+  "reviewerFixedText": "This area is blank. The tool does not review or approve its own results. A qualified person may add notes here.",
+  "fixtures": [
+    {
+      "name": "01_confident_normal",
+      "pdfPath": "D:\\Competition\\Synohack\\Tech-Arch-Warriors\\reports\\pdf_report_samples\\01_confident_normal.pdf",
+      "sizeBytes": 124174,
+      "buildMs": 327,
+      "expect": [
+        "PA-20261231-A101",
+        "AUTOMATED LUNG CT ANALYSIS REPORT",
+        "1. Scan details",
+        "2. Result summary",
+        "3. Model scores",
+        "4. Confidence and reliability",
+        "5. Important information",
+        "6. Tool details",
+        "7. Reviewer notes (blank)",
+        "Figure 1.",
+        "92.80%",
+        "95.9%",
+        "This area is blank. The tool does not review or approve its own results. A qualified person may add notes here."
+      ],
+      "forbid": [
+        "SECRET_PATIENT_SMITH_CT.png"
+      ],
+      "caseLabelNotInMeta": "Sample Normal 01",
+      "originalFilenameForbidden": "SECRET_PATIENT_SMITH_CT.png",
+      "expectBlankReviewerNotes": true
+    },
+    {
+      "name": "02_malignant_with_heatmap",
+      "pdfPath": "D:\\Competition\\Synohack\\Tech-Arch-Warriors\\reports\\pdf_report_samples\\02_malignant_with_heatmap.pdf",
+      "sizeBytes": 366643,
+      "buildMs": 656,
+      "expect": [
+        "PA-20261231-B202",
+        "5. Model attention heatmap",
+        "Figure 1.",
+        "Figure 2.",
+        "72.34%",
+        "95.9%",
+        "67.3%",
+        "does not mark a tumor",
+        "8. Reviewer notes (blank)"
+      ],
+      "forbid": [
+        "SECRET_PATIENT_SMITH_CT.png"
+      ],
+      "caseLabelNotInMeta": "Sample Adeno 02",
+      "originalFilenameForbidden": "SECRET_PATIENT_SMITH_CT.png",
+      "expectBlankReviewerNotes": true
+    },
+    {
+      "name": "03_review_recommended",
+      "pdfPath": "D:\\Competition\\Synohack\\Tech-Arch-Warriors\\reports\\pdf_report_samples\\03_review_recommended.pdf",
+      "sizeBytes": 138949,
+      "buildMs": 457,
+      "expect": [
+        "PA-20261231-C303",
+        "REVIEW RECOMMENDED",
+        "42.30%",
+        "75.9%",
+        "One of the three models leaned"
+      ],
+      "forbid": [
+        "SECRET_PATIENT_SMITH_CT.png"
+      ],
+      "caseLabelNotInMeta": null,
+      "originalFilenameForbidden": "SECRET_PATIENT_SMITH_CT.png",
+      "expectBlankReviewerNotes": true
+    },
+    {
+      "name": "04_refer_to_radiologist",
+      "pdfPath": "D:\\Competition\\Synohack\\Tech-Arch-Warriors\\reports\\pdf_report_samples\\04_refer_to_radiologist.pdf",
+      "sizeBytes": 142957,
+      "buildMs": 419,
+      "expect": [
+        "PA-20261231-D404",
+        "INCONCLUSIVE - REFER TO A RADIOLOGIST",
+        "Leading model guess",
+        "34.10%",
+        "56.2%"
+      ],
+      "forbid": [
+        "SECRET_PATIENT_SMITH_CT.png"
+      ],
+      "caseLabelNotInMeta": null,
+      "originalFilenameForbidden": "SECRET_PATIENT_SMITH_CT.png",
+      "expectBlankReviewerNotes": true
+    },
+    {
+      "name": "05_benign_demo_conflict",
+      "pdfPath": "D:\\Competition\\Synohack\\Tech-Arch-Warriors\\reports\\pdf_report_samples\\05_benign_demo_conflict.pdf",
+      "sizeBytes": 367537,
+      "buildMs": 1346,
+      "expect": [
+        "PA-20261231-E505",
+        "6. Benign nodule check, experimental",
+        "7. Important information",
+        "8. Tool details",
+        "9. Reviewer notes (blank)",
+        "DEMO NOTICE - EXPERIMENTAL PREVIEW ONLY",
+        "78.2%",
+        "THE TWO CHECKS DISAGREE",
+        "Tested on 3 benign patients (22 slices)",
+        "does not rule out cancer"
+      ],
+      "forbid": [
+        "SECRET_PATIENT_SMITH_CT.png"
+      ],
+      "caseLabelNotInMeta": null,
+      "originalFilenameForbidden": "SECRET_PATIENT_SMITH_CT.png",
+      "expectBlankReviewerNotes": true
+    },
+    {
+      "name": "06_missing_optional_data",
+      "pdfPath": "D:\\Competition\\Synohack\\Tech-Arch-Warriors\\reports\\pdf_report_samples\\06_missing_optional_data.pdf",
+      "sizeBytes": 38132,
+      "buildMs": 27,
+      "expect": [
+        "PA-20261231-F606",
+        "1. Scan details",
+        "2. Result summary",
+        "3. Model scores",
+        "4. Important information",
+        "5. Tool details",
+        "6. Reviewer notes (blank)",
+        "92.80%",
+        "Scan image could not be embedded"
+      ],
+      "forbid": [
+        "SECRET_PATIENT_SMITH_CT.png"
+      ],
+      "caseLabelNotInMeta": null,
+      "originalFilenameForbidden": "SECRET_PATIENT_SMITH_CT.png",
+      "expectBlankReviewerNotes": true
+    },
+    {
+      "name": "07_long_case_label_and_many_reasons",
+      "pdfPath": "D:\\Competition\\Synohack\\Tech-Arch-Warriors\\reports\\pdf_report_samples\\07_long_case_label_and_many_reasons.pdf",
+      "sizeBytes": 367677,
+      "buildMs": 1222,
+      "expect": [
+        "PA-20261231-A707",
+        "50.20%",
+        "LONG_LABEL_1234567890_ABCDEFGHIJKLMNOPQR"
+      ],
+      "forbid": [
+        "EXTRA_IGNORED",
+        "SECRET_PATIENT_SMITH_CT.png"
+      ],
+      "caseLabelNotInMeta": "LONG_LABEL_1234567890_ABCDEFGHIJKLMNOPQRST_EXTRA_IGNORED\u0007\n",
+      "originalFilenameForbidden": "SECRET_PATIENT_SMITH_CT.png",
+      "expectBlankReviewerNotes": true
+    },
+    {
+      "name": "08_special_characters",
+      "pdfPath": "D:\\Competition\\Synohack\\Tech-Arch-Warriors\\reports\\pdf_report_samples\\08_special_characters.pdf",
+      "sizeBytes": 124172,
+      "buildMs": 98,
+      "expect": [
+        "PA-20261231-B808",
+        "92.80%",
+        "92.0%"
+      ],
+      "forbid": [
+        "SECRET_PATIENT_SMITH_CT.png"
+      ],
+      "caseLabelNotInMeta": "Café — “Slide” #8 😀",
+      "originalFilenameForbidden": "SECRET_PATIENT_SMITH_CT.png",
+      "expectBlankReviewerNotes": true
+    },
+    {
+      "name": "09_very_large_image_resized",
+      "pdfPath": "D:\\Competition\\Synohack\\Tech-Arch-Warriors\\reports\\pdf_report_samples\\09_very_large_image_resized.pdf",
+      "sizeBytes": 90568,
+      "buildMs": 28,
+      "expect": [
+        "PA-20261231-C909",
+        "3000 x 2400 pixels",
+        "Image resized for this report",
+        "97.0%"
+      ],
+      "forbid": [
+        "SECRET_PATIENT_SMITH_CT.png"
+      ],
+      "caseLabelNotInMeta": null,
+      "originalFilenameForbidden": "SECRET_PATIENT_SMITH_CT.png",
+      "expectBlankReviewerNotes": true
+    },
+    {
+      "name": "10_very_small_image",
+      "pdfPath": "D:\\Competition\\Synohack\\Tech-Arch-Warriors\\reports\\pdf_report_samples\\10_very_small_image.pdf",
+      "sizeBytes": 39227,
+      "buildMs": 31,
+      "expect": [
+        "PA-20261231-D010",
+        "64 x 64 pixels",
+        "95.0%"
+      ],
+      "forbid": [
+        "SECRET_PATIENT_SMITH_CT.png"
+      ],
+      "caseLabelNotInMeta": null,
+      "originalFilenameForbidden": "SECRET_PATIENT_SMITH_CT.png",
+      "expectBlankReviewerNotes": true
+    },
+    {
+      "name": "11_no_reviewer_notes",
+      "pdfPath": "D:\\Competition\\Synohack\\Tech-Arch-Warriors\\reports\\pdf_report_samples\\11_no_reviewer_notes.pdf",
+      "sizeBytes": 366420,
+      "buildMs": 238,
+      "expect": [
+        "PA-20261231-E011",
+        "1. Scan details",
+        "2. Result summary",
+        "3. Model scores",
+        "4. Confidence and reliability",
+        "5. Model attention heatmap",
+        "6. Important information",
+        "7. Tool details"
+      ],
+      "forbid": [
+        "Reviewer notes",
+        "This area is blank. The tool does not review or approve its own results. A qualified person may add notes here.",
+        "SECRET_PATIENT_SMITH_CT.png"
+      ],
+      "caseLabelNotInMeta": null,
+      "originalFilenameForbidden": "SECRET_PATIENT_SMITH_CT.png",
+      "expectBlankReviewerNotes": false
+    }
+  ]
+}

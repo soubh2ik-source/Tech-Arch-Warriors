@@ -235,13 +235,13 @@ def evaluate_benign_check(
     n_ben_pts = int(ev.get("benign_patients_validated", 0))
     n_ben_slices = int(ev.get("benign_slices_validated", 0))
     notes = [
-        "Experimental auxiliary check from head_iqoth; outputs are uncalibrated scores, not probability of benign.",
-        "A benign-looking pattern does not rule out cancer. Benign nodules still need clinical follow-up. Radiologist review is required.",
+        "Trial spot check: these are rough scores from 0 to 100, not the chance a spot is non-cancerous.",
+        "Even if a spot looks non-cancerous, it does not rule out cancer. A doctor must still check and follow up.",
     ]
     if mode == "demo":
-        notes.insert(0, "DEMO MODE — evidence gate not passed; shown strictly for demonstration and not clinically validated.")
+        notes.insert(0, "DEMO MODE — not tested enough for real use.")
     if agreement == "conflict":
-        notes.append("The two checks disagree. Treat this scan as inconclusive and refer to a radiologist.")
+        notes.append("The two checks disagree. Treat this result as unclear and ask a chest scan doctor.")
 
     return {
         "scores": {

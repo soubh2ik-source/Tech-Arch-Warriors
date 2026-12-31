@@ -52,9 +52,9 @@ function ChevronIcon({ open }: { open: boolean }) {
 }
 
 const MEMBER_LABELS: Record<string, string> = {
-  convnext_tiny: "ConvNeXt-Tiny (40%)",
-  swin_tiny: "Swin-Tiny (40%)",
-  dinov2_small: "DINOv2-Small (20%)",
+  convnext_tiny: "Main model (ConvNeXt-Tiny, 40%)",
+  swin_tiny: "Second model (Swin-Tiny, 40%)",
+  dinov2_small: "Third model (DINOv2-Small, 20%)",
 };
 
 function capLevel(level: string | null | undefined): string {
@@ -82,7 +82,7 @@ export const ConfidencePanel: React.FC<ConfidencePanelProps> = ({
   if (!triage || triage.triage_state === "unavailable" || !triage.detection || !triage.signals) {
     return (
       <div className="conf-unavailable-note" role="status">
-        <span>Confidence unavailable</span>
+        <span>Sureness check not available</span>
         {triage?.reasons?.[0]?.text ? (
           <span className="conf-unavailable-sub"> &mdash; {triage.reasons[0].text}</span>
         ) : null}
@@ -103,25 +103,25 @@ export const ConfidencePanel: React.FC<ConfidencePanelProps> = ({
       ? {
           cls: "is-confident",
           icon: <CheckCircleIcon size={16} />,
-          title: "High model confidence",
-          body: "This is not a clearance; radiologist confirmation is always required.",
+          title: "Strong tool score",
+          body: "This is not a clean bill of health. A doctor must always check the scan.",
         }
       : state === "review_recommended"
         ? {
             cls: "is-review",
             icon: <AlertTriangleIcon size={16} />,
-            title: "Review recommended",
-            body: "Uncertainty signals suggest secondary clinician review before acting on this output.",
+            title: "Please have a doctor review",
+            body: "Some checks showed mixed signs. Ask a chest scan doctor to look at this scan.",
           }
         : {
             cls: "is-refer",
             icon: <StethoscopeReferIcon size={16} />,
-            title: "Inconclusive — refer to radiologist",
-            body: "Model uncertainty exceeded automated triage limits. Do not rely on the leading label alone.",
+            title: "Unclear — ask a chest scan doctor",
+            body: "The tool was not sure enough about this scan. Do not rely on its guess alone.",
           };
 
   return (
-    <div className="conf-panel-wrap" aria-label="Confidence and triage assessment">
+    <div className="conf-panel-wrap" aria-label="How sure the tool is and next step">
       {/* State Banner (Icon + Text, never color alone) */}
       <div className={`conf-banner ${bannerConfig.cls}`} role={state === "refer_to_radiologist" ? "alert" : "status"}>
         <div className="conf-banner-head">
@@ -134,11 +134,11 @@ export const ConfidencePanel: React.FC<ConfidencePanelProps> = ({
           <div className="conf-refer-hypothesis">
             {leadingClass && (
               <p className="conf-leading-note">
-                Leading hypothesis (low certainty): <strong>{leadingClass}</strong>
+                Closest guess (low certainty): <strong>{leadingClass}</strong>
               </p>
             )}
             {top3.length > 0 && (
-              <ul className="conf-top3-list" aria-label="Top 3 candidate probabilities">
+              <ul className="conf-top3-list" aria-label="Top 3 match scores">
                 {top3.slice(0, 3).map((item) => (
                   <li key={item.class} className="conf-top3-row">
                     <span>{item.class}</span>
@@ -151,18 +151,18 @@ export const ConfidencePanel: React.FC<ConfidencePanelProps> = ({
         )}
       </div>
 
-      {/* Calibrated Detection Confidence Meter */}
+      {/* Detection Confidence Meter */}
       <div className="conf-meter-card">
         <div className="conf-meter-row">
           <span className="conf-meter-label">
-            Detection confidence ({detection.label})
+            How sure (cancer vs normal)
           </span>
           <span className={`conf-level-pill level-${detection.level}`}>
             {capLevel(detection.level)} &bull; {confPct.toFixed(1)}%
           </span>
         </div>
 
-        <div className="conf-bar-track" role="img" aria-label={`Calibrated detection confidence ${confPct.toFixed(1)} percent; referral marker at ${referMarker.toFixed(0)} percent, high marker at ${highMarker.toFixed(0)} percent`}>
+        <div className="conf-bar-track" role="img" aria-label={`Tool sureness ${confPct.toFixed(1)} percent; doctor check mark at ${referMarker.toFixed(0)} percent, strong score mark at ${highMarker.toFixed(0)} percent`}>
           <div
             className={`conf-bar-fill level-${detection.level}`}
             style={{ width: `${confPct}%` }}
@@ -170,42 +170,42 @@ export const ConfidencePanel: React.FC<ConfidencePanelProps> = ({
           <span
             className="conf-bar-marker is-refer-m"
             style={{ left: `${referMarker}%` }}
-            title={`Referral threshold: ${referMarker.toFixed(0)}%`}
+            title={`Ask a doctor below ${referMarker.toFixed(0)}%`}
           />
           <span
             className="conf-bar-marker is-high-m"
             style={{ left: `${highMarker}%` }}
-            title={`High-confidence threshold: ${highMarker.toFixed(0)}%`}
+            title={`Strong score at or above ${highMarker.toFixed(0)}%`}
           />
         </div>
         <div className="conf-bar-legend">
-          <span>Refer &lt; {referMarker.toFixed(0)}%</span>
-          <span>High &ge; {highMarker.toFixed(0)}%</span>
+          <span>Ask doctor &lt; {referMarker.toFixed(0)}%</span>
+          <span>Strong &ge; {highMarker.toFixed(0)}%</span>
         </div>
 
         {state === "confident" && typeof heldOutConfidentAccPct === "number" && (
           <p className="conf-empirical-note">
-            On held-out scans, binary results at the confident tier were correct {heldOutConfidentAccPct.toFixed(1)}% of the time.
+            In past tests on unseen scans, results at this level were right {heldOutConfidentAccPct.toFixed(1)}% of the time.
           </p>
         )}
 
-        {/* Separate Subtype Confidence Line (Malignant only) */}
+        {/* Separate Cancer Type Sureness Line */}
         {subtype?.applicable && (
           <div className="conf-subtype-row">
-            <span className="conf-meter-label">Subtype confidence</span>
+            <span className="conf-meter-label">Cancer type sureness</span>
             <span className={`conf-level-pill level-${subtype.level || "low"}`}>
               {capLevel(subtype.level)}
               {subtype.top1_probability !== null ? ` • ${(subtype.top1_probability * 100).toFixed(1)}%` : ""}
             </span>
             {subtype.level !== "high" && (
               <p className="conf-subtype-warn">
-                Cancer subtype probabilities are close; treat the specific subtype label as uncertain.
+                The scores for each cancer type are close. Treat the exact cancer type as uncertain.
               </p>
             )}
             {subtype.level === "high" && typeof heldOutSubtypeHighAccPct === "number" && (
               <p className="conf-empirical-note">
-                Held-out high-confidence subtypes were correct {heldOutSubtypeHighAccPct.toFixed(1)}%
-                {heldOutSubtypeHighN ? ` (n=${heldOutSubtypeHighN})` : ""}.
+                In past tests, strong cancer-type scores were right {heldOutSubtypeHighAccPct.toFixed(1)}% of the time
+                {heldOutSubtypeHighN ? ` (${heldOutSubtypeHighN} scans)` : ""}.
               </p>
             )}
           </div>
@@ -229,22 +229,28 @@ export const ConfidencePanel: React.FC<ConfidencePanelProps> = ({
               <span className="conf-why-heading">Reasons</span>
               {reasons.length === 0 ? (
                 <p className="conf-why-empty">
-                  All active uncertainty checks passed with agreement across ensemble members and augmented views.
+                  All three helper models and all five image copies agreed on this result.
                 </p>
               ) : (
                 <ul className="conf-reasons-list">
                   {reasons.map((r) => (
-                    <li key={r.code}>
-                      <code className="conf-reason-code">{r.code}</code> {r.text}
-                    </li>
+                    <li key={r.code}>{r.text}</li>
                   ))}
                 </ul>
               )}
             </div>
 
             <div className="conf-why-section">
-              <span className="conf-why-heading">Ensemble member P(Malignant)</span>
-              <div className="conf-member-grid">
+              <p className="conf-why-meta">
+                Models agreeing: <strong>{signals.members_agree} of {signals.members_total}</strong>
+                {" "}&bull;{" "}
+                Slightly changed copies agreeing: <strong>{signals.tta_views_agree} of {signals.tta_views_total}</strong>
+              </p>
+            </div>
+
+            <details data-technical-details className="tech-details-box">
+              <summary>Technical details</summary>
+              <div className="conf-member-grid" style={{ marginTop: 6 }}>
                 {Object.entries(signals.member_p_malignant).map(([tag, pm]) => (
                   <div key={tag} className="conf-member-row">
                     <span>{MEMBER_LABELS[tag] || tag}</span>
@@ -254,14 +260,10 @@ export const ConfidencePanel: React.FC<ConfidencePanelProps> = ({
                   </div>
                 ))}
               </div>
-              <p className="conf-why-meta">
-                Member agreement: <strong>{signals.members_agree}/{signals.members_total}</strong>
+              <p className="conf-why-meta" style={{ marginTop: 6 }}>
+                5-view TTA P(Malignant) spread (std): <span className="conf-mono">{signals.tta_p_mal_std.toFixed(3)}</span>
                 {" "}&bull;{" "}
-                5-view TTA agreement: <strong>{signals.tta_views_agree}/{signals.tta_views_total}</strong>
-                {" "}(std <span className="conf-mono">{signals.tta_p_mal_std.toFixed(3)}</span>)
-              </p>
-              <p className="conf-why-meta">
-                Gatekeeper CT similarity:{" "}
+                CT similarity (cosine):{" "}
                 <strong className="conf-mono">
                   {signals.gatekeeper_cosine !== null ? signals.gatekeeper_cosine.toFixed(3) : "n/a"}
                 </strong>
@@ -271,7 +273,12 @@ export const ConfidencePanel: React.FC<ConfidencePanelProps> = ({
                   ? ` (margin +${signals.gatekeeper_margin.toFixed(3)})`
                   : ""}
               </p>
-            </div>
+              {reasons.length > 0 && (
+                <p className="conf-why-meta" style={{ marginTop: 4 }}>
+                  Codes: {reasons.map((r) => r.code).join(", ")}
+                </p>
+              )}
+            </details>
           </div>
         )}
       </div>

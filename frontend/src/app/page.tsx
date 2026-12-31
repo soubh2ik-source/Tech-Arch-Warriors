@@ -8,13 +8,14 @@ import { ReportModal } from "@/components/ReportModal";
 import DarkVeil from "@/components/DarkVeil/DarkVeil";
 import WarpText from "@/components/WarpText";
 import GlassSurface from "@/components/GlassSurface/GlassSurface";
-import { PredictionResult, ActiveScan, ExplainResult, BenignCheckPayload } from "@/types/medical";
+import { PredictionResult, ActiveScan, ExplainResult, BenignCheckPayload, SeriesPredictionResponse } from "@/types/medical";
 
 export default function Home() {
   // Start with no active scan — DiagnosticStudio will show pre-upload state
   const [activeScan, setActiveScan] = useState<ActiveScan | null>(null);
   const [result, setResult] = useState<PredictionResult | null>(null);
   const [explainResult, setExplainResult] = useState<ExplainResult | null>(null);
+  const [seriesResult, setSeriesResult] = useState<SeriesPredictionResponse | null>(null);
   const [devBenignOverride, setDevBenignOverride] = useState<BenignCheckPayload | null | undefined>(undefined);
   const [reportOpen, setReportOpen] = useState(false);
 
@@ -36,6 +37,7 @@ export default function Home() {
             setActiveScan={setActiveScan}
             explainResult={explainResult}
             setExplainResult={setExplainResult}
+            onSeriesResultChange={setSeriesResult}
             onDevBenignChange={setDevBenignOverride}
           />
         </div>
@@ -78,13 +80,13 @@ export default function Home() {
                   backgroundOpacity={0}
                 >
                   <span className="hero-category-dot" />
-                  <span className="hero-category-text">315 INDEPENDENT HOLDOUT PATIENTS</span>
+                  <span className="hero-category-text">HELD-OUT TEST RESULTS WITH 95% RANGES</span>
                 </GlassSurface>
               </div>
 
-              <h2 className="sr-only">Validation Benchmarks & Holdout Results</h2>
+              <h2 className="sr-only">Past Test Results</h2>
               <WarpText
-                text="Validation Benchmarks & Holdout Results"
+                text="Past Test Results"
                 align="left"
                 warpStrength={0}
                 warpScale={2}
@@ -119,11 +121,12 @@ export default function Home() {
         result={result} 
         scan={activeScan}
         explainResult={explainResult}
+        seriesResult={seriesResult}
         benignCheckOverride={process.env.NODE_ENV !== "production" ? devBenignOverride : undefined}
         user={{
           name: "Dr. S. Mukherjee, MD",
-          role: "Chief of Thoracic Radiology & Oncology",
-          department: "Pulmonary Diagnostic Center",
+          role: "Lead Chest Scan Doctor",
+          department: "Lung Care Center",
           licenseId: "RAD-8820-ONC",
           badgeNumber: "HACK-2026-V1",
           isLoggedIn: true

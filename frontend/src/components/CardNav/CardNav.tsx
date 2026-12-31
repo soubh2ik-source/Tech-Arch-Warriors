@@ -96,29 +96,29 @@ const ARROW_IN = 'card-nav__arrow-icon card-nav__arrow-icon--in';
 
 const DEFAULT_ITEMS: CardNavItem[] = [
   {
-    label: 'Overview & Platform',
+    label: 'Overview',
     href: '/#overview',
-    description: 'AI-assisted clinical diagnostic workstation for thoracic oncology.',
+    description: 'See how this tool checks chest CT scans for lung cancer.',
     links: [
-      { label: 'Clinical Overview', href: '/#overview' }
+      { label: 'Start here', href: '/#overview' }
     ]
   },
   {
-    label: 'Diagnostic Studio',
+    label: 'Check a Scan',
     href: '/#analysis',
-    description: 'Real-time chest CT inference across 4 histopathological categories.',
+    description: 'Upload a chest CT image and view the result for four lung patterns.',
     links: [
-      { label: 'Upload & Classify Scan', href: '/#analysis' },
-      { label: 'Generate Clinical Report', href: '/#analysis' }
+      { label: 'Upload and check scan', href: '/#analysis' },
+      { label: 'View summary report', href: '/#analysis' }
     ]
   },
   {
-    label: 'Holdout Benchmarks',
+    label: 'Past Test Results',
     href: '/#benchmarks',
-    description: 'Validation on 315 unseen holdout patients with 99.62% cancer sensitivity.',
+    description: 'See how the tool did on 315 unseen scans, including 99.62% of cancers found.',
     links: [
-      { label: 'Holdout Performance Metrics', href: '/#benchmarks' },
-      { label: 'Confusion Matrix & ROC', href: '/#confusion-matrix' }
+      { label: 'Test results summary', href: '/#benchmarks' },
+      { label: 'Where it got right or wrong', href: '/#confusion-matrix' }
     ]
   }
 ];
@@ -148,7 +148,7 @@ export const CardNav: React.FC<CardNavProps> = ({
   onOpenChange,
   linkComponent: LinkComponent = 'a',
   onLinkClick,
-  ariaLabel = 'Main Navigation',
+  ariaLabel = 'Main menu',
   className = '',
   style
 }) => {

@@ -1,0 +1,42 @@
+{
+  "description": "Route smoke tests executed by scripts/predeploy_check.py (and container smoke checks). Add new routes (for example /api/explain) here without editing test code.",
+  "routes": [
+    {
+      "name": "health_ready",
+      "method": "GET",
+      "path": "/api/health",
+      "expect_status": 200,
+      "expect_json_keys": ["status", "ready", "device", "version", "uptime_s"],
+      "expect_equals": {
+        "ready": true
+      }
+    },
+    {
+      "name": "validate_sample_normal",
+      "method": "POST",
+      "path": "/api/validate",
+      "body": {
+        "sample_id": "sample_normal"
+      },
+      "expect_status": 200,
+      "expect_json_keys": ["valid", "telemetry"],
+      "expect_equals": {
+        "valid": true
+      }
+    },
+    {
+      "name": "predict_sample_adeno",
+      "method": "POST",
+      "path": "/api/predict",
+      "body": {
+        "sample_id": "sample_adeno"
+      },
+      "expect_status": 200,
+      "expect_json_keys": ["prediction", "confidence", "probabilities", "backbones", "source"],
+      "expect_equals": {
+        "prediction": "Adenocarcinoma",
+        "source": "python_backend"
+      }
+    }
+  ]
+}

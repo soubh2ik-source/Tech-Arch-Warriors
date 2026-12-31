@@ -12,6 +12,7 @@ import {
   ChevronDownIcon,
   ProbabilityBarsIcon
 } from "@/components/Icons";
+import { checkBackendHealth } from "@/lib/inferenceClient";
 import { ClinicianUser } from "@/types/medical";
 
 interface HeaderProps {
@@ -30,12 +31,9 @@ export const Header: React.FC<HeaderProps> = ({
     let isMounted = true;
     async function checkHealth() {
       try {
-        const res = await fetch("/api/health");
-        if (res.ok && isMounted) {
-          const data = await res.json();
-          setIsPythonOnline(Boolean(data.python_backend));
-        } else if (isMounted) {
-          setIsPythonOnline(false);
+        const health = await checkBackendHealth();
+        if (isMounted) {
+          setIsPythonOnline(health.online && health.ready);
         }
       } catch {
         if (isMounted) setIsPythonOnline(false);
@@ -58,16 +56,15 @@ export const Header: React.FC<HeaderProps> = ({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img 
               src="/logo.png" 
-              alt="PulmoVision AI Logo" 
+              alt="PulmoAI Logo" 
               className="brand-logo-img"
             />
           </div>
           <div className="brand-info">
             <span className="brand-name">
-              PulmoVision AI
-              <span className="brand-version">v1.0</span>
+              PulmoAI
             </span>
-            <span className="brand-sub">Thoracic Oncology Workstation</span>
+            <span className="brand-sub">Chest CT Lung Check</span>
           </div>
         </Link>
 
@@ -85,7 +82,7 @@ export const Header: React.FC<HeaderProps> = ({
             className={`nav-tab-link ${pathname === "/analysis" ? "active" : ""}`}
           >
             <ActivityIcon size={16} />
-            <span>Analysis</span>
+            <span>Check a Scan</span>
           </Link>
 
           <Link 
@@ -93,7 +90,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="nav-tab-link"
           >
             <ProbabilityBarsIcon size={16} />
-            <span>Benchmarks</span>
+            <span>Test Results</span>
           </Link>
         </nav>
       </div>
@@ -101,16 +98,16 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="header-right">
         <div 
           className={`system-status-indicator ${isPythonOnline ? "online" : ""}`}
-          title={isPythonOnline ? "Tri-Ensemble Python DL Backend (Port 8001) Connected" : "Local Python Backend Offline - Edge Engine Active"}
+          title={isPythonOnline ? "Main scan-checking service is connected" : "Main scan service is offline — backup checker is on"}
         >
           {isPythonOnline ? <CheckIcon size={14} /> : <ActivityIcon size={14} />}
-          <span>{isPythonOnline ? "LOCAL GPU/API CONNECTED" : "EDGE ENGINE READY"}</span>
+          <span>{isPythonOnline ? "SCAN SERVICE READY" : "BACKUP MODE"}</span>
         </div>
 
         <button 
           className="clinician-profile-btn" 
           onClick={onOpenAuth}
-          title="Clinician Profile & Session Management"
+          title="Open doctor profile"
         >
           <div className="avatar-initials">SM</div>
           <div className="clinician-text">

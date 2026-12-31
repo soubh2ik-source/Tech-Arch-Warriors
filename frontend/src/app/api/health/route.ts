@@ -25,7 +25,7 @@ export async function GET() {
 
   return NextResponse.json({
     status: "offline",
-    system: "PulmoVision AI Next.js Edge Fallback Engine",
+    system: "PulmoAI Backup Checker",
     version: "1.0.0",
     model_loaded: false,
     benchmark_accuracy: "90.16%",

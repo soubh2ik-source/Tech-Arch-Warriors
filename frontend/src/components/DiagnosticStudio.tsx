@@ -26,13 +26,27 @@ import {
   ValidationResult,
   ConfidenceTriagePayload,
   ExplainResult,
-  BenignCheckPayload
+  BenignCheckPayload,
+  DicomWindowPreset,
+  SeriesPredictionResponse,
+  SeriesSliceResult
 } from "@/types/medical";
 import { SAMPLE_SCANS, CLINICAL_PROFILES } from "@/lib/constants";
-import { requestPrediction, validateScan, ModalityValidationError } from "@/lib/inferenceClient";
+import {
+  requestPrediction,
+  validateScan,
+  checkBackendHealth,
+  ModalityValidationError,
+  ApiRequestError,
+  requestSeriesPrediction,
+  SeriesValidationError
+} from "@/lib/inferenceClient";
 import { ConfidencePanel } from "@/components/ConfidencePanel";
 import { ModelAttentionPanel } from "@/components/ModelAttentionPanel";
 import { BenignCheckPanel } from "@/components/BenignCheckPanel";
+import { GlossaryTooltip } from "@/components/GlossaryTooltip";
+import { SliceSliderViewer } from "@/components/SliceSliderViewer";
+import { SliceProbabilityCurve } from "@/components/SliceProbabilityCurve";
 import triagePublicData from "@/data/confidence_triage_public.json";
 
 const DEV_FIXTURES: Record<"confident" | "review_recommended" | "refer_to_radiologist", ConfidenceTriagePayload> = {
@@ -52,8 +66,8 @@ const DEV_FIXTURES: Record<"confident" | "review_recommended" | "refer_to_radiol
     signals: { member_p_malignant: { convnext_tiny: 0.95, swin_tiny: 0.92, dinov2_small: 0.81 }, member_calls: { convnext_tiny: "Malignant", swin_tiny: "Malignant", dinov2_small: "Malignant" }, members_agree: 3, members_total: 3, disagreeing_members: 0, member_p_malignant_std: 0.06, tta_p_mal_std: 0.045, tta_views_agree: 5, tta_views_total: 5, margin_to_threshold: 0.41, head_p_normal: { head_binary: 0.09, head_iqoth: 0.12, head_subtype: 0.08 }, head_conflict_spread: 0.04, head_conflict: false, gatekeeper_cosine: 0.78, gatekeeper_threshold: 0.522, gatekeeper_margin: 0.258 },
     triage_state: "review_recommended",
     reasons: [
-      { code: "NEAR_DECISION_BOUNDARY", text: "Calibrated malignant confidence (91.0%) is between the referral and high-confidence thresholds." },
-      { code: "SUBTYPE_UNCERTAIN", text: "Leading subtype probability is 52.0%; treat subtype label cautiously." },
+      { code: "NEAR_DECISION_BOUNDARY", text: "The cancer score (91.0%) sits between the doctor-review line and the high-confidence line." },
+      { code: "SUBTYPE_UNCERTAIN", text: "The top cancer type score is 52.0%. Treat the exact cancer type with care." },
     ],
     config_version: triagePublicData.config_version,
   },
@@ -64,10 +78,10 @@ const DEV_FIXTURES: Record<"confident" | "review_recommended" | "refer_to_radiol
     signals: { member_p_malignant: { convnext_tiny: 0.79, swin_tiny: 0.64, dinov2_small: 0.24 }, member_calls: { convnext_tiny: "Malignant", swin_tiny: "Malignant", dinov2_small: "Normal" }, members_agree: 2, members_total: 3, disagreeing_members: 1, member_p_malignant_std: 0.23, tta_p_mal_std: 0.095, tta_views_agree: 4, tta_views_total: 5, margin_to_threshold: 0.12, head_p_normal: { head_binary: 0.38, head_iqoth: 0.55, head_subtype: 0.41 }, head_conflict_spread: 0.17, head_conflict: false, gatekeeper_cosine: 0.63, gatekeeper_threshold: 0.522, gatekeeper_margin: 0.108 },
     triage_state: "refer_to_radiologist",
     reasons: [
-      { code: "LOW_CONFIDENCE", text: "Calibrated malignant confidence (62.0%) is below the referral cutoff." },
-      { code: "MODEL_DISAGREEMENT", text: "1 of 3 ensemble members disagreed with the Malignant call." },
-      { code: "TTA_INSTABILITY", text: "4 of 5 augmented views agreed with the final call (P(Malignant) std 0.095)." },
-      { code: "NEAR_OOD_BOUNDARY", text: "CT similarity margin above the gatekeeper cutoff is narrow (+0.108 above 0.522)." },
+      { code: "LOW_CONFIDENCE", text: "The cancer score (62.0%) is below the line for an automatic result." },
+      { code: "MODEL_DISAGREEMENT", text: "1 of the 3 helper models gave a different answer." },
+      { code: "TTA_INSTABILITY", text: "Only 4 of 5 slightly changed copies gave the same answer." },
+      { code: "NEAR_OOD_BOUNDARY", text: "This image is only a little like a usual chest CT scan." },
     ],
     config_version: triagePublicData.config_version,
   },
@@ -144,8 +158,8 @@ function runClientPreFlightCheck(file: File): Promise<{ valid: boolean; error?: 
         valid: false,
         error: {
           code: "CORRUPT_FILE",
-          title: "Unsupported Image Format",
-          message: "Please upload an axial CT slice in PNG, JPEG, or DICOM-exported format.",
+          title: "File type not supported",
+          message: "Please upload a chest CT image saved as a PNG, JPG, or JPEG file.",
           telemetry: { format: file.type || file.name.split('.').pop() }
         }
       });
@@ -162,8 +176,8 @@ function runClientPreFlightCheck(file: File): Promise<{ valid: boolean; error?: 
           valid: false,
           error: {
             code: "CORRUPT_FILE",
-            title: "Corrupt Image Data",
-            message: "Unable to parse image dimensions from uploaded file.",
+            title: "Could not read image",
+            message: "This file could not be opened as an image. Please try another PNG or JPG file.",
             telemetry: { width: w, height: h }
           }
         });
@@ -176,8 +190,8 @@ function runClientPreFlightCheck(file: File): Promise<{ valid: boolean; error?: 
           valid: false,
           error: {
             code: "INVALID_ASPECT_RATIO",
-            title: "Invalid Aspect Ratio Geometry",
-            message: `Axial cross-sectional thoracic CT slices require aspect ratio 0.75 - 1.35. Received ${ratio.toFixed(2)}.`,
+            title: "Image shape looks wrong",
+            message: `This image is too wide or too tall for a chest CT scan (shape ${ratio.toFixed(2)}; expected 0.75 to 1.35). Please upload a square-ish chest CT image.`,
             telemetry: { aspect_ratio: Number(ratio.toFixed(3)), width: w, height: h }
           }
         });
@@ -214,8 +228,8 @@ function runClientPreFlightCheck(file: File): Promise<{ valid: boolean; error?: 
             valid: false,
             error: {
               code: "NON_GRAYSCALE_IMAGE",
-              title: "Non-Monochromatic Image Detected",
-              message: "Clinical thoracic CT slices must be monochromatic radiograph scans. Color chroma variance detected.",
+              title: "Color image uploaded",
+              message: "This image is in color. Chest CT scans are black and white. Please upload a black-and-white chest CT scan.",
               telemetry: { chroma_variance: Number(meanChromaStd.toFixed(2)), threshold: 6.5 }
             }
           });
@@ -233,8 +247,8 @@ function runClientPreFlightCheck(file: File): Promise<{ valid: boolean; error?: 
         valid: false,
         error: {
           code: "CORRUPT_FILE",
-          title: "Corrupt Image Data",
-          message: "Failed to decode uploaded image data.",
+          title: "Could not read image",
+          message: "This file appears damaged or unreadable. Please upload a different PNG or JPG chest CT image.",
           telemetry: {}
         }
       });
@@ -252,6 +266,7 @@ interface DiagnosticStudioProps {
   setActiveScan: (scan: ActiveScan | null) => void;
   explainResult: ExplainResult | null;
   setExplainResult: (val: ExplainResult | null) => void;
+  onSeriesResultChange?: (val: SeriesPredictionResponse | null) => void;
   onDevBenignChange?: (val: BenignCheckPayload | null | undefined) => void;
 }
 
@@ -273,9 +288,9 @@ const CLINICAL_BENCHMARK_PREVIEWS: Record<string, DefaultClinicalView> = {
   sample_adeno: {
     className: "Adenocarcinoma",
     isMalignant: true,
-    statusBadge: "Malignant",
-    description: "Findings are most consistent with adenocarcinoma (lung cancer).",
-    sliceText: "Slice 42 / 120",
+    statusBadge: "Looks like cancer",
+    description: "Looks most like adenocarcinoma. This lung cancer often grows near the outer edge.",
+    sliceText: "Picture 42 of 120",
     probabilities: {
       adeno: 86.2,
       squamous: 7.1,
@@ -286,9 +301,9 @@ const CLINICAL_BENCHMARK_PREVIEWS: Record<string, DefaultClinicalView> = {
   sample_squamous: {
     className: "Squamous Cell",
     isMalignant: true,
-    statusBadge: "Malignant",
-    description: "Findings are most consistent with squamous cell carcinoma (lung cancer).",
-    sliceText: "Slice 38 / 120",
+    statusBadge: "Looks like cancer",
+    description: "Looks most like squamous cell carcinoma, a lung cancer often near the main airways.",
+    sliceText: "Picture 38 of 120",
     probabilities: {
       adeno: 5.2,
       squamous: 91.4,
@@ -299,9 +314,9 @@ const CLINICAL_BENCHMARK_PREVIEWS: Record<string, DefaultClinicalView> = {
   sample_large: {
     className: "Large Cell",
     isMalignant: true,
-    statusBadge: "Malignant",
-    description: "Findings are most consistent with large cell carcinoma (undifferentiated aggressive NSCLC).",
-    sliceText: "Slice 54 / 120",
+    statusBadge: "Looks like cancer",
+    description: "Looks most like large cell carcinoma, a fast-growing type of lung cancer.",
+    sliceText: "Picture 54 of 120",
     probabilities: {
       adeno: 6.1,
       squamous: 5.4,
@@ -312,9 +327,9 @@ const CLINICAL_BENCHMARK_PREVIEWS: Record<string, DefaultClinicalView> = {
   sample_normal: {
     className: "Normal (Healthy)",
     isMalignant: false,
-    statusBadge: "Normal",
-    description: "Findings are consistent with clear bilateral lung parenchyma, zero malignant lesions detected.",
-    sliceText: "Slice 42 / 120",
+    statusBadge: "No cancer pattern seen",
+    description: "No signs of lung cancer were seen in this picture. A doctor should still check it.",
+    sliceText: "Picture 42 of 120",
     probabilities: {
       adeno: 0.2,
       squamous: 0.4,
@@ -340,8 +355,18 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
   setActiveScan,
   explainResult,
   setExplainResult,
+  onSeriesResultChange,
   onDevBenignChange
 }) => {
+  const [uploadMode, setUploadMode] = useState<"single" | "series">("single");
+  const [windowPreset, setWindowPreset] = useState<DicomWindowPreset>("lung");
+  const [seriesResult, setSeriesResult] = useState<SeriesPredictionResponse | null>(null);
+  const [activeSliceIdx, setActiveSliceIdx] = useState<number>(0);
+  const [seriesError, setSeriesError] = useState<string | null>(null);
+  const [seriesTriageView, setSeriesTriageView] = useState<"patient" | "slice">("patient");
+  const [serverStatus, setServerStatus] = useState<"checking" | "ready" | "waking" | "unreachable">("checking");
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
+  const [healthRetryNonce, setHealthRetryNonce] = useState(0);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [hasUploaded, setHasUploaded] = useState(false);
   const [panelsVisible, setPanelsVisible] = useState(false);
@@ -364,6 +389,42 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Silently check backend readiness on load; show calm waking-up banner with backoff if asleep.
+  useEffect(() => {
+    let cancelled = false;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    const delaysMs = [2000, 4000, 8000, 12000, 15000, 15000, 15000];
+    let attempt = 0;
+
+    const ping = async () => {
+      try {
+        const health = await checkBackendHealth();
+        if (cancelled) return;
+        if (health.online && health.ready) {
+          setServerStatus("ready");
+          return;
+        }
+      } catch {
+        // Server unreachable or still waking up.
+      }
+      if (cancelled) return;
+      if (attempt < delaysMs.length) {
+        setServerStatus("waking");
+        const wait = delaysMs[attempt];
+        attempt += 1;
+        timerId = setTimeout(ping, wait);
+      } else {
+        setServerStatus("unreachable");
+      }
+    };
+
+    ping();
+    return () => {
+      cancelled = true;
+      if (timerId) clearTimeout(timerId);
+    };
+  }, [healthRetryNonce]);
+
   // Initialize prediction result for initial scan if not set
   useEffect(() => {
     if (!result && activeScan?.sampleId && CLINICAL_BENCHMARK_PREVIEWS[activeScan.sampleId]) {
@@ -384,31 +445,31 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
             preview.className === "Large Cell" ? "Large Cell Carcinoma" : "Normal (Healthy Lung)"],
         backbones: {
           xception: {
-            name: "Xception",
+            name: "Model 3 (Xception)",
             ensemble_weight: 0.10,
             top_class: "Adenocarcinoma",
             confidence: 0.84,
-            role: "High-frequency spatial gradient analysis"
+            role: "Checks fine spot edges"
           },
           efficientnet: {
-            name: "EfficientNetV2-S",
+            name: "Model 2 (EfficientNetV2-S)",
             ensemble_weight: 0.30,
             top_class: "Adenocarcinoma",
             confidence: 0.89,
-            role: "Progressive multi-scale feature extraction"
+            role: "Checks spots of different sizes"
           },
           densenet: {
-            name: "DenseNet121 + CLAHE",
+            name: "Model 1 (DenseNet121)",
             ensemble_weight: 0.60,
             top_class: "Adenocarcinoma",
             confidence: 0.94,
-            role: "Low-level radiographic soft-tissue density preservation"
+            role: "Checks faint gray tissue details"
           }
         },
         consensus: {
-          algorithm: "Soft Weighted Consensus",
-          weights: "Xception (10%) + EffNet (30%) + DenseNet (60%)",
-          tta_applied: "5-View Test-Time Augmentation",
+          algorithm: "Three models voting together",
+          weights: "10% + 30% + 60%",
+          tta_applied: "Checked 5 slightly changed copies",
           benchmark_accuracy: "90.16%",
           cancer_sensitivity: "99.62%"
         },
@@ -477,31 +538,31 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
         profile: CLINICAL_PROFILES[mappedClass],
         backbones: {
           xception: {
-            name: "Xception",
+            name: "Model 3 (Xception)",
             ensemble_weight: 0.10,
             top_class: mappedClass,
             confidence: 0.88,
-            role: "Spatial micro-spiculation feature map"
+            role: "Checks fine spot edges"
           },
           efficientnet: {
-            name: "EfficientNetV2-S",
+            name: "Model 2 (EfficientNetV2-S)",
             ensemble_weight: 0.30,
             top_class: mappedClass,
             confidence: 0.91,
-            role: "Multi-scale receptive field analysis"
+            role: "Checks spots of different sizes"
           },
           densenet: {
-            name: "DenseNet121 + CLAHE",
+            name: "Model 1 (DenseNet121)",
             ensemble_weight: 0.60,
             top_class: mappedClass,
             confidence: 0.95,
-            role: "Dense feature reuse & contrast preservation"
+            role: "Checks faint gray tissue details"
           }
         },
         consensus: {
-          algorithm: "Soft Weighted Consensus",
-          weights: "Xception (10%) + EffNet (30%) + DenseNet (60%)",
-          tta_applied: "5-View Test-Time Augmentation",
+          algorithm: "Three models voting together",
+          weights: "10% + 30% + 60%",
+          tta_applied: "Checked 5 slightly changed copies",
           benchmark_accuracy: "90.16%",
           cancer_sensitivity: "99.62%"
         },
@@ -636,10 +697,10 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
         meta: {
           id: `upload_${Date.now()}`,
           title: fileEntry.name.replace(/\.[^/.]+$/, ""),
-          category: "Thoracic Axial Radiograph",
+          category: "Uploaded chest CT scan",
           patientId: `CASE-${Math.floor(1000 + Math.random() * 9000)}`,
           path: dataUrl,
-          histology: "Custom Ingested CT Slice - Tri-Ensemble Evaluation",
+          histology: "Uploaded chest CT picture",
           verifiedGroundTruth: "Normal (Healthy Lung)" as any
         }
       };
@@ -678,31 +739,126 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     reader.readAsDataURL(fileEntry.file);
   };
 
+  const handleAttachSeries = async () => {
+    const filesToSend = pendingFiles.map((item) => item.file).filter((f): f is File => Boolean(f));
+    if (filesToSend.length === 0 || isAnalyzing || serverStatus === "waking" || serverStatus === "unreachable") return;
+
+    setPendingFiles([]);
+    setSeriesError(null);
+    setAnalysisError(null);
+    setValidationError(null);
+    setExplainResult(null);
+    setResult(null);
+    setSeriesResult(null);
+    onSeriesResultChange?.(null);
+    setHasUploaded(true);
+    setTimeout(() => setPanelsVisible(true), 60);
+    setIsAnalyzing(true);
+    setValidationState("ANALYZING");
+
+    try {
+      const resp = await requestSeriesPrediction(filesToSend, { windowPreset, includeThumbnails: true });
+      setSeriesResult(resp);
+      onSeriesResultChange?.(resp);
+      const peakPos = resp.slices.findIndex((s) => s.slice_index === resp.patient_result.peak_slice_index);
+      const initialIdx = peakPos >= 0 ? peakPos : 0;
+      setActiveSliceIdx(initialIdx);
+      setSeriesTriageView("patient");
+
+      const pr = resp.patient_result;
+      const peakSlice = resp.slices[initialIdx];
+      const mappedResult: PredictionResult = {
+        prediction: pr.predicted_class,
+        confidence: pr.confidence,
+        probabilities: pr.probabilities,
+        profile: peakSlice?.profile || CLINICAL_PROFILES[pr.predicted_class],
+        backbones: peakSlice?.backbones || {
+          xception: { name: "DINOv2-Small", ensemble_weight: 0.2, top_class: pr.predicted_class, confidence: pr.confidence, role: "Cross-scanner representation" },
+          efficientnet: { name: "Swin-Tiny", ensemble_weight: 0.4, top_class: pr.predicted_class, confidence: pr.confidence, role: "Global thoracic context" },
+          densenet: { name: "ConvNeXt-Tiny", ensemble_weight: 0.4, top_class: pr.predicted_class, confidence: pr.confidence, role: "Fine parenchymal texture" },
+        },
+        consensus: {
+          algorithm: `Multi-Slice Series (${pr.aggregation_method})`,
+          weights: "40% ConvNeXt-Tiny + 40% Swin-Tiny + 20% DINOv2-Small",
+          tta_applied: "5-View TTA per valid slice",
+          benchmark_accuracy: "See Benchmarks tab",
+          cancer_sensitivity: "See Benchmarks tab",
+        },
+        metadata: {
+          original_dimensions: peakSlice?.safe_meta?.columns && peakSlice?.safe_meta?.rows ? `${peakSlice.safe_meta.columns} x ${peakSlice.safe_meta.rows}` : "Series",
+          analyzed_resolution: "288x288 / 224x224 px",
+          processing_latency_ms: pr.processing_latency_ms || 0,
+          timestamp: pr.timestamp || new Date().toISOString(),
+        },
+        source: "python_backend",
+        confidence_triage: pr.triage_summary,
+      };
+      setResult(mappedResult);
+      if (peakSlice?.thumbnail_b64) {
+        setActiveScan({
+          name: `${resp.series_id} (Slice ${initialIdx + 1}/${resp.slices.length})`,
+          dataUrl: peakSlice.thumbnail_b64,
+          isSample: false,
+          sampleId: null,
+          meta: null,
+        });
+      }
+      setValidationState("COMPLETE");
+    } catch (err: unknown) {
+      if (err instanceof SeriesValidationError) {
+        setSeriesError(err.responsePayload.error?.message || "No valid chest CT slices were found in these files.");
+        setValidationState("REJECTED");
+        setValidationError(err.responsePayload.error || { code: "NO_VALID_CT_SLICES", title: "No valid slices", message: err.message, telemetry: {} });
+      } else {
+        setSeriesError(err instanceof Error ? err.message : "Could not process this series. Please try again.");
+        setValidationState("IDLE");
+      }
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
   const handleAttach = () => {
     if (pendingFiles.length === 0 || isAnalyzing) return;
+    if (uploadMode === "series") {
+      handleAttachSeries();
+      return;
+    }
     const fileToAttach = pendingFiles[0];
+    setSeriesResult(null);
+    onSeriesResultChange?.(null);
+    setSeriesError(null);
+    setAnalysisError(null);
     // Immediately clear from pending list so the card disappears on click
-    setPendingFiles((prev) => prev.filter((item) => item.id !== fileToAttach.id));
+    setPendingFiles((prev) => prev.filter((item) => item.id !== fileEntryIdFallback(fileToAttach.id)));
     attachFile(fileToAttach);
   };
 
+  const fileEntryIdFallback = (id: string) => id;
+
   const handleAnalyze = async () => {
-    if (!activeScan || isAnalyzing || validationState === "REJECTED") return;
+    if (!activeScan || isAnalyzing || validationState === "REJECTED" || serverStatus === "waking" || serverStatus === "unreachable") return;
     setIsAnalyzing(true);
+    setAnalysisError(null);
     setValidationState("ANALYZING");
     setExplainResult(null);
     try {
       const res = await requestPrediction(activeScan.dataUrl, activeScan.isSample ? activeScan.meta : null);
       setResult(res);
       setValidationState("COMPLETE");
-    } catch (err: any) {
-      if (err instanceof ModalityValidationError || err?.name === "ModalityValidationError") {
+    } catch (err: unknown) {
+      if (err instanceof ModalityValidationError || (err instanceof Error && err.name === "ModalityValidationError")) {
+        const modErr = err as ModalityValidationError;
         setValidationState("REJECTED");
-        setValidationError(err.errorPayload);
+        setValidationError(modErr.errorPayload);
         setResult(null);
         setExplainResult(null);
+      } else if (err instanceof ApiRequestError) {
+        setValidationState("VALID_READY");
+        setAnalysisError(err.message);
       } else {
-        console.error("Analysis execution error:", err);
+        setValidationState("VALID_READY");
+        setAnalysisError("We could not check this scan right now. Please try again.");
       }
     } finally {
       setIsAnalyzing(false);
@@ -731,15 +887,15 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
       result.prediction.includes("Squamous") ? "Squamous Cell" :
         result.prediction.includes("Large") ? "Large Cell" : "Normal (Healthy)")
     : isAwaitingInference
-      ? "Awaiting Inference"
+      ? "Ready to check"
       : defaultPreview.className;
 
-  const isMalignant = currentClass !== "Normal (Healthy)" && currentClass !== "Awaiting Inference";
+  const isMalignant = currentClass !== "Normal (Healthy)" && currentClass !== "Ready to check";
 
   const findingText = result?.profile?.hallmarks
-    ? `Findings are most consistent with ${currentClass.toLowerCase()} (${isMalignant ? "lung cancer" : "healthy lung tissue"}).`
+    ? `Looks most like ${currentClass.toLowerCase()} (${isMalignant ? "a type of lung cancer" : "no cancer pattern seen"}). A doctor must confirm this.`
     : isAwaitingInference
-      ? "Axial thoracic CT slice validated by PulmoAI Gatekeeper. Click 'Run Tri-Ensemble Consensus' below to run AI classification."
+      ? "This looks like a valid chest CT scan. Click \"Check this scan\" below to see the result."
       : defaultPreview.description;
 
   const sliceOverlayText = defaultPreview.sliceText;
@@ -799,6 +955,32 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     />
   );
 
+  const isSeriesMode = Boolean(seriesResult && seriesResult.slices.length > 0);
+  const activeSeriesSlice: SeriesSliceResult | null = isSeriesMode
+    ? (seriesResult!.slices[Math.max(0, Math.min(seriesResult!.slices.length - 1, activeSliceIdx))] || null)
+    : null;
+  const attentionScan: ActiveScan | null = isSeriesMode
+    ? (activeSeriesSlice && activeSeriesSlice.status === "valid" && activeSeriesSlice.thumbnail_b64
+        ? {
+            name: `${seriesResult!.series_id} Slice ${activeSliceIdx + 1}`,
+            dataUrl: activeSeriesSlice.thumbnail_b64,
+            isSample: false,
+            sampleId: null,
+            meta: null,
+          }
+        : null)
+    : activeScan;
+  const attentionResult: PredictionResult | null = isSeriesMode
+    ? (activeSeriesSlice && activeSeriesSlice.status === "valid" && activeSeriesSlice.predicted_class && activeSeriesSlice.probabilities && result
+        ? {
+            ...result,
+            prediction: activeSeriesSlice.predicted_class,
+            confidence: activeSeriesSlice.confidence ?? result.confidence,
+            probabilities: activeSeriesSlice.probabilities,
+          }
+        : null)
+    : result;
+
   // ── CT Scan viewport card (shared in both states) ──
   const ctViewportCard = (
     <div className="clean-card viewer-main-card">
@@ -807,54 +989,73 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
           <div className="header-vector-badge">
             <LungIcon size={20} />
           </div>
-          <h3 className="card-heading-text">CT Scan</h3>
+          <h3 className="card-heading-text">{isSeriesMode ? "CT Series Viewer" : "CT Scan"}</h3>
         </div>
         <div className="viewer-quick-tools">
           <button
             className={`tool-vector-btn ${viewport.claheEnhanced ? "active" : ""}`}
             onClick={() => setViewport(v => ({ ...v, claheEnhanced: !v.claheEnhanced }))}
-            title="Toggle Contrast Optimization"
+            aria-label="Boost contrast"
+            title="Boost contrast to see faint gray spots"
           >
             <ContrastIcon size={15} />
           </button>
           <button
             className={`tool-vector-btn ${viewport.invertGrayscale ? "active" : ""}`}
             onClick={() => setViewport(v => ({ ...v, invertGrayscale: !v.invertGrayscale }))}
-            title="Invert Radiograph"
+            aria-label="Flip light and dark colors"
+            title="Flip light and dark colors"
           >
             <InvertIcon size={15} />
           </button>
           <button
             className={`tool-vector-btn ${viewport.showCrosshairs ? "active" : ""}`}
             onClick={() => setViewport(v => ({ ...v, showCrosshairs: !v.showCrosshairs }))}
-            title="Toggle Crosshairs"
+            aria-label="Show center lines"
+            title="Show center guide lines"
           >
             <CrosshairIcon size={15} />
           </button>
           <button
             className="tool-vector-btn"
             onClick={() => setViewport(v => ({ ...v, zoom: Math.min(2.5, v.zoom + 0.2) }))}
-            title="Zoom In"
+            aria-label="Zoom in"
+            title="Zoom in"
           >
             <ZoomInIcon size={15} />
           </button>
           <button
             className="tool-vector-btn"
             onClick={() => setViewport(v => ({ ...v, zoom: Math.max(0.8, v.zoom - 0.2) }))}
-            title="Zoom Out"
+            aria-label="Zoom out"
+            title="Zoom out"
           >
             <ZoomOutIcon size={15} />
           </button>
           <button
             className="tool-vector-btn"
             onClick={() => setViewport(v => ({ ...v, zoom: 1.0, panX: 0, panY: 0 }))}
-            title="Reset View"
+            aria-label="Reset view"
+            title="Reset zoom and position"
           >
             <ResetIcon size={15} />
           </button>
         </div>
       </div>
 
+      {isSeriesMode && seriesResult ? (
+        <SliceSliderViewer
+          slices={seriesResult.slices}
+          activeIndex={activeSliceIdx}
+          onChangeIndex={(idx) => {
+            setActiveSliceIdx(idx);
+            setExplainResult(null);
+          }}
+          peakSliceIndex={seriesResult.patient_result.peak_slice_index}
+          viewport={viewport}
+          getViewportFilter={getViewportFilter}
+        />
+      ) : (
       <div className="ct-viewport-stage">
         {activeScan ? (
           <>
@@ -881,21 +1082,21 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
               <span>{sliceOverlayText}</span>
             </div>
 
-            {/* Diagnostic Gatekeeper Exception Card (<95ms Multi-Tier OOD Interceptor) */}
+            {/* Scan Check Rejection Card */}
             {validationState === "REJECTED" && validationError && (
               <div className="gatekeeper-exception-overlay">
                 <div className="gatekeeper-exception-card">
                   <div className="gatekeeper-badge-row">
                     <span className="gatekeeper-badge">
                       <ShieldAlertIcon size={14} />
-                      <span>GATEKEEPER REJECTION • {validationError.code || "OOD_MODALITY"}</span>
+                      <span>Scan check stopped this image</span>
                     </span>
-                    <span className="gatekeeper-tag">Inference Strictly Blocked</span>
+                    <span className="gatekeeper-tag">Not checked</span>
                   </div>
 
-                  <h4 className="gatekeeper-title">Invalid Scan Uploaded</h4>
+                  <h4 className="gatekeeper-title">{validationError.title || "Not a valid chest CT scan"}</h4>
                   <p className="gatekeeper-desc">
-                    Please upload a valid axial thoracic CT scan image to proceed with PulmoAI analysis.
+                    {validationError.message || "This does not look like a chest CT scan. Please upload a black-and-white CT image of the chest."}
                   </p>
 
                   <div className="gatekeeper-recovery-actions">
@@ -905,7 +1106,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                       onClick={handleRedirectToUpload}
                     >
                       <UploadIcon size={14} />
-                      <span>Upload Valid Axial CT Scan</span>
+                      <span>Upload a chest CT scan</span>
                     </button>
                   </div>
                 </div>
@@ -915,45 +1116,70 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
         ) : (
           <div className="ct-stage-placeholder">
             <LungIcon size={44} />
-            <p>Upload a DICOM or image file to begin analysis</p>
+            <p>Upload a chest CT picture to start</p>
           </div>
         )}
       </div>
+      )}
 
       <div className="ct-viewer-footer-actions">
+        {isSeriesMode ? (
+          <button
+            type="button"
+            className="btn-minimal-consensus"
+            onClick={() => {
+              setSeriesResult(null);
+              onSeriesResultChange?.(null);
+              setSeriesError(null);
+              handleRedirectToUpload();
+            }}
+          >
+            <UploadIcon size={15} />
+            <span>Upload new series</span>
+          </button>
+        ) : (
         <button
           type="button"
           className="btn-minimal-consensus"
           onClick={handleAnalyze}
-          disabled={!activeScan || isAnalyzing || validationState === "REJECTED"}
-          title={validationState === "REJECTED" ? "Inference blocked: upload a valid axial lung CT scan" : undefined}
+          disabled={!activeScan || isAnalyzing || validationState === "REJECTED" || serverStatus === "waking" || serverStatus === "unreachable"}
+          title={
+            serverStatus === "waking"
+              ? "Waiting for analysis server to wake up"
+              : serverStatus === "unreachable"
+                ? "Analysis server is unreachable; please retry"
+                : validationState === "REJECTED"
+                  ? "Please upload a valid chest CT scan first"
+                  : undefined
+          }
         >
           {validationState === "REJECTED" ? (
             <>
               <ShieldAlertIcon size={15} />
-              <span>Inference Locked (Invalid Modality)</span>
+              <span>Upload a chest CT scan first</span>
             </>
           ) : isAnalyzing ? (
             <>
               <span className="spin-icon"><ActivityIcon size={15} /></span>
-              <span>Analyzing Consensus...</span>
+              <span>Checking your scan...</span>
             </>
           ) : (
             <>
               <ActivityIcon size={15} />
-              <span>Run Tri-Ensemble Consensus</span>
+              <span>Check this scan</span>
             </>
           )}
         </button>
+        )}
         <button
           type="button"
           className="btn-minimal-report"
           onClick={onOpenReport}
           disabled={!result}
-          title="Open Clinical Pathology Case Report"
+          title="Open printable summary report"
         >
           <DocumentIcon size={15} />
-          <span>Clinical Report</span>
+          <span>Summary Report</span>
         </button>
       </div>
     </div>
@@ -966,10 +1192,52 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
       <div className="upload-card-header-row">
         <div>
           <h3 className="upload-header-title">Upload CT Scan</h3>
-          <p className="upload-header-subtitle">Upload and attach CT images for analysis.</p>
+          <p className="upload-header-subtitle">Add a black-and-white chest CT image to check.</p>
         </div>
         <SparkleIcon size={18} className="upload-pin-star" />
       </div>
+
+      {/* Upload Mode Toggle */}
+      <div className="series-mode-toggle" role="group" aria-label="Upload mode">
+        <button
+          type="button"
+          className={`series-mode-btn ${uploadMode === "single" ? "is-active" : ""}`}
+          aria-pressed={uploadMode === "single"}
+          onClick={() => {
+            setUploadMode("single");
+            setSeriesError(null);
+          }}
+        >
+          Single Slice
+        </button>
+        <button
+          type="button"
+          className={`series-mode-btn ${uploadMode === "series" ? "is-active" : ""}`}
+          aria-pressed={uploadMode === "series"}
+          onClick={() => {
+            setUploadMode("series");
+            setSeriesError(null);
+          }}
+        >
+          Multi-Slice / DICOM
+        </button>
+      </div>
+
+      {uploadMode === "series" && (
+        <label className="series-window-row">
+          <span>CT Window:</span>
+          <select
+            className="series-window-select"
+            aria-label="CT window preset"
+            value={windowPreset}
+            onChange={(e) => setWindowPreset(e.target.value as DicomWindowPreset)}
+          >
+            <option value="lung">Lung (-600 / 1500)</option>
+            <option value="mediastinum">Mediastinum (40 / 400)</option>
+            <option value="auto">DICOM Auto</option>
+          </select>
+        </label>
+      )}
 
       {/* Dashed dropzone */}
       <div
@@ -983,19 +1251,39 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
           <DocumentUploadIcon size={38} />
         </div>
         <p className="upload-dropzone-text">
-          <span className="upload-dropzone-link">Click to upload</span> or drag and drop
+          <span className="upload-dropzone-link">Click to choose a file</span> or drop it here
         </p>
-        <p className="upload-dropzone-hint">Supports DICOM, PNG, JPG (Max 50 MB)</p>
+        <p className="upload-dropzone-hint">
+          {uploadMode === "series"
+            ? "Multiple .dcm, .png, .jpg or 1 .zip file (up to 250 slices)"
+            : "Accepts PNG or JPG images (up to 50 MB)"}
+        </p>
       </div>
 
       <input
         type="file"
         ref={fileInputRef}
         multiple
-        accept="image/png,image/jpeg,image/jpg"
+        accept={
+          uploadMode === "series"
+            ? ".dcm,.dicom,.zip,image/png,image/jpeg,image/jpg,image/webp"
+            : "image/png,image/jpeg,image/jpg"
+        }
         onChange={handleFileUpload}
         style={{ display: "none" }}
       />
+
+      {seriesResult && seriesResult.phi_anonymized && (
+        <div className="series-phi-badge" role="status">
+          Personal details removed &mdash; {seriesResult.total_stripped_tags} tag{seriesResult.total_stripped_tags === 1 ? "" : "s"} stripped in memory
+        </div>
+      )}
+
+      {seriesError && (
+        <div className="series-error-note" role="alert">
+          {seriesError}
+        </div>
+      )}
 
       {/* File list */}
       {pendingFiles.length > 0 && (
@@ -1018,6 +1306,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                       e.stopPropagation();
                       removeFile(i);
                     }}
+                    aria-label={`Remove ${f.name}`}
                     title="Remove file"
                   >
                     ✕
@@ -1036,6 +1325,47 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
         </div>
       )}
 
+      {/* Server wake-up / readiness status banner */}
+      {(serverStatus === "waking" || serverStatus === "unreachable") && (
+        <div className={`deploy-status-banner ${serverStatus === "unreachable" ? "is-error" : "is-waking"}`} role="status" aria-live="polite">
+          <span>
+            {serverStatus === "waking"
+              ? "The analysis server is waking up. This can take about a minute."
+              : "The analysis server did not respond yet. Please try again."}
+          </span>
+          {serverStatus === "unreachable" && (
+            <button
+              type="button"
+              className="deploy-retry-btn"
+              onClick={() => {
+                setServerStatus("waking");
+                setHealthRetryNonce((n) => n + 1);
+              }}
+            >
+              Retry
+            </button>
+          )}
+        </div>
+      )}
+
+      {analysisError && (
+        <div className="deploy-status-banner is-error" role="alert">
+          <span>{analysisError}</span>
+          <button
+            type="button"
+            className="deploy-retry-btn"
+            onClick={() => setAnalysisError(null)}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Privacy & timing notice near upload area */}
+      <p className="deploy-privacy-notice">
+        This is a demo. Do not upload scans that show a person&apos;s name or other personal details. Your scan is sent to our server to be analyzed and is not saved. Analysis usually takes about 2&ndash;3 seconds on CPU (under half a second on GPU).
+      </p>
+
       {/* Footer actions */}
       <div className="upload-footer-actions">
         <button type="button" className="btn-upload-cancel" onClick={handleCancel}>
@@ -1047,7 +1377,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
           onClick={handleAttach}
           disabled={pendingFiles.length === 0 || isAnalyzing}
         >
-          <span>{isAnalyzing ? "Scanning..." : "Attach files"}</span>
+          <span>{isAnalyzing ? "Checking..." : (uploadMode === "series" ? "Check series" : "Use this file")}</span>
         </button>
       </div>
     </div>
@@ -1061,30 +1391,32 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
         <div className="card-top-header">
           <div className="card-header-brand">
             <div className="header-vector-badge"><DocumentIcon size={20} /></div>
-            <h3 className="card-heading-text">Diagnosis</h3>
+            <h3 className="card-heading-text">Result</h3>
           </div>
           <SparkleIcon size={18} className="card-sparkle-icon" />
         </div>
         {validationState === "REJECTED" ? (
           <div className="diagnosis-tinted-panel is-blocked">
-            <span className="diagnosis-eyebrow-text" style={{ color: "#f59e0b" }}>Modality Gatekeeper</span>
+            <span className="diagnosis-eyebrow-text" style={{ color: "#f59e0b" }}>
+              <GlossaryTooltip termKey="scan_check">Scan check</GlossaryTooltip>
+            </span>
             <div className="diagnosis-headline-row">
-              <h2 className="diagnosis-classification-title" style={{ color: "#fbbf24" }}>Inference Blocked</h2>
-              <span className="diagnosis-status-tag tag-blocked">Gated</span>
+              <h2 className="diagnosis-classification-title" style={{ color: "#fbbf24" }}>Scan not checked</h2>
+              <span className="diagnosis-status-tag tag-blocked">Stopped</span>
             </div>
             <p className="diagnosis-summary-desc">
-              PulmoAI classification is strictly suspended. Please upload a valid axial thoracic CT scan image to proceed.
+              We stopped here because this image did not pass the chest CT check. Please upload a black-and-white chest CT scan.
             </p>
             <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "10px", paddingTop: "8px", borderTop: "1px solid rgba(255,255,255,0.08)", fontSize: "11px", color: "#fbbf24" }}>
               <span style={{ width: "6px", height: "6px", borderRadius: "50%", backgroundColor: "#f59e0b" }} />
-              <span>OOD Modality Intercepted • Zero False Positives</span>
+              <span>Only chest CT scans can be checked</span>
             </div>
           </div>
         ) : isAwaitingInference ? (
           <div className="diagnosis-tinted-panel" style={{ borderColor: "rgba(2, 255, 224, 0.35)", background: "rgba(2, 255, 224, 0.04)" }}>
-            <span className="diagnosis-eyebrow-text" style={{ color: "var(--neon-accent, #02ffe0)" }}>Modality Validated</span>
+            <span className="diagnosis-eyebrow-text" style={{ color: "var(--neon-accent, #02ffe0)" }}>Scan check passed</span>
             <div className="diagnosis-headline-row">
-              <h2 className="diagnosis-classification-title" style={{ color: "#f8fafc" }}>Awaiting Inference</h2>
+              <h2 className="diagnosis-classification-title" style={{ color: "#f8fafc" }}>Ready to check</h2>
               <span className="diagnosis-status-tag" style={{ background: "rgba(2, 255, 224, 0.15)", color: "#02ffe0", borderColor: "rgba(2, 255, 224, 0.4)" }}>
                 Ready
               </span>
@@ -1092,7 +1424,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
             <p className="diagnosis-summary-desc">{findingText}</p>
             <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "10px", paddingTop: "8px", borderTop: "1px solid rgba(255,255,255,0.08)", fontSize: "11px", color: "var(--neon-accent, #02ffe0)" }}>
               <span style={{ width: "6px", height: "6px", borderRadius: "50%", backgroundColor: "#02ffe0" }} />
-              <span>Axial CT Verified • Click &quot;Run Tri-Ensemble Consensus&quot;</span>
+              <span>Click &quot;Check this scan&quot; to start</span>
             </div>
           </div>
         ) : (
@@ -1110,40 +1442,92 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
               triagePublicData.triage_test.subtype_malignant_chest_ct.acc_subtype_high !== null
                 ? triagePublicData.triage_test.subtype_malignant_chest_ct.acc_subtype_high * 100
                 : null;
+            const classGlossaryKey = currentClass.includes("Adeno")
+              ? "adenocarcinoma"
+              : currentClass.includes("Squamous")
+                ? "squamous"
+                : currentClass.includes("Large")
+                  ? "large_cell"
+                  : "normal";
 
             return (
               <>
                 <div className={`diagnosis-tinted-panel ${isRefer ? "is-refer-panel" : isMalignant ? "is-malignant" : "is-healthy"}`}>
                   <span className="diagnosis-eyebrow-text">
-                    {isRefer ? "Triage Outcome" : "Predicted Class"}
+                    {isRefer ? "Next step" : "Top match (not a diagnosis)"}
                   </span>
                   <div className="diagnosis-headline-row">
                     <h2 className="diagnosis-classification-title">
-                      {isRefer ? "Inconclusive — refer to radiologist" : currentClass}
+                      {isRefer ? "Unclear — ask a chest scan doctor" : (
+                        <GlossaryTooltip termKey={classGlossaryKey}>{currentClass}</GlossaryTooltip>
+                      )}
                     </h2>
                     {!isRefer && (
                       <span className={`diagnosis-status-tag ${isMalignant ? "tag-malignant" : "tag-normal"}`}>
-                        {isMalignant ? "Malignant" : "Normal"}
+                        {isMalignant ? "Looks like cancer" : "No cancer pattern seen"}
                       </span>
                     )}
                   </div>
                   <p className="diagnosis-summary-desc">
                     {isRefer
-                      ? `Leading hypothesis (unconfirmed): ${currentClass}. Radiologist evaluation is required.`
+                      ? `Closest guess (low certainty): ${currentClass}. Please ask a chest scan doctor (radiologist) to review.`
                       : findingText}
                   </p>
                   {result && (
                     <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "10px", paddingTop: "8px", borderTop: "1px solid rgba(255,255,255,0.08)", fontSize: "11px", color: result.source === "python_backend" ? "#34d399" : "var(--text-muted)" }}>
                       <span style={{ width: "6px", height: "6px", borderRadius: "50%", backgroundColor: result.source === "python_backend" ? "#10b981" : "#94a3b8" }} />
-                      <span>{result.source === "python_backend" ? "Tri-Ensemble Python Engine (Live Active)" : "Calibrated Analytical Engine"}</span>
+                      <span>{result.source === "python_backend" ? "Checked by the main scan service (live)" : "Backup estimate (main server offline)"}</span>
                     </div>
                   )}
                 </div>
 
+                {isSeriesMode && seriesResult && (
+                  <div className="series-patient-card">
+                    <div className="series-patient-row">
+                      <span>How slices were combined:</span>
+                      <strong>3-slice rolling peak</strong>
+                    </div>
+                    <div className="series-patient-row">
+                      <span>Cancer score:</span>
+                      <strong>{(seriesResult.patient_result.malignancy_score * 100).toFixed(1)}%</strong>
+                    </div>
+                    <div className="series-patient-row">
+                      <span>Slices checked:</span>
+                      <strong>
+                        {seriesResult.patient_result.valid_slice_count} valid / {seriesResult.patient_result.rejected_slice_count} skipped / {seriesResult.patient_result.total_slice_count} total
+                      </strong>
+                    </div>
+                    <div className="series-triage-switch" role="group" aria-label="Sureness detail level">
+                      <button
+                        type="button"
+                        className={`series-mode-btn ${seriesTriageView === "patient" ? "is-active" : ""}`}
+                        onClick={() => setSeriesTriageView("patient")}
+                      >
+                        Whole series
+                      </button>
+                      <button
+                        type="button"
+                        className={`series-mode-btn ${seriesTriageView === "slice" ? "is-active" : ""}`}
+                        onClick={() => setSeriesTriageView("slice")}
+                      >
+                        Slice #{activeSliceIdx + 1}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {result && (
                   <ConfidencePanel
-                    triage={effectiveTriage}
-                    leadingClass={currentClass}
+                    triage={
+                      isSeriesMode && seriesTriageView === "slice"
+                        ? (activeSeriesSlice?.confidence_triage || effectiveTriage)
+                        : effectiveTriage
+                    }
+                    leadingClass={
+                      isSeriesMode && seriesTriageView === "slice" && activeSeriesSlice?.predicted_class
+                        ? activeSeriesSlice.predicted_class
+                        : currentClass
+                    }
                     heldOutConfidentAccPct={confAccPct}
                     heldOutSubtypeHighAccPct={subHighAccPct}
                     heldOutSubtypeHighN={triagePublicData.triage_test.subtype_malignant_chest_ct.n_high}
@@ -1162,8 +1546,8 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                 )}
 
                 {process.env.NODE_ENV !== "production" && result && (
-                  <div className="conf-dev-bar" role="group" aria-label="Developer triage state preview">
-                    <span>DEV PREVIEW:</span>
+                  <div className="conf-dev-bar" role="group" aria-label="Preview sureness states">
+                    <span>Preview sureness:</span>
                     {(["live", "confident", "review_recommended", "refer_to_radiologist"] as const).map((st) => (
                       <button
                         key={st}
@@ -1171,15 +1555,15 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                         className={`conf-dev-btn ${devPreviewState === st ? "is-active" : ""}`}
                         onClick={() => setDevPreviewState(st)}
                       >
-                        {st === "live" ? "Live" : st === "confident" ? "Confident" : st === "review_recommended" ? "Review" : "Refer"}
+                        {st === "live" ? "Live" : st === "confident" ? "High" : st === "review_recommended" ? "Review" : "Ask doctor"}
                       </button>
                     ))}
                   </div>
                 )}
 
                 {process.env.NODE_ENV !== "production" && result && (
-                  <div className="benign-dev-bar" role="group" aria-label="Developer benign check preview">
-                    <span>BENIGN DEV:</span>
+                  <div className="benign-dev-bar" role="group" aria-label="Preview non-cancer spot check">
+                    <span>Preview spot check:</span>
                     {(["live", "off", "consistent", "conflict", "demo"] as const).map((m) => (
                       <button
                         key={m}
@@ -1190,7 +1574,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                           onDevBenignChange?.(m === "live" ? undefined : DEV_BENIGN_FIXTURES[m]);
                         }}
                       >
-                        {m}
+                        {m === "live" ? "Live" : m === "off" ? "Off" : m === "consistent" ? "Agrees" : m === "conflict" ? "Disagrees" : "Demo"}
                       </button>
                     ))}
                   </div>
@@ -1209,25 +1593,25 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
       <div className="card-top-header">
         <div className="card-header-brand">
           <div className="header-vector-badge"><ProbabilityBarsIcon size={20} /></div>
-          <h3 className="card-heading-text">Probability Distribution</h3>
+          <h3 className="card-heading-text">Match Scores</h3>
         </div>
       </div>
       <div className={`distribution-chart-wrapper ${validationState === "REJECTED" || isAwaitingInference ? "is-locked" : ""}`}>
         {validationState === "REJECTED" && (
           <div className="chart-locked-overlay">
             <ShieldAlertIcon size={26} />
-            <span style={{ fontWeight: 600, color: "#f8fafc" }}>Probability Metrics Suppressed</span>
+            <span style={{ fontWeight: 600, color: "#f8fafc" }}>Scores hidden</span>
             <span style={{ fontSize: "11px", color: "#94a3b8", maxWidth: "230px" }}>
-              Out-of-distribution modality intercepted by PulmoAI Gatekeeper.
+              Upload a valid chest CT scan to see scores.
             </span>
           </div>
         )}
         {isAwaitingInference && (
           <div className="chart-locked-overlay" style={{ background: "rgba(5, 13, 22, 0.82)" }}>
             <ActivityIcon size={26} style={{ color: "var(--neon-accent, #02ffe0)" }} />
-            <span style={{ fontWeight: 600, color: "#f8fafc" }}>Awaiting Consensus Inference</span>
+            <span style={{ fontWeight: 600, color: "#f8fafc" }}>Ready to check</span>
             <span style={{ fontSize: "11px", color: "#94a3b8", maxWidth: "230px", textAlign: "center" }}>
-              Click &quot;Run Tri-Ensemble Consensus&quot; below to generate histological probabilities.
+              Click &quot;Check this scan&quot; to see how strongly each group matches.
             </span>
           </div>
         )}
@@ -1312,14 +1696,36 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
         {diagnosisPanel}
       </div>
 
-      {/* Asynchronous Model Attention (Grad-CAM / LayerCAM) Panel */}
-      <ModelAttentionPanel
-        activeScan={activeScan}
-        result={result}
-        explainResult={explainResult}
-        setExplainResult={setExplainResult}
-        visible={Boolean(result && validationState === "COMPLETE")}
-      />
+      {/* Lower Insights Row: side by side when both Probability Curve and Model Attention appear */}
+      {(() => {
+        const showCurve = Boolean(isSeriesMode && seriesResult);
+        const showAttention = Boolean(attentionScan && attentionResult && validationState === "COMPLETE");
+        if (!showCurve && !showAttention) return null;
+        return (
+          <div className={`series-insights-grid ${showCurve && showAttention ? "is-split" : ""}`}>
+            {showCurve && seriesResult && (
+              <SliceProbabilityCurve
+                slices={seriesResult.slices}
+                activeIndex={activeSliceIdx}
+                onSelectIndex={(idx) => {
+                  setActiveSliceIdx(idx);
+                  setExplainResult(null);
+                }}
+                peakSliceIndex={seriesResult.patient_result.peak_slice_index}
+                maligThreshold={seriesResult.patient_result.malig_threshold}
+              />
+            )}
+
+            <ModelAttentionPanel
+              activeScan={attentionScan}
+              result={attentionResult}
+              explainResult={explainResult}
+              setExplainResult={setExplainResult}
+              visible={showAttention}
+            />
+          </div>
+        );
+      })()}
     </div>
   );
 };

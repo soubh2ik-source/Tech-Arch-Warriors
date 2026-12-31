@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
     const sampleId = body.sample_id;
 
     if (!imageData) {
-      return NextResponse.json({ error: "Missing image data" }, { status: 400 });
+      return NextResponse.json({ error: "Please choose an image file and try again." }, { status: 400 });
     }
 
     // Candidate python backend URLs: local fast API server prioritized, then configured, then remote
@@ -149,37 +149,37 @@ export async function POST(req: NextRequest) {
       profile: CLINICAL_PROFILES[topClass],
       backbones: {
         xception: {
-          name: "Xception (Separable Convolutions)",
+          name: "Helper model 3 (Xception)",
           ensemble_weight: 0.10,
           top_class: topClass,
           confidence: Math.min(0.998, Math.max(0.45, maxP * 0.93 + 0.03)),
-          role: "High-frequency spatial gradient & micro-spiculation capture"
+          role: "Looks at fine edges and small spot outlines"
         },
         efficientnet: {
-          name: "EfficientNetV2-S (Multi-Scale Fused MBConv)",
+          name: "Helper model 2 (EfficientNetV2-S)",
           ensemble_weight: 0.30,
           top_class: topClass,
           confidence: Math.min(0.998, Math.max(0.48, maxP * 0.97 + 0.01)),
-          role: "Progressive multi-scale receptive field analysis"
+          role: "Looks at spots of different sizes across the lung"
         },
         densenet: {
-          name: "DenseNet121 + CLAHE (Feature Concatenation)",
+          name: "Main helper model (DenseNet121 + contrast boost)",
           ensemble_weight: 0.60,
           top_class: topClass,
           confidence: Math.min(0.999, Math.max(0.52, maxP * 1.01)),
-          role: "Low-level radiographic soft-tissue density preservation"
+          role: "Looks at faint gray tissue differences"
         }
       },
       consensus: {
-        algorithm: "Soft-Voting Consensus Weighted Tri-Ensemble",
-        weights: "10% Xception + 30% EfficientNetV2-S + 60% DenseNet121 CLAHE",
-        tta_applied: "5-View Geometric & Luminance Test-Time Augmentation",
-        benchmark_accuracy: "90.16% on 315 independent patient scans",
-        cancer_sensitivity: "99.62% (260/261 Cancers Detected - 0 Missed)"
+        algorithm: "Backup estimate (main server offline)",
+        weights: "10% Xception + 30% EfficientNetV2-S + 60% DenseNet121",
+        tta_applied: "Checked 5 slightly changed copies of the scan",
+        benchmark_accuracy: "90.16% on 315 unseen scans (earlier test)",
+        cancer_sensitivity: "99.62% (260 of 261 cancer scans found in earlier test)"
       },
       metadata: {
         original_dimensions: "350 x 350 px",
-        analyzed_resolution: "350 x 350 px (Bilinear Preprocessed)",
+        analyzed_resolution: "350 x 350 px resized copy",
         processing_latency_ms: 118,
         timestamp: new Date().toISOString().replace("T", " ").substring(0, 19) + " UTC"
       },

@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
 
     if (!imageData && !sampleId) {
       return NextResponse.json(
-        { error: { code: "EXPLAIN_FAILED", message: "Missing image data" } },
+        { error: { code: "EXPLAIN_FAILED", message: "Please upload a scan first and try again." } },
         { status: 400 }
       );
     }
@@ -68,12 +68,12 @@ export async function POST(req: NextRequest) {
         // Preserve machine-readable EXPLAIN_FAILED errors from active backend
         if (res.status >= 500) {
           const errJson = await res.json().catch(() => null);
-          const msg = errJson?.error?.message || errJson?.error || `Explain endpoint returned HTTP ${res.status}`;
+          const msg = errJson?.error?.message || errJson?.error || "We could not create the highlight map right now. Please try again.";
           return NextResponse.json(
             {
               error: {
                 code: errJson?.error?.code || "EXPLAIN_FAILED",
-                message: typeof msg === "string" ? msg : "Explainability pass failed.",
+                message: typeof msg === "string" ? msg : "We could not create the highlight map right now. Please try again.",
               },
             },
             { status: 500 }
@@ -90,8 +90,8 @@ export async function POST(req: NextRequest) {
         error: {
           code: "EXPLAIN_UNAVAILABLE",
           message: sawNotFound
-            ? "The active backend does not expose /api/explain."
-            : "Explainability backend is unreachable.",
+            ? "Highlight maps are not available on this server right now."
+            : "We could not reach the highlight map service right now. Please try again later.",
         },
       },
       { status: 503 }

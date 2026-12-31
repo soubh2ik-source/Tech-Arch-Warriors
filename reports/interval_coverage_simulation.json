@@ -1,0 +1,54 @@
+{
+  "nominal_level": 0.95,
+  "data_generating_model": "Beta-Binomial clustered slices (ICC = 1 / (1 + alpha + beta))",
+  "scenarios": [
+    {
+      "scenario": "chest_ct_like_subtype_acc_0.65_icc_0.50",
+      "true_accuracy": 0.65,
+      "within_cluster_icc": 0.5,
+      "n_clusters": 25,
+      "n_trials": 500,
+      "n_boot_per_trial": 1000,
+      "seed": 202601,
+      "cluster_bootstrap_coverage": 0.9,
+      "cluster_bootstrap_mc_se": 0.0134,
+      "cluster_bootstrap_mean_width": 0.3759,
+      "naive_wilson_coverage": 0.508,
+      "naive_wilson_mc_se": 0.0224,
+      "naive_wilson_mean_width": 0.1579,
+      "width_ratio": 2.38
+    },
+    {
+      "scenario": "combined_like_binary_acc_0.90_icc_0.50",
+      "true_accuracy": 0.9,
+      "within_cluster_icc": 0.5,
+      "n_clusters": 36,
+      "n_trials": 500,
+      "n_boot_per_trial": 1000,
+      "seed": 202602,
+      "cluster_bootstrap_coverage": 0.838,
+      "cluster_bootstrap_mc_se": 0.0165,
+      "cluster_bootstrap_mean_width": 0.1701,
+      "naive_wilson_coverage": 0.496,
+      "naive_wilson_mc_se": 0.0224,
+      "naive_wilson_mean_width": 0.0655,
+      "width_ratio": 2.597
+    },
+    {
+      "scenario": "iqoth_like_patients_acc_0.85_icc_0.60",
+      "true_accuracy": 0.85,
+      "within_cluster_icc": 0.6,
+      "n_clusters": 11,
+      "n_trials": 500,
+      "n_boot_per_trial": 1000,
+      "seed": 202603,
+      "cluster_bootstrap_coverage": 0.838,
+      "cluster_bootstrap_mc_se": 0.0165,
+      "cluster_bootstrap_mean_width": 0.2945,
+      "naive_wilson_coverage": 0.42,
+      "naive_wilson_mc_se": 0.0221,
+      "naive_wilson_mean_width": 0.1016,
+      "width_ratio": 2.9
+    }
+  ]
+}

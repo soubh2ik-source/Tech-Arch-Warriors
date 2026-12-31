@@ -5,27 +5,51 @@
 
 ---
 
-### 1. Before vs. After (Legacy TF Ensemble vs. V2 Multi-Task Tri-Ensemble)
+### 1. Before vs. After — Cluster-Aware 95% Intervals & Sample Sizes (NOT Paired)
 
-| Benchmark | Legacy TF Ensemble (`.h5`, removed) | **V2 Tri-Ensemble (`40/40/20`)** |
-| :--- | :---: | :---: |
-| **`IQ-OTH/NCCD` unseen patients (`Normal` vs `Malignant`)** | `64.2%` *(52.5% N / 70.0% M)* | **`100.0%`** *(Sens `100%`, Spec `100%`, AUC `1.000`)* |
-| **`chest_ct` unseen groups (`Normal` vs `Cancer`)** | `97.8%` *(45 non-leaked imgs)* | **`98.5%`** |
-| **Combined cross-hospital binary (`Normal` vs `Malignant`)** | — | **`99.34%`** *(AUC `1.000`)* |
-| **`chest_ct` unseen groups (4-class subtype)** | `51.1%` *(23/45 non-leaked)* | **`63.16%`** *(Macro F1 `69.44%`)* |
-| **Total weights size** | `~291 MiB` | **`147.9 MiB`** |
-| **Warm latency (5-view TTA)** | CPU-only | **`~285–373 ms`** (RTX 3050 CUDA) |
+> **How to read these numbers:** Slices from the same patient or CT scan series are strongly correlated, so headline 95% ranges resample whole **patients** (`IQ-OTH/NCCD`) or **scan groups** (`chest_ct`) with `10,000` stratified bootstrap draws (`docs/benchmark_intervals_methods.md`). Lower bounds round down and upper bounds round up so intervals never shrink artificially.  
+> **Small-test rule:** A benchmark is flagged **`Small test`** when it has `< 30` independent units or `< 10` units in its smaller class. **All 9 headline V2 benchmarks below are flagged `Small test`.**  
+> **Not a paired comparison:** Legacy `.h5` weights were removed and were tested on **different scans** (`120` `IQ-OTH` images with unknown patient grouping, and `45` non-leaked `chest_ct` images). Legacy ranges below are approximate scan-level Wilson intervals.  
+> **What these ranges do NOT cover:** New hospitals, scanners, slice thicknesses, patient demographics, or internet image quality shifts.
+
+| Benchmark | Earlier TF Ensemble *(approx., diff. scans)* | **V2 Tri-Ensemble (`40/40/20`)** | **Cluster-Aware 95% Range** | **Test Size** | **Flag** |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`IQ-OTH/NCCD` binary accuracy** | `64.17%` (`77/120`, `55.2–72.2%`) | **`100.0%`** (`171/171`) | **At least `71.5%`** (exact unit bound) | `171` slices, `11` patients (`6` N, `5` M) | `Small test` |
+| **`IQ-OTH/NCCD` healthy specificity** | `52.50%` (`21/40`, `37.4–67.1%`) | **`100.0%`** (`74/74`) | **At least `54.0%`** (exact unit bound) | `74` slices, `6` patients | `Small test` |
+| **`IQ-OTH/NCCD` malignant sensitivity** | `70.00%` (`56/80`, `59.2–79.0%`) | **`100.0%`** (`97/97`) | **At least `47.8%`** (exact unit bound) | `97` slices, `5` patients | `Small test` |
+| **`IQ-OTH/NCCD` ROC AUC** | — | **`1.000`** | Perfect separation on `11` patients; **interval not reliable** | `171` slices, `11` patients (`6` N, `5` M) | `Small test` |
+| **`chest_ct` binary accuracy** | `97.78%` (`44/45`, `88.4–99.7%`) | **`98.50%`** (`131/133`) | **`95.2%–100.0%`** *(unit exact: `24/25`, `79.6–99.9%`)* | `133` slices, `25` groups (`3` N, `22` C) | `Small test` |
+| **Combined cross-hospital binary accuracy** | — | **`99.34%`** (`302/304`) | **`98.1%–100.0%`** *(unit exact: `35/36`, `85.4–100.0%`)* | `304` slices, `36` units (`9` N, `27` M) | `Small test` |
+| **Combined cross-hospital ROC AUC** | — | **`1.000`** | Perfect separation on `36` units; **interval not reliable** | `304` slices, `36` units (`9` N, `27` M) | `Small test` |
+| **`chest_ct` 4-class subtype accuracy** | `51.11%` (`23/45`, `37.0–65.1%`) | **`63.16%`** (`84/133`) | **`42.4%–82.0%`** *(unit exact: `16/25`, `42.5–82.1%`)* | `133` slices, `25` groups (`13` A, `4` L, `3` N, `5` S) | `Small test` |
+| **`chest_ct` 4-class macro F1** | — | **`69.44%`** | **`39.1%–81.3%`** | `133` slices, `25` groups | `Small test` |
+| **Total weights size** | `~291 MiB` | **`147.9 MiB`** | — | — | — |
+| **Warm latency (5-view TTA, RTX 3050)** | CPU-only | **`159.1 ms` median** (`p95 = 177.9 ms`) | `p50`: `157.3–160.7 ms`; `p95`: `173.5–180.1 ms` | `220` warm direct-model runs *(HTTP incl. gatekeeper: `~285–373 ms`)* | — |
+
+*Exclusion note:* `IQ-OTH` Benign slices (`22` slices, `3` patients) are excluded from strict `Normal vs Malignant` binary evaluation, matching `evaluate_and_calibrate_v2.py`.  
+*Regenerate cache, reconciliation, intervals, JSONs, and forest plot (`reports/figures/benchmark_forest_plot.png`):* **`python scripts/compute_benchmark_intervals.py`**
+
+#### `chest_ct` 4-Class Confusion Matrix & Per-Class Cluster Ranges (`133` slices, `25` scan groups)
+
+| Class (`slices / groups`) | Adeno | Large Cell | Normal | Squamous | Recall (95% range) | Precision (95% range) | Flag |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Adenocarcinoma** (`61 / 13`) | `50` | `0` | `0` | `11` | `82.0%` (`71.4–94.0%`) | `58.8%` (`30.7–90.8%`) | — |
+| **Large Cell** (`15 / 4`) | `1` | `11` | `0` | `3` | `73.3%` (`0.0–97.1%`) | `100.0%` (`0.0–100.0%`) *(`0` pred in `3,176` resamples)* | `Small (<10)` |
+| **Normal** (`14 / 3`) | `2` | `0` | `12` | `0` | `85.7%` (`60.0–100.0%`) | `100.0%` *(only `3` grps; degenerate)* | `Small (<10)` |
+| **Squamous** (`43 / 5`) | `32` | `0` | `0` | `11` | `25.6%` (`3.5–60.0%`) | `44.0%` (`5.5–77.0%`) | `Small (<10)` |
 
 ---
 
-### 2. Per-Backbone Unseen Test Performance (5-View TTA)
+### 2. Per-Backbone Unseen Test Performance (5-View TTA, `iq_blend = 0.0`)
 
-| Backbone | Input | Weight | Size | `IQ-OTH` Binary | `chest_ct` Binary | `chest_ct` 4-Class Subtype | Combined Binary |
+*(Reconciliation note: earlier `BENCHMARKS.md` printed per-backbone numbers from `evaluate_and_calibrate_v2.py` line 258 with hardcoded `iq_blend = 0.20`. Corrected values below use production `calibration.json` (`iq_blend = 0.0`), matching `manifest.json`: `DINOv2-Small` `IQ-OTH` binary `98.2% → 97.66%` (`-0.54 pp`) and combined binary `97.0% → 96.71%` (`-0.29 pp`).)*
+
+| Backbone | Input | Weight | Size | `IQ-OTH` Binary (`11` pts) | `chest_ct` Binary (`25` grps) | `chest_ct` 4-Class (`25` grps) | Combined Binary (`36` units) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **ConvNeXt-Tiny** | `288×288` | `0.40` | `53.14 MiB` | `100.0%` (`AUC=1.000`) | `98.5%` | `63.2%` | `99.3%` |
-| **Swin-Tiny** | `224×224` | `0.40` | `52.58 MiB` | `100.0%` (`AUC=1.000`) | `99.2%` | `63.2%` | `99.7%` |
-| **DINOv2-Small** | `224×224` | `0.20` | `42.16 MiB` | `98.2%` (`AUC=0.998`) | `95.5%` | `49.6%` | `97.0%` |
-| **V2 Ensemble (`malig_thr=0.50`)** | — | `1.00` | `147.9 MiB` | **`100.0%`** (`AUC=1.000`) | **`98.5%`** | **`63.16%`** (`F1=69.44%`) | **`99.34%`** (`AUC=1.000`) |
+| **ConvNeXt-Tiny** | `288×288` | `0.40` | `53.14 MiB` | `100.0%` *(at least `71.5%`)* | `98.50%` *(`95.0–100.0%`)* | `63.16%` | `99.34%` *(`98.1–100.0%`)* |
+| **Swin-Tiny** | `224×224` | `0.40` | `52.58 MiB` | `100.0%` *(at least `71.5%`)* | `99.25%` *(`97.5–100.0%`)* | `63.16%` | `99.67%` *(`99.0–100.0%`)* |
+| **DINOv2-Small** | `224×224` | `0.20` | `42.16 MiB` | **`97.66%`** *(`95.0–100.0%`)* | `95.49%` *(`86.2–100.0%`)* | `49.62%` | **`96.71%`** *(`93.3–99.5%`)* |
+| **V2 Ensemble (`malig_thr=0.50`)** | — | `1.00` | `147.9 MiB` | **`100.0%`** *(at least `71.5%`)* | **`98.50%`** *(`95.2–100.0%`)* | **`63.16%`** *(`42.4–82.0%`)* | **`99.34%`** *(`98.1–100.0%`)* |
 
 ---
 

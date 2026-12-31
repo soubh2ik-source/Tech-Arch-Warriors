@@ -38,20 +38,21 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img 
                 src="/logo.png" 
-                alt="PulmoVision AI Logo" 
+                alt="PulmoAI Logo" 
                 className="drawer-brand-img"
               />
             </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: "#fff" }}>PulmoVision</span>
-              <span style={{ fontSize: 10, color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}>v1.0 Workstation</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: "#fff" }}>PulmoAI</span>
+              <span style={{ fontSize: 10, color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}>Chest CT tool</span>
             </div>
           </div>
 
           <button 
             className="tool-btn" 
             onClick={onClose}
-            title="Close Menu"
+            aria-label="Close menu"
+            title="Close menu"
           >
             <CloseIcon size={16} />
           </button>
@@ -74,7 +75,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 </div>
                 <div className="drawer-item-text">
                   <span className="drawer-item-title">Overview</span>
-                  <span className="drawer-item-desc">Hero overview & static clinical showcase</span>
+                  <span className="drawer-item-desc">Learn what this tool does</span>
                 </div>
                 <ChevronRightIcon size={14} className="drawer-chevron" />
               </Link>
@@ -88,8 +89,8 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                   <ActivityIcon size={18} />
                 </div>
                 <div className="drawer-item-text">
-                  <span className="drawer-item-title">Analysis</span>
-                  <span className="drawer-item-desc">Interactive CT workstation & consensus diagnosis</span>
+                  <span className="drawer-item-title">Check a Scan</span>
+                  <span className="drawer-item-desc">Upload a chest CT and see results</span>
                 </div>
                 <ChevronRightIcon size={14} className="drawer-chevron" />
               </Link>
@@ -101,7 +102,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
 
           {/* Bottom Settings Group */}
           <div className="drawer-section">
-            <span className="drawer-section-label">System Preferences</span>
+            <span className="drawer-section-label">Preferences</span>
 
             <nav className="drawer-nav-list">
               <Link 
@@ -114,7 +115,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 </div>
                 <div className="drawer-item-text">
                   <span className="drawer-item-title">Settings</span>
-                  <span className="drawer-item-desc">Clinician profile, PACS config & telemetry</span>
+                  <span className="drawer-item-desc">Doctor profile and viewing options</span>
                 </div>
                 <ChevronRightIcon size={14} className="drawer-chevron" />
               </Link>

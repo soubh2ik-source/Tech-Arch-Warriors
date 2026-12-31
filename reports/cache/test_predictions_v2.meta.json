@@ -1,0 +1,15 @@
+{
+  "generated_at_utc": "2026-12-31 10:44:20 UTC",
+  "n_test_slices": 326,
+  "weights_sha256": {
+    "convnext_tiny.pt": "4547e8364c41d1f70f58a9d4432cc09ea81cd2e88fe10ca1f3ffc39c09e8e8b5",
+    "swin_tiny.pt": "c9a6a14159b20c6ae60d87d87b93365422db0fd49ca384ec7228077ddde4e302",
+    "dinov2_small.pt": "f14e3a6df7e1faeb25cee6470f71e8309b0bc84b0e2573a0fa4322af36172273"
+  },
+  "weights_sha256_bundle": "bffc085af94295c316b3bf36397db7e75dfd3a85c53b0370008b312eb4f59edb",
+  "splits_sha256": "3c3a8aa98e8f478439013320d4f1cdc5ba5d6d47c9eb236e40d3f1e91e937cf4",
+  "calibration_sha256": "a66e997878a10f486afb40484d84942ea3144648447fb7ae79a6889c32427535",
+  "tta_views": 5,
+  "device": "cuda",
+  "privacy_note": "Contains only opaque slice/group IDs, labels, model probabilities, and SHA-256 hashes. No images, file paths, or personal data."
+}

@@ -9,8 +9,8 @@ import { ClinicianUser } from "@/types/medical";
 export default function BenchmarksPage() {
   const [user, setUser] = useState<ClinicianUser>({
     name: "Dr. S. Mukherjee, MD",
-    role: "Chief of Thoracic Radiology & Oncology",
-    department: "Pulmonary Diagnostic Center",
+    role: "Lead Chest Scan Doctor",
+    department: "Lung Care Center",
     licenseId: "RAD-8820-ONC",
     badgeNumber: "HACK-2026-V1",
     isLoggedIn: true

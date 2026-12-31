@@ -1,0 +1,86 @@
+name: Backend CI (CPU)
+
+on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - "tests/test_deploy_hardening.py"
+      - ".github/workflows/backend-ci.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "backend/**"
+      - "tests/test_deploy_hardening.py"
+
+jobs:
+  test-and-build-container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install CPU PyTorch and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          pip install -r backend/requirements-deploy.txt pytest
+
+      - name: Run deployment hardening tests (CPU, no GPU)
+        env:
+          PULMOAI_DEVICE: cpu
+          PULMOAI_ENV: production
+          ALLOWED_ORIGINS: http://localhost:3000
+          MAX_CONCURRENT_INFERENCE: "1"
+        run: |
+          python -m pytest -v tests/test_deploy_hardening.py
+
+      - name: Build CPU Docker image
+        run: |
+          docker build -f backend/Dockerfile -t pulmoai-backend:ci .
+
+      - name: Run offline container smoke test
+        run: |
+          docker run -d --name pulmo-smoke \
+            -p 127.0.0.1:7860:7860 \
+            -e PULMOAI_ENV=production \
+            -e ALLOWED_ORIGINS=http://localhost:3000 \
+            -e HF_HUB_OFFLINE=1 \
+            -e TRANSFORMERS_OFFLINE=1 \
+            pulmoai-backend:ci
+
+          for i in $(seq 1 40); do
+            if curl -sf http://127.0.0.1:7860/api/health | grep -q '"ready": true'; then
+              echo "Backend ready on attempt $i"
+              break
+            fi
+            sleep 3
+          done
+
+          curl -sf http://127.0.0.1:7860/api/health | grep -q '"ready": true'
+          curl -sf -X POST http://127.0.0.1:7860/api/predict \
+            -H "Content-Type: application/json" \
+            -d '{"sample_id":"sample_normal"}' | grep -q '"Normal (Healthy Lung)"'
+          docker exec pulmo-smoke id -u | grep -q '^1000$'
+          docker rm -f pulmo-smoke
+
+  # Optional manual deploy job (DISABLED by default).
+  # To enable later, uncomment below and add HF_SPACE_REPO + HF_TOKEN repository secrets.
+  # deploy-hf-space:
+  #   needs: test-and-build-container
+  #   if: github.event_name == 'workflow_dispatch'
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - run: python scripts/assemble_hf_space.py
+  #     - env:
+  #         HF_TOKEN: ${{ secrets.HF_TOKEN }}
+  #         HF_SPACE_REPO: ${{ secrets.HF_SPACE_REPO }}
+  #       run: echo "Add huggingface_hub upload_folder or git push here."

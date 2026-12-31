@@ -6,3 +6,7 @@ pillow>=10.0.0
 opencv-python-headless>=4.8.0
 scikit-learn>=1.3.0
 scipy>=1.11.0
+pydicom>=2.4.0
+# Optional codecs for compressed DICOM transfer syntaxes (JPEG / JPEG2000 / JPEG-LS):
+# pylibjpeg>=2.0.0
+# pylibjpeg-libjpeg>=2.1.0

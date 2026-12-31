@@ -95,7 +95,7 @@ export const HeroOrbitalVisualizer: React.FC<HeroOrbitalVisualizerProps> = ({
         {/* 3D Photorealistic Glassmorphic Lungs Texture Overlay */}
         <img 
           src="/lungs_bg.png" 
-          alt="Thoracic Lung Anatomy" 
+          alt="Drawing of human lungs" 
           className="orbit-lungs-image" 
           loading="eager"
           decoding="async"
@@ -137,7 +137,7 @@ export const HeroOrbitalVisualizer: React.FC<HeroOrbitalVisualizerProps> = ({
             </div>
             <div className="orbit-card-text">
               <span className="card-title">Risk</span>
-              <span className="card-subtitle">Prediction</span>
+              <span className="card-subtitle">Level</span>
             </div>
           </div>
         </div>
@@ -155,8 +155,8 @@ export const HeroOrbitalVisualizer: React.FC<HeroOrbitalVisualizerProps> = ({
               </svg>
             </div>
             <div className="orbit-card-text">
-              <span className="card-title">Clinical</span>
-              <span className="card-subtitle">Insights</span>
+              <span className="card-title">Clear</span>
+              <span className="card-subtitle">Summary</span>
             </div>
           </div>
         </div>
@@ -178,8 +178,8 @@ export const HeroOrbitalVisualizer: React.FC<HeroOrbitalVisualizerProps> = ({
               </svg>
             </div>
             <div className="orbit-card-text">
-              <span className="card-title">Tri-Ensemble</span>
-              <span className="card-subtitle">AI Models</span>
+              <span className="card-title">Three AI</span>
+              <span className="card-subtitle">Helpers</span>
             </div>
           </div>
         </div>
@@ -195,8 +195,8 @@ export const HeroOrbitalVisualizer: React.FC<HeroOrbitalVisualizerProps> = ({
               </svg>
             </div>
             <div className="orbit-card-text">
-              <span className="card-title">Nodule</span>
-              <span className="card-subtitle">Detection</span>
+              <span className="card-title">Spot</span>
+              <span className="card-subtitle">Check</span>
             </div>
           </div>
         </div>

@@ -53,7 +53,7 @@ export const BenignCheckPanel: React.FC<BenignCheckPanelProps> = ({ benignCheck,
   if (loading) {
     return (
       <div className="benign-panel-card benign-loading" role="status" aria-live="polite">
-        <span className="benign-loading-text">Checking auxiliary benign nodule scores...</span>
+        <span className="benign-loading-text">Checking for non-cancer spot signs...</span>
       </div>
     );
   }
@@ -65,9 +65,9 @@ export const BenignCheckPanel: React.FC<BenignCheckPanelProps> = ({ benignCheck,
 
   const { scores, flagged, demo, agreement_with_main: agreement, evidence, threshold } = benignCheck;
   const rows = [
-    { key: "normal", label: "Normal score", val: scores.normal, cls: "is-normal" },
-    { key: "benign", label: "Benign score", val: scores.benign, cls: "is-benign" },
-    { key: "malignant", label: "Malignant score", val: scores.malignant, cls: "is-malignant" },
+    { key: "normal", label: "Normal lung score", val: scores.normal, cls: "is-normal" },
+    { key: "benign", label: "Non-cancer spot (benign) score", val: scores.benign, cls: "is-benign" },
+    { key: "malignant", label: "Cancer-like score", val: scores.malignant, cls: "is-malignant" },
   ];
 
   const hospitalWord = evidence.hospital_count === 1 ? "one hospital" : `${evidence.hospital_count} hospitals`;
@@ -77,7 +77,7 @@ export const BenignCheckPanel: React.FC<BenignCheckPanelProps> = ({ benignCheck,
       {demo && (
         <div className="benign-demo-ribbon" role="note">
           <WarningIcon size={14} />
-          <span>DEMO - not validated</span>
+          <span>DEMO — not tested enough for real use</span>
         </div>
       )}
 
@@ -91,14 +91,14 @@ export const BenignCheckPanel: React.FC<BenignCheckPanelProps> = ({ benignCheck,
         <div className="benign-header-left">
           <InfoCircleIcon size={15} />
           <span id="benign-check-heading" className="benign-title">
-            Benign nodule check (experimental)
+            Non-cancer spot check (trial)
           </span>
         </div>
         <div className="benign-header-right">
           {flagged && (
             <span className="benign-flagged-chip">
               <InfoCircleIcon size={12} />
-              <span>Possible benign pattern</span>
+              <span>Possible non-cancer spot</span>
             </span>
           )}
           <ChevronIcon open={open} />
@@ -111,12 +111,12 @@ export const BenignCheckPanel: React.FC<BenignCheckPanelProps> = ({ benignCheck,
             <div className="benign-conflict-banner" role="alert">
               <WarningIcon size={15} />
               <span>
-                The two checks disagree. Treat this scan as inconclusive and refer to a radiologist.
+                The two checks disagree. Treat this result as unclear and ask a chest scan doctor.
               </span>
             </div>
           )}
 
-          <div className="benign-scores-list" aria-label="Auxiliary head_iqoth scores">
+          <div className="benign-scores-list" aria-label="Extra spot check scores">
             {rows.map((r) => (
               <div key={r.key} className="benign-score-row">
                 <div className="benign-score-meta">
@@ -132,7 +132,7 @@ export const BenignCheckPanel: React.FC<BenignCheckPanelProps> = ({ benignCheck,
                     <span
                       className="benign-thr-marker"
                       style={{ left: `${Math.max(0, Math.min(100, threshold * 100))}%` }}
-                      title={`Flag threshold score: ${(threshold * 100).toFixed(0)}`}
+                      title={`Flag mark: ${(threshold * 100).toFixed(0)}`}
                     />
                   )}
                 </div>
@@ -141,16 +141,23 @@ export const BenignCheckPanel: React.FC<BenignCheckPanelProps> = ({ benignCheck,
           </div>
 
           <p className="benign-score-note">
-            Uncalibrated auxiliary head scores (0&ndash;100 scale), not probability of benign. Flag threshold: {(threshold * 100).toFixed(0)}.
+            These are rough scores from 0 to 100, not the chance that a spot is non-cancerous. The flag mark is {(threshold * 100).toFixed(0)}.
           </p>
 
           <p className="benign-evidence-line">
-            Validated on <strong>{evidence.benign_patients_validated}</strong> benign patients ({evidence.benign_slices_validated} slices) from {hospitalWord} ({evidence.source}).
+            Tested on only <strong>{evidence.benign_patients_validated}</strong> patients ({evidence.benign_slices_validated} scans) from {hospitalWord}.
           </p>
 
           <p className="benign-caution-copy">
-            A benign-looking pattern does not rule out cancer. Benign nodules still need clinical follow-up. Radiologist review is required.
+            Even if a spot looks non-cancerous, it does not rule out cancer. A doctor must still check and follow up.
           </p>
+
+          <details data-technical-details className="tech-details-box">
+            <summary>Technical details</summary>
+            <p style={{ margin: "4px 0 0 0", fontSize: 11, color: "#94b8cc", lineHeight: 1.45 }}>
+              Uncalibrated auxiliary head_iqoth scores (source: {evidence.source}, config v{benignCheck.config_version}).
+            </p>
+          </details>
         </div>
       )}
     </section>

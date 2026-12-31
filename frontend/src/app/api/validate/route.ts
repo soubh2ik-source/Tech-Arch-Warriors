@@ -12,8 +12,8 @@ export async function POST(req: NextRequest) {
           valid: false,
           error: {
             code: "BAD_REQUEST",
-            title: "Missing Payload",
-            message: "No image payload provided for validation.",
+            title: "No image found",
+            message: "Please choose an image file and try again.",
             telemetry: {}
           }
         },
@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       valid: true,
       telemetry: {
-        note: "Pre-flight heuristic check passed",
+        note: "Quick image check passed",
         source: "client_preflight"
       }
     });
@@ -89,8 +89,8 @@ export async function POST(req: NextRequest) {
         valid: false,
         error: {
           code: "SERVER_ERROR",
-          title: "Internal Error",
-          message,
+          title: "Something went wrong",
+          message: "We could not check this image right now. Please try again.",
           telemetry: {}
         }
       },

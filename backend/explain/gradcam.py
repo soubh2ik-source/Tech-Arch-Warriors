@@ -351,10 +351,10 @@ class ConvNeXtCAMExplainer:
             "raw_peak": round(raw_peak, 6),
             "lung_focus": lung_focus,
             "notes": [
-                "Heatmap intensities are min-max normalized relative within this scan.",
-                "Generated from ConvNeXt-Tiny (40% of ensemble vote) on the canonical non-TTA view.",
-                "Lung-focus score uses an approximate classical threshold-based lung mask.",
-                "Not a lesion segmentation and not diagnostic evidence. Research use only.",
+                "Colors only compare spots within this single scan.",
+                "Highlight map comes from the main helper model (40% of the vote).",
+                "The share inside the lungs is a rough guess, not an exact outline.",
+                "This map does not outline a tumor and is not medical proof. Research use only.",
             ],
             "latency_ms": latency_ms,
         }

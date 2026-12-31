@@ -115,3 +115,7 @@ opencode.jsonc
 scratch/
 tmp/
 temp/
+tmp_dicom_verify/
+
+# Generated Hugging Face Space mirror (regenerate via scripts/assemble_hf_space.py)
+deploy/hf-space/

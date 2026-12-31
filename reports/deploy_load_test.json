@@ -1,0 +1,52 @@
+{
+  "timestamp_utc": "2026-12-31T10:17:08Z",
+  "device": "cpu",
+  "cpu_threads": 2,
+  "offline_mode": true,
+  "startup_warmup_s": 16.33,
+  "idle_rss_mb": 1274.4,
+  "post_predict_rss_mb": 1277.1,
+  "post_explain_rss_mb": 1361.3,
+  "peak_rss_mb": 1467.6,
+  "rss_note": "Measured in a separate dedicated CPU process (2 threads, offline mode) using 64-bit Win32 GetProcessMemoryInfo after the initial run's ctypes signature returned -1.",
+  "sequential_5view_predict": {
+    "requests": 8,
+    "errors": 0,
+    "p50_ms": 2526.3,
+    "p95_ms": 2860.4,
+    "min_ms": 2405.8,
+    "max_ms": 2918.1
+  },
+  "concurrent_burst_4_clients": {
+    "max_concurrent_inference": 1,
+    "statuses": {
+      "200": 4
+    },
+    "p50_ms_200_only": 6186.2,
+    "p95_ms_200_only": 9648.9
+  },
+  "explain_single_cpu": {
+    "status": 200,
+    "latency_ms": 3634.7
+  },
+  "tta_views_tradeoff_cpu": {
+    "1_views": {
+      "p50_ms": 505.7,
+      "p95_ms": 524.3,
+      "class_matches_vs_gpu_5v": "4/4",
+      "max_prob_delta_vs_gpu_5v": 0.004581
+    },
+    "3_views": {
+      "p50_ms": 1398.3,
+      "p95_ms": 1446.5,
+      "class_matches_vs_gpu_5v": "4/4",
+      "max_prob_delta_vs_gpu_5v": 0.003661
+    },
+    "5_views": {
+      "p50_ms": 2336.2,
+      "p95_ms": 2408.2,
+      "class_matches_vs_gpu_5v": "4/4",
+      "max_prob_delta_vs_gpu_5v": 3.3e-05
+    }
+  }
+}

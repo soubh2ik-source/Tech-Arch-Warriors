@@ -1,0 +1,11 @@
+# PulmoAI V2 — Pinned CPU-only deployment dependencies (Python 3.11 Linux slim)
+# Note: torch is installed separately in backend/Dockerfile from the official CPU wheel index:
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+# Local GPU development continues using backend/requirements.txt untouched.
+transformers==4.48.3
+huggingface-hub==0.28.1
+numpy==1.26.4
+pillow==11.1.0
+opencv-python-headless==4.10.0.84
+scikit-learn==1.6.1
+scipy==1.15.1

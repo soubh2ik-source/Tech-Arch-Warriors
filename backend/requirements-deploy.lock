@@ -1,0 +1,40 @@
+# Local verified Python version lock snapshot (PREPARE-ONLY MODE)
+# Captured: 2026-12-31 from working local environment (Windows, Python 3.14.4)
+#
+# IMPORTANT: This snapshot records the exact package versions verified locally
+# (including the CUDA torch wheel below) for reproducibility tracking.
+# Because backend/Dockerfile builds on Linux python:3.11-slim with CPU-only
+# PyTorch, regenerate this lockfile inside the built container on deploy day:
+#   docker run --rm pulmoai-backend:cpu pip freeze > backend/requirements-deploy.lock
+# Do NOT pass this CUDA lockfile directly to the CPU Docker build.
+# (backend/Dockerfile installs from backend/requirements-deploy.txt.)
+
+torch==2.13.0+cu126
+transformers==5.13.0
+huggingface-hub==1.22.0
+numpy==2.4.6
+pillow==11.3.0
+opencv-python-headless==5.0.0.93
+opencv-python==5.0.0.93
+scikit-learn==1.9.0
+scipy==1.18.0
+safetensors==0.8.0
+tokenizers==0.22.2
+packaging==26.2
+pyyaml==6.0.3
+requests==2.31.0
+tqdm==4.68.3
+filelock==3.29.7
+regex==2026.6.28
+joblib==1.5.3
+threadpoolctl==3.6.0
+typing-extensions==4.16.0
+sympy==1.14.0
+networkx==3.6.1
+jinja2==3.1.6
+markupsafe==3.0.3
+fsspec==2026.6.0
+urllib3==2.6.3
+certifi==2026.6.17
+charset-normalizer==3.4.7
+idna==3.18

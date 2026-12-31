@@ -10,6 +10,7 @@ calibrated on 1,400+ axial CT slices across multiple hospitals/scanners.
 """
 
 import json
+import os
 import time
 from pathlib import Path
 from typing import Dict, Any, Tuple, Optional
@@ -39,16 +40,16 @@ CLASSES = [
 
 MODEL_DISPLAY = {
     "convnext_tiny": {
-        "name": "ConvNeXt-Tiny (Multi-Window 288px)",
-        "role": "Fine parenchymal texture, micro-nodule & spiculation capture",
+        "name": "Main model (40% vote)",
+        "role": "Looks at fine lung texture and small spot outlines",
     },
     "swin_tiny": {
-        "name": "Swin-Tiny (Shifted-Window Transformer)",
-        "role": "Global bilateral thoracic context & lobar consolidation",
+        "name": "Second model (40% vote)",
+        "role": "Looks at both lungs as a whole",
     },
     "dinov2_small": {
-        "name": "DINOv2-Small (Self-Supervised ViT)",
-        "role": "Cross-scanner foundation representation & OOD robustness",
+        "name": "Third model (20% vote)",
+        "role": "Helps handle scans from different machines",
     },
 }
 
@@ -59,7 +60,9 @@ class MultiTaskCTModel(nn.Module):
         self.hf_id = hf_id
         self.pool_mode = pool_mode
         cfg = AutoConfig.from_pretrained(hf_id)
-        self.backbone = AutoModel.from_pretrained(hf_id, config=cfg)
+        # All ensemble parameters are loaded from committed .pt state dicts with strict=True,
+        # so build from config JSON only (no duplicate pretrained weight download required).
+        self.backbone = AutoModel.from_config(cfg)
         hdim = getattr(cfg, "hidden_size", None)
         if hdim is None:
             hdim = cfg.hidden_sizes[-1]
@@ -92,14 +95,47 @@ class MultiTaskCTModel(nn.Module):
         return self.head_subtype(f), self.head_binary(f), self.head_iqoth(f), feat
 
 
-def make_tta_views(img_rgb_u8: np.ndarray) -> np.ndarray:
-    """Produces 5 deterministic geometric & contrast TTA views from preprocessed 3ch CT."""
+def resolve_device(requested: Optional[str] = None) -> torch.device:
+    """Selects inference device from PULMOAI_DEVICE=auto|cpu|cuda."""
+    mode = (requested or os.environ.get("PULMOAI_DEVICE", "auto")).strip().lower()
+    if mode == "cpu":
+        return torch.device("cpu")
+    if mode == "cuda":
+        if not torch.cuda.is_available():
+            raise RuntimeError("PULMOAI_DEVICE=cuda was requested, but CUDA is not available.")
+        return torch.device("cuda")
+    if mode != "auto":
+        raise ValueError(f"Unsupported PULMOAI_DEVICE '{mode}'. Use auto, cpu, or cuda.")
+    return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+
+def resolve_tta_views(requested: Optional[int] = None) -> int:
+    """Reads optional PULMOAI_TTA_VIEWS (1, 3, or 5; default 5 matches current behavior)."""
+    if requested is None:
+        raw = os.environ.get("PULMOAI_TTA_VIEWS", "5").strip()
+        try:
+            n = int(raw) if raw else 5
+        except ValueError:
+            n = 5
+    else:
+        n = int(requested)
+    if n not in (1, 3, 5):
+        return 5
+    return n
+
+
+def make_tta_views(img_rgb_u8: np.ndarray, num_views: int = 5) -> np.ndarray:
+    """Produces deterministic geometric & contrast TTA views (1, 3, or 5) from 3ch CT."""
+    if num_views <= 1:
+        return img_rgb_u8[None]
     h, w = img_rgb_u8.shape[:2]
     v1 = img_rgb_u8
     v2 = np.ascontiguousarray(img_rgb_u8[:, ::-1, :])
     ch, cw = int(h * 0.92), int(w * 0.92)
     sy, sx = (h - ch) // 2, (w - cw) // 2
     v3 = cv2.resize(img_rgb_u8[sy:sy + ch, sx:sx + cw], (w, h), interpolation=cv2.INTER_LINEAR)
+    if num_views == 3:
+        return np.stack([v1, v2, v3], axis=0)
     f = img_rgb_u8.astype(np.float32)
     mean = f.mean(axis=(0, 1), keepdims=True)
     v4 = np.clip((f - mean) * 1.12 + mean, 0.0, 255.0).astype(np.uint8)
@@ -168,7 +204,18 @@ def fuse_binary_and_subtype(
 class V2EnsembleEngine:
     def __init__(self, models_dir: Path):
         self.models_dir = Path(models_dir)
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.device = resolve_device()
+        self.tta_views = resolve_tta_views()
+        self.ready = False
+        if self.device.type == "cpu":
+            raw_threads = os.environ.get("PULMOAI_CPU_THREADS", "0").strip()
+            try:
+                n_threads = int(raw_threads) if raw_threads else 0
+            except ValueError:
+                n_threads = 0
+            if n_threads > 0:
+                torch.set_num_threads(n_threads)
+                print(f"[V2 Ensemble] Configured PyTorch CPU threads={n_threads}.")
         self.models: Dict[str, MultiTaskCTModel] = {}
         self.specs: Dict[str, Dict[str, Any]] = {}
         self.calibration: Dict[str, Any] = {
@@ -223,10 +270,10 @@ class V2EnsembleEngine:
             self.gatekeeper_backbone = AutoModel.from_pretrained("facebook/dinov2-small").to(self.device).eval()
             print(f"[V2 Gatekeeper] Loaded FROZEN DINOv2-Small CT centroid ({c.shape[0]}-dim, thr={self.gatekeeper_threshold:.3f})")
 
-        # Pre-warm CUDA graphs
+        # Pre-warm all backbones + gatekeeper so the first user request is fast
         if self.models:
             dummy = torch.zeros((1, 3, 224, 224), dtype=torch.float32, device=self.device)
-            with torch.no_grad():
+            with torch.inference_mode():
                 for tag, m in self.models.items():
                     sz = self.specs[tag]["img_size"]
                     d = dummy if sz == 224 else torch.zeros((1, 3, sz, sz), dtype=torch.float32, device=self.device)
@@ -235,7 +282,7 @@ class V2EnsembleEngine:
                 if self.gatekeeper_backbone is not None:
                     with torch.amp.autocast("cuda", enabled=(self.device.type == "cuda")):
                         self.gatekeeper_backbone(pixel_values=dummy)
-            print(f"[V2 Ensemble] Pre-warmed {len(self.models)}/3 backbones + gatekeeper on {self.device}.")
+            print(f"[V2 Ensemble] Pre-warmed {len(self.models)}/3 backbones + gatekeeper on {self.device} (tta_views={self.tta_views}).")
 
         self.reload_triage_config()
         self.reload_benign_config()
@@ -254,6 +301,8 @@ class V2EnsembleEngine:
                 device=self.device,
             )
             print(f"[V2 Explain] Wrapped ConvNeXt-Tiny ({cn_size}px) for Grad-CAM / LayerCAM (default={DEFAULT_EXPLAIN_METHOD}).")
+
+        self.ready = True
 
     def reload_triage_config(self, path: Optional[Path] = None) -> Optional[Dict[str, Any]]:
         try:
@@ -279,7 +328,7 @@ class V2EnsembleEngine:
         print(f"[V2 Benign] Loaded config={cfg_path.name if self.benign_config else 'missing'} -> mode='{mode}'.")
         return self.benign_config
 
-    @torch.no_grad()
+    @torch.inference_mode()
     def check_ood_dinov2(self, image_bytes: bytes) -> Tuple[bool, Dict[str, Any]]:
         """Runs fast single-pass FROZEN DINOv2-Small CT manifold similarity check on preprocessed image."""
         t0 = time.perf_counter()
@@ -303,12 +352,13 @@ class V2EnsembleEngine:
             "tier2_latency_ms": round(dt, 2),
         }
 
-    @torch.no_grad()
+    @torch.inference_mode()
     def predict(self, image_bytes: bytes, use_tta: bool = True, return_details: bool = False) -> Dict[str, Any]:
-        """Runs scanner-invariant 3-channel preprocessing + multi-backbone 5-view TTA inference."""
+        """Runs scanner-invariant 3-channel preprocessing + multi-backbone TTA inference."""
         t0 = time.perf_counter()
         proc_288 = preprocess_ct_3ch(image_bytes, target_size=288)
-        views = make_tta_views(proc_288) if use_tta else proc_288[None]
+        n_req = self.tta_views if use_tta else 1
+        views = make_tta_views(proc_288, num_views=n_req)
         n_views = int(views.shape[0])
 
         weights = self.calibration.get("weights", {})
