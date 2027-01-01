@@ -82,3 +82,14 @@ No API field names, machine error codes, layout structures, color schemes, or be
 | `validator.py` & `api_server.py` | `"Non-Lung Anatomical Structure"` / `"Extracted anatomical features deviate..."` | `"Not a chest CT scan"` / `"This does not look like a chest CT scan. Please upload a black-and-white CT image of the chest."` | Plain message; error code unchanged. |
 | `constants.ts` | `"Zero missed cancer guarantee (99.62% Malignancy Recall benchmark)"` | `"In the earlier 315-scan test, 99.62% of cancer scans were found. This is not a promise for new scans."` | Removes overstated guarantee; preserves number. |
 | `Header.tsx`, `NavigationDrawer.tsx` | `"PulmoVision AI"` / `"PulmoVision"` | `"PulmoAI"` | One product name everywhere. |
+
+
+## Conformal Prediction Sets (`feature/conformal-sets`, 2027-01-01)
+
+| File | What changed and why |
+| :--- | :--- |
+| `frontend/src/content/glossary.ts` & `docs/plain-language-glossary.md` | Added `prediction_set` ("Possible results list (prediction set)"). |
+| `frontend/src/components/PossibleResultsPanel.tsx` | Added plain-language list, measured coverage sentence, shortfall warning, two-hospital / average-over-many-scans caveat, and `<details data-technical-details>`. |
+| `frontend/src/components/ConformalBenchmarksSection.tsx` | Added "How Often the List Had the Right Answer" subsection with plain-language lead, shortfall callout, goal-vs-test chart, and per-class table. |
+| `frontend/src/content/reportCopy.ts` & `frontend/src/lib/pdf/` | Added auto-numbered "Possible results list" PDF/preview section using banned-term-safe wording ("score for this one scan", never "chance" or "guarantee"). |
+| `backend/conformal/runtime.py` & `backend/api_server.py` | Plain caveats and triage reason texts (`CONFORMAL_DETECTION_UNSURE`, `SUBTYPE_UNCERTAIN`). |

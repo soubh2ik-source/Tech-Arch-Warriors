@@ -7192,3 +7192,171 @@ a {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* ================================================================
+   CONFORMAL PREDICTION ("POSSIBLE RESULTS") PANEL
+   ================================================================ */
+.pset-panel-card {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(5, 22, 24, 0.72);
+  border: 1px solid rgba(2, 255, 224, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pset-panel-card.is-det-unsure {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(45, 24, 6, 0.55);
+}
+
+.pset-panel-card.is-type-unsure {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(7, 25, 38, 0.72);
+}
+
+.pset-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pset-header-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #e2e8f0;
+}
+
+.pset-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.pset-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.pset-status-chip.is-one {
+  color: #5eead4;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(94, 234, 212, 0.35);
+}
+
+.pset-status-chip.is-type {
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(125, 211, 252, 0.38);
+}
+
+.pset-status-chip.is-det {
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(252, 211, 77, 0.5);
+}
+
+.pset-lead {
+  margin: 0;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.pset-chip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pset-class-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f1f5f9;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+}
+
+.pset-class-pill.is-top {
+  border-color: rgba(2, 255, 224, 0.5);
+}
+
+.pset-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #02ffe0;
+}
+
+.pset-alert-line {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fcd34d;
+}
+
+.pset-small-warn {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #fde68a;
+  line-height: 1.38;
+}
+
+.pset-measured-line {
+  margin: 0;
+  font-size: 12px;
+  color: #e2e8f0;
+  line-height: 1.4;
+}
+
+.pset-shortfall-line {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fdba74;
+}
+
+.pset-caveat-line {
+  margin: 0;
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.38;
+}
+
+.pset-tech-body {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pset-tech-body p {
+  margin: 0;
+}

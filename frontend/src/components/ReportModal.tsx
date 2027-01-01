@@ -123,6 +123,7 @@ const ReportModalContent: React.FC<Omit<ReportModalProps, "isOpen" | "user">> = 
   const showHeatmapSection = Boolean(display?.heatmap);
   const showBenignSection = Boolean(display?.benign);
   const showConfidenceSection = Boolean(display?.confidence);
+  const showPossibleResultsSection = Boolean(display?.predictionSet);
 
   // Compute exact sequential section numbers matching buildReportPdf.ts.
   const sectionNumbers = useMemo(() => {
@@ -136,6 +137,7 @@ const ReportModalContent: React.FC<Omit<ReportModalProps, "isOpen" | "user">> = 
       resultSummary: next(),
       modelScores: next(),
       confidence: showConfidenceSection ? next() : null,
+      possibleResults: showPossibleResultsSection ? next() : null,
       heatmap: showHeatmapSection ? next() : null,
       benign: showBenignSection ? next() : null,
       importantInfo: next(),
@@ -144,6 +146,7 @@ const ReportModalContent: React.FC<Omit<ReportModalProps, "isOpen" | "user">> = 
     };
   }, [
     showConfidenceSection,
+    showPossibleResultsSection,
     showHeatmapSection,
     showBenignSection,
     includeReviewerNotes,
@@ -545,6 +548,63 @@ const ReportModalContent: React.FC<Omit<ReportModalProps, "isOpen" | "user">> = 
                         )}
                       </>
                     )}
+                  </section>
+                )}
+
+                {/* Section: Possible results list (optional conformal prediction set) */}
+                {showPossibleResultsSection && display.predictionSet && sectionNumbers.possibleResults && (
+                  <section className="formal-section">
+                    <h2 className="formal-section-heading">
+                      {sectionNumbers.possibleResults}. {REPORT_COPY.sectionTitles.possibleResults}
+                    </h2>
+                    <div
+                      className={`formal-summary-box ${
+                        display.predictionSet.summaryCode === "DETECTION_UNSURE" ? "is-thick" : ""
+                      }`}
+                    >
+                      <div className="formal-summary-status">
+                        {display.predictionSet.summaryCode === "DETECTION_UNSURE"
+                          ? REPORT_COPY.possibleResults.statusDetUnsure
+                          : display.predictionSet.summaryCode === "CANCER_TYPE_UNSURE"
+                            ? REPORT_COPY.possibleResults.statusTypeUnsure
+                            : REPORT_COPY.possibleResults.statusSingle}
+                        {": "}
+                        {display.predictionSet.summaryCode === "DETECTION_UNSURE"
+                          ? REPORT_COPY.possibleResults.headingDetUnsure
+                          : display.predictionSet.summaryCode === "CANCER_TYPE_UNSURE"
+                            ? REPORT_COPY.possibleResults.headingTypeUnsure
+                            : REPORT_COPY.possibleResults.headingSingle}
+                      </div>
+                      <p className="formal-summary-val-bold" style={{ margin: "4px 0" }}>
+                        {display.predictionSet.classes.join("  |  ")}
+                      </p>
+                      {display.predictionSet.measuredPctText !== null && (
+                        <p className="formal-body-p" style={{ margin: "2px 0" }}>
+                          {REPORT_COPY.possibleResults.measuredTemplate(
+                            display.predictionSet.measuredPctText,
+                            display.predictionSet.goalPctText
+                          )}
+                        </p>
+                      )}
+                      {display.predictionSet.belowTargetBeyondError && display.predictionSet.rangeText && (
+                        <p className="formal-body-p" style={{ margin: "2px 0", fontWeight: 700 }}>
+                          This fell short of the {display.predictionSet.goalPctText}% goal on unseen test scans ({display.predictionSet.rangeText}).
+                        </p>
+                      )}
+                      {display.predictionSet.belowTargetClassesBeyondError.length > 0 && (
+                        <p className="formal-body-p" style={{ margin: "2px 0", fontWeight: 700 }}>
+                          Below the {display.predictionSet.goalPctText}% goal on unseen test scans: {display.predictionSet.belowTargetClassesBeyondError.join(", ")}.
+                        </p>
+                      )}
+                      {display.predictionSet.smallSampleFlag && (
+                        <p className="formal-fig-note" style={{ margin: "2px 0" }}>
+                          {REPORT_COPY.possibleResults.smallSampleNote}
+                        </p>
+                      )}
+                      <p className="formal-fig-note" style={{ margin: "2px 0 0 0" }}>
+                        {REPORT_COPY.possibleResults.caveat}
+                      </p>
+                    </div>
                   </section>
                 )}
 

@@ -1,0 +1,17 @@
+# Conformal Prediction — Decisions Log
+
+**Date:** 2027-01-01
+**Branch:** `feature/conformal-sets` (from `main` @ `1342083`)
+
+| ID | Decision | Reason & Evidence |
+| :--- | :--- | :--- |
+| **D1** | Reuse `reports/cache/test_predictions_v2.csv` (hash-verified) and create `reports/cache/val_predictions_v2.csv` | All 3 `.pt` SHA-256 hashes, `splits_sha256`, and `calibration_sha256` match identically; no images/paths/PHI stored. |
+| **D2** | Include `iqoth` `Normal` (`y=2`, 52 slices / 6 pts in VAL; 74 / 6 in TEST) alongside `chest_ct` (`0..3`) for 4-class calibration; exclude `iqoth` `Malignant` (no subtype label) and `iqoth` `Benign` (no 4-class or binary label) | `iqoth` Malignant is used for **detection-level verification** (`any cancer class in set`). `iqoth` Benign is reported **descriptively only** and explicitly excluded from coverage claims. |
+| **D3** | Pure NumPy + SciPy implementation (`backend/conformal/`) | Zero extra dependencies; exact finite-sample rank `ceil((n+1)(1-alpha))` and cluster-weighted conformal quantiles (Tibshirani et al. 2019). |
+| **D4** | Deterministic nonconformity scores only (`LAC`, unrandomized `APS`, `RAPS` `lam=0.05, k_reg=1`) | Randomized sets would vary across identical calls, violating clinical/UI reproducibility. |
+| **D5** | Disqualify trivial/noisy candidates on VAL (`avg_set_size >= 3.0` or `det_unsure_rate >= 0.35`) before choosing best usable candidate | On 200 stratified 50/50 VAL splits, `lac_cw_mondrian_90_incl` passed nominal targets **only** by returning all 4 classes (`size=4.00`, `det_unsure=1.00`); even on full VAL it returned `{Normal, Large Cell, Squamous}` on every healthy scan. `aps_marginal_90` flagged `49%` of VAL scans as `DETECTION_UNSURE` (`80%` on Adeno, `100%` on Large Cell, `26%` on Normal). |
+| **D6** | Select **`lac_cw_marginal_90`** (`LAC`, cluster-weighted marginal, `alpha=0.10`, `q=0.718195`) strictly on VAL | Among 7 usable candidates, none met all 4 class targets simultaneously (tiny `Large Cell`: `n=8` / 4 groups, `Squamous`: `n=7` / 4 groups). `lac_cw_marginal_90` achieved the highest worst-class coverage (`0.56` on Large Cell vs `0.36` unweighted `lac_marginal_90`), higher group-weighted coverage (`0.947` vs `0.872`), compact sets (`1.37` VAL / `1.16` TEST avg), and low `det_unsure` (`8%` VAL / `1.9%` TEST). |
+| **D7** | Do **NOT** retune method or quantile after observing TEST shortfall (`Squamous` = `39.5%`, marginal = `83.1%`) | Strictly obeys data discipline: TEST is verification only. All shortfalls and caveats are surfaced prominently in `conformal_config.json`, UI panels, PDF report, `BENCHMARKS.md`, and `docs/conformal_prediction.md`. |
+| **D8** | Ship flagged as **`small_sample_flag: true` / `experimental: true`** | `VAL` has only 30 independent units total (`4` Large Cell, `4` Squamous, `9` Normal, `13` Adeno) and `TEST` has only 31 units (`4` Large Cell, `5` Squamous, `9` Normal, `13` Adeno). |
+| **D9** | Integrate conformal triage hook post-`evaluate_triage(...)` in `backend/api_server.py` (mirroring benign B2 hook) | Keeps `backend/confidence/triage.py` and existing `triage_config.json` unit tests untouched while escalating `DETECTION_UNSURE` → `refer_to_radiologist` and adding `SUBTYPE_UNCERTAIN` for `CANCER_TYPE_UNSURE`. |
+| **D10** | Keep `deploy/smoke_routes.json` unchanged | No new HTTP route was added; `/api/predict` and `/api/health` are additive only. |

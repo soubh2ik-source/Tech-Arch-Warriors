@@ -755,6 +755,95 @@ export const REPORT_SECTIONS: PdfSectionDefinition[] = [
     },
   },
   {
+    key: "possibleResults",
+    shouldRender: (ctx) => ctx.display.predictionSet !== null,
+    render: (ctx, sectionNumber) => {
+      const ps = ctx.display.predictionSet!;
+      const { palette, fontBold, fontRegular, marginX, contentWidth } = ctx;
+      const innerW = contentWidth - 20;
+
+      const lead =
+        ps.summaryCode === "DETECTION_UNSURE"
+          ? REPORT_COPY.possibleResults.headingDetUnsure
+          : ps.summaryCode === "CANCER_TYPE_UNSURE"
+            ? REPORT_COPY.possibleResults.headingTypeUnsure
+            : REPORT_COPY.possibleResults.headingSingle;
+      const statusText =
+        ps.summaryCode === "DETECTION_UNSURE"
+          ? REPORT_COPY.possibleResults.statusDetUnsure
+          : ps.summaryCode === "CANCER_TYPE_UNSURE"
+            ? REPORT_COPY.possibleResults.statusTypeUnsure
+            : REPORT_COPY.possibleResults.statusSingle;
+
+      const classLine = ps.classes.map((c) => sanitizePdfText(c)).join("  |  ");
+      const leadLines = wrapTextToWidth(`${statusText}: ${lead}`, fontBold, 9, innerW);
+      const clsLines = wrapTextToWidth(classLine, fontBold, 9.2, innerW);
+      const extraLines: string[] = [];
+      if (ps.measuredPctText !== null) {
+        extraLines.push(
+          ...wrapTextToWidth(
+            REPORT_COPY.possibleResults.measuredTemplate(ps.measuredPctText, ps.goalPctText),
+            fontRegular,
+            8.4,
+            innerW
+          )
+        );
+      }
+      if (ps.belowTargetBeyondError && ps.rangeText) {
+        extraLines.push(
+          ...wrapTextToWidth(
+            `This fell short of the ${ps.goalPctText}% goal on unseen test scans (${ps.rangeText}).`,
+            fontBold,
+            8.3,
+            innerW
+          )
+        );
+      }
+      if (ps.belowTargetClassesBeyondError.length > 0) {
+        extraLines.push(
+          ...wrapTextToWidth(
+            `Below the ${ps.goalPctText}% goal on unseen test scans: ${ps.belowTargetClassesBeyondError.join(", ")}.`,
+            fontBold,
+            8.2,
+            innerW
+          )
+        );
+      }
+      if (ps.smallSampleFlag) {
+        extraLines.push(
+          ...wrapTextToWidth(REPORT_COPY.possibleResults.smallSampleNote, fontRegular, 8.2, innerW)
+        );
+      }
+      extraLines.push(
+        ...wrapTextToWidth(REPORT_COPY.possibleResults.caveat, fontRegular, 8.1, innerW)
+      );
+
+      const boxH = 12 + leadLines.length * 11.5 + 2 + clsLines.length * 12 + 4 + extraLines.length * 10.6;
+      ctx.ensureSpace(22 + boxH + sectionGap(ctx));
+      drawNumberedHeading(ctx, sectionNumber, REPORT_COPY.sectionTitles.possibleResults);
+
+      const page = ctx.pages[ctx.pageIndex];
+      const boxBottom = ctx.y - boxH;
+      page.drawRectangle({
+        x: marginX,
+        y: boxBottom,
+        width: contentWidth,
+        height: boxH,
+        color: palette.white,
+        borderColor: ps.summaryCode === "DETECTION_UNSURE" ? palette.text : palette.muted,
+        borderWidth: ps.summaryCode === "DETECTION_UNSURE" ? 1.5 : 0.75,
+      });
+
+      let cy = ctx.y - 7;
+      cy = drawWrappedLines(page, leadLines, marginX + 10, cy, fontBold, 9, 11.5, palette.navy);
+      cy -= 2;
+      cy = drawWrappedLines(page, clsLines, marginX + 10, cy, fontBold, 9.2, 12, palette.text);
+      cy -= 3;
+      drawWrappedLines(page, extraLines, marginX + 10, cy, fontRegular, 8.2, 10.6, palette.muted);
+      ctx.y = boxBottom - sectionGap(ctx);
+    },
+  },
+  {
     key: "heatmap",
     shouldRender: (ctx) => Boolean(ctx.display.heatmap && ctx.embeddedHeatmap),
     render: (ctx, sectionNumber) => {

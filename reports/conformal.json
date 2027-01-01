@@ -1,0 +1,892 @@
+{
+  "generated_at_utc": "2027-01-01 08:44:28 UTC",
+  "fingerprint": "84e1fa79a9efe4eb28d3d17cb40122cb49d7bde76fd3bee2d622cec7db729e4d",
+  "hashes": {
+    "weights_sha256": {
+      "convnext_tiny.pt": "4547e8364c41d1f70f58a9d4432cc09ea81cd2e88fe10ca1f3ffc39c09e8e8b5",
+      "swin_tiny.pt": "c9a6a14159b20c6ae60d87d87b93365422db0fd49ca384ec7228077ddde4e302",
+      "dinov2_small.pt": "f14e3a6df7e1faeb25cee6470f71e8309b0bc84b0e2573a0fa4322af36172273"
+    },
+    "splits_sha256": "3c3a8aa98e8f478439013320d4f1cdc5ba5d6d47c9eb236e40d3f1e91e937cf4",
+    "cal_sha256": "a66e997878a10f486afb40484d84942ea3144648447fb7ae79a6889c32427535"
+  },
+  "selected_config": {
+    "version": "1.0.0",
+    "selected_name": "lac_cw_marginal_90",
+    "method": "lac",
+    "mode": "cluster_weighted_marginal",
+    "small_class_fallback": "include_class",
+    "coverage_target": 0.9,
+    "alpha_targets_per_class": {
+      "Adenocarcinoma": 0.1,
+      "Large Cell Carcinoma": 0.1,
+      "Normal (Healthy Lung)": 0.1,
+      "Squamous Cell Carcinoma": 0.1
+    },
+    "quantiles": [
+      0.71819457,
+      0.71819457,
+      0.71819457,
+      0.71819457
+    ],
+    "selection_rationale": "Excluded 8 trivial/noisy candidate(s) (avg_size >= 3.0 or det_unsure >= 0.35). None of the 7 usable candidates met every class target minus 0.02 slack across 200 VAL splits (tiny Large Cell n=8 / 4 groups and Squamous n=7 / 4 groups); chose highest worst-class gap 'lac_cw_marginal_90' (worst_gap=-0.336, avg_size=1.366, group_cov=0.947, marginal_cov=0.962).",
+    "calibration_sizes": {
+      "total_slices": 121,
+      "total_units": 30,
+      "per_class": {
+        "Adenocarcinoma": {
+          "slices": 40,
+          "units": 13,
+          "min_n_required": 9,
+          "below_min_slices": false,
+          "below_min_units": false
+        },
+        "Large Cell Carcinoma": {
+          "slices": 8,
+          "units": 4,
+          "min_n_required": 9,
+          "below_min_slices": true,
+          "below_min_units": true
+        },
+        "Normal (Healthy Lung)": {
+          "slices": 66,
+          "units": 9,
+          "min_n_required": 9,
+          "below_min_slices": false,
+          "below_min_units": false
+        },
+        "Squamous Cell Carcinoma": {
+          "slices": 7,
+          "units": 4,
+          "min_n_required": 9,
+          "below_min_slices": true,
+          "below_min_units": true
+        }
+      },
+      "per_dataset": {
+        "chest_ct": {
+          "slices": 69,
+          "units": 24
+        },
+        "iqoth_normal_only": {
+          "slices": 52,
+          "units": 6
+        }
+      },
+      "excluded_val_iqoth_malignant": {
+        "slices": 71,
+        "units": 5
+      },
+      "excluded_val_iqoth_benign": {
+        "slices": 16,
+        "units": 2
+      }
+    },
+    "fallback_classes": [],
+    "small_sample_flag": true
+  },
+  "marginal_test": {
+    "point": 0.8309,
+    "n_covered": 172,
+    "n_slices": 207,
+    "n_units": 31,
+    "ci_low": 0.713,
+    "ci_high": 0.9441,
+    "ci_low_pct_outward": 71.3,
+    "ci_high_pct_outward": 94.5,
+    "degenerate": false,
+    "unit_exact_cp": {
+      "k_units_ge50pct": 26,
+      "n_units": 31,
+      "ci_low": 0.6627,
+      "ci_high": 0.9455,
+      "ci_low_pct_outward": 66.2,
+      "ci_high_pct_outward": 94.6
+    },
+    "small_cell": false
+  },
+  "alpha_sweep": [
+    {
+      "alpha": 0.01,
+      "nominal": 0.99,
+      "coverage": {
+        "point": 1.0,
+        "n_covered": 207,
+        "n_slices": 207,
+        "n_units": 31,
+        "ci_low": 1.0,
+        "ci_high": 1.0,
+        "ci_low_pct_outward": 100.0,
+        "ci_high_pct_outward": 100.0,
+        "degenerate": true,
+        "unit_exact_cp": {
+          "k_units_ge50pct": 31,
+          "n_units": 31,
+          "ci_low": 0.8878,
+          "ci_high": 1.0,
+          "ci_low_pct_outward": 88.7,
+          "ci_high_pct_outward": 100.0
+        },
+        "small_cell": false
+      },
+      "avg_set_size": 4.0,
+      "singleton_rate": 0.0,
+      "raw_empty_rate": 0.0,
+      "quantiles": [
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "alpha": 0.05,
+      "nominal": 0.95,
+      "coverage": {
+        "point": 0.9807,
+        "n_covered": 203,
+        "n_slices": 207,
+        "n_units": 31,
+        "ci_low": 0.9553,
+        "ci_high": 1.0,
+        "ci_low_pct_outward": 95.5,
+        "ci_high_pct_outward": 100.0,
+        "degenerate": false,
+        "unit_exact_cp": {
+          "k_units_ge50pct": 31,
+          "n_units": 31,
+          "ci_low": 0.8878,
+          "ci_high": 1.0,
+          "ci_low_pct_outward": 88.7,
+          "ci_high_pct_outward": 100.0
+        },
+        "small_cell": false
+      },
+      "avg_set_size": 1.7778,
+      "singleton_rate": 0.4541,
+      "raw_empty_rate": 0.0,
+      "quantiles": [
+        0.934428,
+        0.934428,
+        0.934428,
+        0.934428
+      ]
+    },
+    {
+      "alpha": 0.1,
+      "nominal": 0.9,
+      "coverage": {
+        "point": 0.8309,
+        "n_covered": 172,
+        "n_slices": 207,
+        "n_units": 31,
+        "ci_low": 0.7109,
+        "ci_high": 0.9441,
+        "ci_low_pct_outward": 71.0,
+        "ci_high_pct_outward": 94.5,
+        "degenerate": false,
+        "unit_exact_cp": {
+          "k_units_ge50pct": 26,
+          "n_units": 31,
+          "ci_low": 0.6627,
+          "ci_high": 0.9455,
+          "ci_low_pct_outward": 66.2,
+          "ci_high_pct_outward": 94.6
+        },
+        "small_cell": false
+      },
+      "avg_set_size": 1.1594,
+      "singleton_rate": 0.8406,
+      "raw_empty_rate": 0.0,
+      "quantiles": [
+        0.718195,
+        0.718195,
+        0.718195,
+        0.718195
+      ]
+    },
+    {
+      "alpha": 0.2,
+      "nominal": 0.8,
+      "coverage": {
+        "point": 0.7681,
+        "n_covered": 159,
+        "n_slices": 207,
+        "n_units": 31,
+        "ci_low": 0.6136,
+        "ci_high": 0.9046,
+        "ci_low_pct_outward": 61.3,
+        "ci_high_pct_outward": 90.5,
+        "degenerate": false,
+        "unit_exact_cp": {
+          "k_units_ge50pct": 23,
+          "n_units": 31,
+          "ci_low": 0.5539,
+          "ci_high": 0.8814,
+          "ci_low_pct_outward": 55.3,
+          "ci_high_pct_outward": 88.2
+        },
+        "small_cell": false
+      },
+      "avg_set_size": 1.0048,
+      "singleton_rate": 0.9952,
+      "raw_empty_rate": 0.0145,
+      "quantiles": [
+        0.585056,
+        0.585056,
+        0.585056,
+        0.585056
+      ]
+    },
+    {
+      "alpha": 0.3,
+      "nominal": 0.7,
+      "coverage": {
+        "point": 0.7633,
+        "n_covered": 158,
+        "n_slices": 207,
+        "n_units": 31,
+        "ci_low": 0.6138,
+        "ci_high": 0.8985,
+        "ci_low_pct_outward": 61.3,
+        "ci_high_pct_outward": 89.9,
+        "degenerate": false,
+        "unit_exact_cp": {
+          "k_units_ge50pct": 23,
+          "n_units": 31,
+          "ci_low": 0.5539,
+          "ci_high": 0.8814,
+          "ci_low_pct_outward": 55.3,
+          "ci_high_pct_outward": 88.2
+        },
+        "small_cell": false
+      },
+      "avg_set_size": 1.0,
+      "singleton_rate": 1.0,
+      "raw_empty_rate": 0.0676,
+      "quantiles": [
+        0.488249,
+        0.488249,
+        0.488249,
+        0.488249
+      ]
+    }
+  ],
+  "per_class_test": {
+    "Adenocarcinoma": {
+      "class_name": "Adenocarcinoma",
+      "target": 0.9,
+      "coverage": {
+        "point": 0.918,
+        "n_covered": 56,
+        "n_slices": 61,
+        "n_units": 13,
+        "ci_low": 0.8545,
+        "ci_high": 1.0,
+        "ci_low_pct_outward": 85.4,
+        "ci_high_pct_outward": 100.0,
+        "degenerate": false,
+        "unit_exact_cp": {
+          "k_units_ge50pct": 13,
+          "n_units": 13,
+          "ci_low": 0.7529,
+          "ci_high": 1.0,
+          "ci_low_pct_outward": 75.2,
+          "ci_high_pct_outward": 100.0
+        },
+        "small_cell": false
+      },
+      "avg_set_size": 1.2787,
+      "singleton_rate": 0.7213,
+      "det_unsure_rate": 0.0,
+      "below_target_point": false,
+      "below_target_beyond_error": false,
+      "small_cell": false
+    },
+    "Large Cell": {
+      "class_name": "Large Cell Carcinoma",
+      "target": 0.9,
+      "coverage": {
+        "point": 0.7333,
+        "n_covered": 11,
+        "n_slices": 15,
+        "n_units": 4,
+        "ci_low": 0.0,
+        "ci_high": 0.9706,
+        "ci_low_pct_outward": 0.0,
+        "ci_high_pct_outward": 97.1,
+        "degenerate": false,
+        "unit_exact_cp": {
+          "k_units_ge50pct": 1,
+          "n_units": 4,
+          "ci_low": 0.0063,
+          "ci_high": 0.8059,
+          "ci_low_pct_outward": 0.6,
+          "ci_high_pct_outward": 80.6
+        },
+        "small_cell": true
+      },
+      "avg_set_size": 1.0667,
+      "singleton_rate": 0.9333,
+      "det_unsure_rate": 0.0,
+      "below_target_point": true,
+      "below_target_beyond_error": false,
+      "small_cell": true
+    },
+    "Normal": {
+      "class_name": "Normal (Healthy Lung)",
+      "target": 0.9,
+      "coverage": {
+        "point": 1.0,
+        "n_covered": 88,
+        "n_slices": 88,
+        "n_units": 9,
+        "ci_low": 1.0,
+        "ci_high": 1.0,
+        "ci_low_pct_outward": 100.0,
+        "ci_high_pct_outward": 100.0,
+        "degenerate": true,
+        "unit_exact_cp": {
+          "k_units_ge50pct": 9,
+          "n_units": 9,
+          "ci_low": 0.6637,
+          "ci_high": 1.0,
+          "ci_low_pct_outward": 66.3,
+          "ci_high_pct_outward": 100.0
+        },
+        "small_cell": true
+      },
+      "avg_set_size": 1.0455,
+      "singleton_rate": 0.9545,
+      "det_unsure_rate": 0.0455,
+      "below_target_point": false,
+      "below_target_beyond_error": false,
+      "small_cell": true
+    },
+    "Squamous": {
+      "class_name": "Squamous Cell Carcinoma",
+      "target": 0.9,
+      "coverage": {
+        "point": 0.3953,
+        "n_covered": 17,
+        "n_slices": 43,
+        "n_units": 5,
+        "ci_low": 0.25,
+        "ci_high": 0.8,
+        "ci_low_pct_outward": 25.0,
+        "ci_high_pct_outward": 80.0,
+        "degenerate": false,
+        "unit_exact_cp": {
+          "k_units_ge50pct": 3,
+          "n_units": 5,
+          "ci_low": 0.1466,
+          "ci_high": 0.9473,
+          "ci_low_pct_outward": 14.6,
+          "ci_high_pct_outward": 94.8
+        },
+        "small_cell": true
+      },
+      "avg_set_size": 1.2558,
+      "singleton_rate": 0.7442,
+      "det_unsure_rate": 0.0,
+      "below_target_point": true,
+      "below_target_beyond_error": true,
+      "small_cell": true
+    }
+  },
+  "per_dataset_test": {
+    "chest_ct_4class": {
+      "coverage": {
+        "point": 0.7368,
+        "n_covered": 98,
+        "n_slices": 133,
+        "n_units": 25,
+        "ci_low": 0.5723,
+        "ci_high": 0.9048,
+        "ci_low_pct_outward": 57.2,
+        "ci_high_pct_outward": 90.5,
+        "degenerate": false,
+        "unit_exact_cp": {
+          "k_units_ge50pct": 20,
+          "n_units": 25,
+          "ci_low": 0.593,
+          "ci_high": 0.9317,
+          "ci_low_pct_outward": 59.2,
+          "ci_high_pct_outward": 93.2
+        },
+        "small_cell": false
+      },
+      "avg_set_size": 1.2481,
+      "singleton_rate": 0.7519,
+      "small_cell": false
+    },
+    "iqoth_normal": {
+      "coverage": {
+        "point": 1.0,
+        "n_covered": 74,
+        "n_slices": 74,
+        "n_units": 6,
+        "ci_low": 1.0,
+        "ci_high": 1.0,
+        "ci_low_pct_outward": 100.0,
+        "ci_high_pct_outward": 100.0,
+        "degenerate": true,
+        "unit_exact_cp": {
+          "k_units_ge50pct": 6,
+          "n_units": 6,
+          "ci_low": 0.5407,
+          "ci_high": 1.0,
+          "ci_low_pct_outward": 54.0,
+          "ci_high_pct_outward": 100.0
+        },
+        "small_cell": true
+      },
+      "avg_set_size": 1.0,
+      "singleton_rate": 1.0,
+      "small_cell": true
+    }
+  },
+  "set_size_stats": {
+    "avg_size": 1.1594,
+    "sd_size": 0.367,
+    "min_size": 1,
+    "max_size": 2,
+    "histogram": {
+      "1": 174,
+      "2": 33,
+      "3": 0,
+      "4": 0
+    },
+    "singleton_rate": 0.8406,
+    "singleton_count": 174,
+    "cancer_type_unsure_rate": 0.1401,
+    "cancer_type_unsure_count": 29,
+    "detection_unsure_rate": 0.0193,
+    "detection_unsure_count": 4,
+    "raw_empty_rate": 0.0,
+    "raw_empty_count": 0
+  },
+  "detection_level_test": {
+    "combined_binary_coverage": {
+      "point": 1.0,
+      "n_covered": 304,
+      "n_slices": 304,
+      "n_units": 36,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "ci_low_pct_outward": 100.0,
+      "ci_high_pct_outward": 100.0,
+      "degenerate": true,
+      "unit_exact_cp": {
+        "k_units_ge50pct": 36,
+        "n_units": 36,
+        "ci_low": 0.9026,
+        "ci_high": 1.0,
+        "ci_low_pct_outward": 90.2,
+        "ci_high_pct_outward": 100.0
+      },
+      "small_cell": false
+    },
+    "missed_cancer_sets_count": 0,
+    "cancer_slices_total": 216,
+    "missed_cancer_sets_rate": 0.0,
+    "iqoth_malignant_detection_coverage": {
+      "point": 1.0,
+      "n_covered": 97,
+      "n_slices": 97,
+      "n_units": 5,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "ci_low_pct_outward": 100.0,
+      "ci_high_pct_outward": 100.0,
+      "degenerate": true,
+      "unit_exact_cp": {
+        "k_units_ge50pct": 5,
+        "n_units": 5,
+        "ci_low": 0.4782,
+        "ci_high": 1.0,
+        "ci_low_pct_outward": 47.8,
+        "ci_high_pct_outward": 100.0
+      },
+      "small_cell": true
+    },
+    "iqoth_malignant_missed_cancer_sets": 0,
+    "iqoth_benign_descriptive_only": {
+      "n_slices": 22,
+      "n_units": 3,
+      "normal_only": 22,
+      "cancer_only": 0,
+      "both_possible": 0,
+      "avg_set_size": 1.0,
+      "note": "IQ-OTH Benign has no 4-class or Normal/Malignant label; excluded from conformal calibration and guarantees."
+    }
+  },
+  "method_comparison": [
+    {
+      "name": "lac_marginal_90",
+      "selected_on_val": false,
+      "method": "lac",
+      "mode": "marginal",
+      "small_class_fallback": "include_class",
+      "val_marginal_cov_mean": 0.9298,
+      "val_marginal_cov_sd": 0.0507,
+      "val_avg_size_mean": 1.0853,
+      "val_meets_all_classes": false,
+      "test_marginal_cov_posthoc": 0.7681,
+      "test_avg_size_posthoc": 1.0048,
+      "test_singleton_rate_posthoc": 0.9952
+    },
+    {
+      "name": "aps_marginal_90",
+      "selected_on_val": false,
+      "method": "aps",
+      "mode": "marginal",
+      "small_class_fallback": "include_class",
+      "val_marginal_cov_mean": 0.9927,
+      "val_marginal_cov_sd": 0.008,
+      "val_avg_size_mean": 2.0739,
+      "val_meets_all_classes": false,
+      "test_marginal_cov_posthoc": 0.9952,
+      "test_avg_size_posthoc": 2.2705,
+      "test_singleton_rate_posthoc": 0.3478
+    },
+    {
+      "name": "raps_marginal_90",
+      "selected_on_val": false,
+      "method": "raps",
+      "mode": "marginal",
+      "small_class_fallback": "include_class",
+      "val_marginal_cov_mean": 0.9688,
+      "val_marginal_cov_sd": 0.0228,
+      "val_avg_size_mean": 1.4222,
+      "val_meets_all_classes": false,
+      "test_marginal_cov_posthoc": 0.9614,
+      "test_avg_size_posthoc": 1.5072,
+      "test_singleton_rate_posthoc": 0.4928
+    },
+    {
+      "name": "lac_cw_marginal_90",
+      "selected_on_val": true,
+      "method": "lac",
+      "mode": "cluster_weighted_marginal",
+      "small_class_fallback": "include_class",
+      "val_marginal_cov_mean": 0.9621,
+      "val_marginal_cov_sd": 0.04,
+      "val_avg_size_mean": 1.3658,
+      "val_meets_all_classes": false,
+      "test_marginal_cov_posthoc": 0.8309,
+      "test_avg_size_posthoc": 1.1594,
+      "test_singleton_rate_posthoc": 0.8406
+    },
+    {
+      "name": "aps_cw_marginal_90",
+      "selected_on_val": false,
+      "method": "aps",
+      "mode": "cluster_weighted_marginal",
+      "small_class_fallback": "include_class",
+      "val_marginal_cov_mean": 0.9927,
+      "val_marginal_cov_sd": 0.008,
+      "val_avg_size_mean": 3.1185,
+      "val_meets_all_classes": false,
+      "test_marginal_cov_posthoc": 0.9952,
+      "test_avg_size_posthoc": 2.2754,
+      "test_singleton_rate_posthoc": 0.343
+    },
+    {
+      "name": "raps_cw_marginal_90",
+      "selected_on_val": false,
+      "method": "raps",
+      "mode": "cluster_weighted_marginal",
+      "small_class_fallback": "include_class",
+      "val_marginal_cov_mean": 0.9842,
+      "val_marginal_cov_sd": 0.0231,
+      "val_avg_size_mean": 3.0313,
+      "val_meets_all_classes": false,
+      "test_marginal_cov_posthoc": 0.9614,
+      "test_avg_size_posthoc": 1.5072,
+      "test_singleton_rate_posthoc": 0.4928
+    },
+    {
+      "name": "lac_mondrian_90_incl",
+      "selected_on_val": false,
+      "method": "lac",
+      "mode": "class_conditional",
+      "small_class_fallback": "include_class",
+      "val_marginal_cov_mean": 0.874,
+      "val_marginal_cov_sd": 0.1149,
+      "val_avg_size_mean": 2.8019,
+      "val_meets_all_classes": false,
+      "test_marginal_cov_posthoc": 0.8647,
+      "test_avg_size_posthoc": 2.7488,
+      "test_singleton_rate_posthoc": 0.0
+    },
+    {
+      "name": "lac_mondrian_90_pool",
+      "selected_on_val": false,
+      "method": "lac",
+      "mode": "class_conditional",
+      "small_class_fallback": "pooled_quantile",
+      "val_marginal_cov_mean": 0.9239,
+      "val_marginal_cov_sd": 0.0447,
+      "val_avg_size_mean": 1.057,
+      "val_meets_all_classes": false,
+      "test_marginal_cov_posthoc": 0.7681,
+      "test_avg_size_posthoc": 1.0048,
+      "test_singleton_rate_posthoc": 0.9952
+    },
+    {
+      "name": "aps_mondrian_90_incl",
+      "selected_on_val": false,
+      "method": "aps",
+      "mode": "class_conditional",
+      "small_class_fallback": "include_class",
+      "val_marginal_cov_mean": 0.8758,
+      "val_marginal_cov_sd": 0.1075,
+      "val_avg_size_mean": 3.1682,
+      "val_meets_all_classes": false,
+      "test_marginal_cov_posthoc": 0.9517,
+      "test_avg_size_posthoc": 3.1498,
+      "test_singleton_rate_posthoc": 0.0
+    },
+    {
+      "name": "aps_mondrian_90_pool",
+      "selected_on_val": false,
+      "method": "aps",
+      "mode": "class_conditional",
+      "small_class_fallback": "pooled_quantile",
+      "val_marginal_cov_mean": 0.9702,
+      "val_marginal_cov_sd": 0.0234,
+      "val_avg_size_mean": 1.9427,
+      "val_meets_all_classes": false,
+      "test_marginal_cov_posthoc": 0.9565,
+      "test_avg_size_posthoc": 2.1111,
+      "test_singleton_rate_posthoc": 0.3816
+    },
+    {
+      "name": "raps_mondrian_90_pool",
+      "selected_on_val": false,
+      "method": "raps",
+      "mode": "class_conditional",
+      "small_class_fallback": "pooled_quantile",
+      "val_marginal_cov_mean": 0.9452,
+      "val_marginal_cov_sd": 0.0316,
+      "val_avg_size_mean": 1.3697,
+      "val_meets_all_classes": false,
+      "test_marginal_cov_posthoc": 0.9324,
+      "test_avg_size_posthoc": 1.43,
+      "test_singleton_rate_posthoc": 0.57
+    },
+    {
+      "name": "lac_cw_mondrian_90_incl",
+      "selected_on_val": false,
+      "method": "lac",
+      "mode": "cluster_weighted_mondrian",
+      "small_class_fallback": "include_class",
+      "val_marginal_cov_mean": 1.0,
+      "val_marginal_cov_sd": 0.0,
+      "val_avg_size_mean": 4.0,
+      "val_meets_all_classes": true,
+      "test_marginal_cov_posthoc": 0.9275,
+      "test_avg_size_posthoc": 2.8164,
+      "test_singleton_rate_posthoc": 0.0
+    },
+    {
+      "name": "lac_cw_mondrian_90_pool",
+      "selected_on_val": false,
+      "method": "lac",
+      "mode": "cluster_weighted_mondrian",
+      "small_class_fallback": "pooled_quantile",
+      "val_marginal_cov_mean": 0.9621,
+      "val_marginal_cov_sd": 0.04,
+      "val_avg_size_mean": 1.3658,
+      "val_meets_all_classes": false,
+      "test_marginal_cov_posthoc": 0.8019,
+      "test_avg_size_posthoc": 1.1063,
+      "test_singleton_rate_posthoc": 0.8937
+    },
+    {
+      "name": "lac_asym_95_90_incl",
+      "selected_on_val": false,
+      "method": "lac",
+      "mode": "class_conditional",
+      "small_class_fallback": "include_class",
+      "val_marginal_cov_mean": 0.8879,
+      "val_marginal_cov_sd": 0.1095,
+      "val_avg_size_mean": 3.1017,
+      "val_meets_all_classes": false,
+      "test_marginal_cov_posthoc": 0.8696,
+      "test_avg_size_posthoc": 2.7536,
+      "test_singleton_rate_posthoc": 0.0
+    },
+    {
+      "name": "lac_asym_95_90_pool",
+      "selected_on_val": false,
+      "method": "lac",
+      "mode": "class_conditional",
+      "small_class_fallback": "pooled_quantile",
+      "val_marginal_cov_mean": 0.9367,
+      "val_marginal_cov_sd": 0.0508,
+      "val_avg_size_mean": 1.259,
+      "val_meets_all_classes": false,
+      "test_marginal_cov_posthoc": 0.8019,
+      "test_avg_size_posthoc": 1.1014,
+      "test_singleton_rate_posthoc": 0.8986
+    }
+  ],
+  "tradeoff_vs_single_label": {
+    "chest_ct_single_label_acc": 0.6316,
+    "chest_ct_set_coverage": 0.7368,
+    "chest_ct_avg_set_size": 1.2481,
+    "all_4class_single_label_acc": 0.7633,
+    "all_4class_set_coverage": 0.8309,
+    "all_4class_avg_set_size": 1.1594,
+    "plain_summary": "A single guess got 76.3% right on 4-group unseen scans (63.2% on chest_ct). The list has on average 1.16 groups and contained the right answer 83.1% of the time."
+  },
+  "shift_stress": {
+    "n_test_scans_subset": 48,
+    "note": "Deterministic stratified subset of held-out TEST images (up to 12 per class across chest_ct + IQ-OTH Normal). No images stored.",
+    "results": [
+      {
+        "shift": "clean",
+        "n_scans": 48,
+        "coverage": 0.75,
+        "avg_set_size": 1.1667,
+        "singleton_rate": 0.8333,
+        "det_unsure_rate": 0.0,
+        "missed_cancer_set_rate": 0.0,
+        "single_label_acc": 0.6667,
+        "raw_empty_rate": 0.0
+      },
+      {
+        "shift": "dim_0.5",
+        "n_scans": 48,
+        "coverage": 0.625,
+        "avg_set_size": 1.2708,
+        "singleton_rate": 0.75,
+        "det_unsure_rate": 0.0,
+        "missed_cancer_set_rate": 0.0,
+        "single_label_acc": 0.5833,
+        "raw_empty_rate": 0.0
+      },
+      {
+        "shift": "dim_0.35",
+        "n_scans": 48,
+        "coverage": 0.625,
+        "avg_set_size": 1.2708,
+        "singleton_rate": 0.7708,
+        "det_unsure_rate": 0.0208,
+        "missed_cancer_set_rate": 0.0,
+        "single_label_acc": 0.5417,
+        "raw_empty_rate": 0.0
+      },
+      {
+        "shift": "jpeg_q40",
+        "n_scans": 48,
+        "coverage": 0.6875,
+        "avg_set_size": 1.125,
+        "singleton_rate": 0.875,
+        "det_unsure_rate": 0.0,
+        "missed_cancer_set_rate": 0.0,
+        "single_label_acc": 0.6458,
+        "raw_empty_rate": 0.0
+      },
+      {
+        "shift": "jpeg_q15",
+        "n_scans": 48,
+        "coverage": 0.7083,
+        "avg_set_size": 1.1875,
+        "singleton_rate": 0.8125,
+        "det_unsure_rate": 0.0,
+        "missed_cancer_set_rate": 0.0,
+        "single_label_acc": 0.6458,
+        "raw_empty_rate": 0.0
+      },
+      {
+        "shift": "blur_s1.5",
+        "n_scans": 48,
+        "coverage": 0.8125,
+        "avg_set_size": 1.3125,
+        "singleton_rate": 0.6875,
+        "det_unsure_rate": 0.0417,
+        "missed_cancer_set_rate": 0.0,
+        "single_label_acc": 0.6667,
+        "raw_empty_rate": 0.0
+      },
+      {
+        "shift": "blur_s3.0",
+        "n_scans": 48,
+        "coverage": 0.7708,
+        "avg_set_size": 1.4792,
+        "singleton_rate": 0.5208,
+        "det_unsure_rate": 0.1042,
+        "missed_cancer_set_rate": 0.0,
+        "single_label_acc": 0.5625,
+        "raw_empty_rate": 0.0
+      },
+      {
+        "shift": "noise_15",
+        "n_scans": 48,
+        "coverage": 0.25,
+        "avg_set_size": 1.0,
+        "singleton_rate": 1.0,
+        "det_unsure_rate": 0.0,
+        "missed_cancer_set_rate": 1.0,
+        "single_label_acc": 0.25,
+        "raw_empty_rate": 0.0
+      },
+      {
+        "shift": "noise_30",
+        "n_scans": 48,
+        "coverage": 0.25,
+        "avg_set_size": 1.0,
+        "singleton_rate": 1.0,
+        "det_unsure_rate": 0.0,
+        "missed_cancer_set_rate": 1.0,
+        "single_label_acc": 0.25,
+        "raw_empty_rate": 0.0
+      },
+      {
+        "shift": "pad_40",
+        "n_scans": 48,
+        "coverage": 0.7292,
+        "avg_set_size": 1.1458,
+        "singleton_rate": 0.8542,
+        "det_unsure_rate": 0.0,
+        "missed_cancer_set_rate": 0.0,
+        "single_label_acc": 0.6875,
+        "raw_empty_rate": 0.0
+      },
+      {
+        "shift": "pad_80",
+        "n_scans": 48,
+        "coverage": 0.7292,
+        "avg_set_size": 1.1458,
+        "singleton_rate": 0.8542,
+        "det_unsure_rate": 0.0,
+        "missed_cancer_set_rate": 0.0,
+        "single_label_acc": 0.6875,
+        "raw_empty_rate": 0.0
+      }
+    ]
+  },
+  "caveats": [
+    "Test coverage (83.1%) sat slightly below the 90% goal, within the 95% test range (71.3\u201394.5%).",
+    "This is an average over many scans, not a score for this one scan.",
+    "Only tested on scans from two hospitals. New hospitals or scanners may miss more often.",
+    "Slices from the same person are linked, so the coverage goal is only approximate.",
+    "Some lung groups had very few validation scans (fewer than 10 groups or below the minimum count needed for the goal), so this list is experimental.",
+    "Some lung groups fell below their goal on unseen test scans: Large Cell, Squamous.",
+    "Benign nodules are not included in this list: all 22 unseen benign slices (3 patients) received Normal-only sets."
+  ],
+  "below_target_summary": {
+    "marginal_below_point": true,
+    "marginal_below_beyond_error": false,
+    "classes_below_point": [
+      "Large Cell",
+      "Squamous"
+    ],
+    "classes_below_beyond_error": [
+      "Squamous"
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "generated_at_utc": "2027-01-01 08:34:38 UTC",
+  "exchangeable_iid": {
+    "lac": {
+      "n_trials": 2000,
+      "n_cal": 200,
+      "n_test": 200,
+      "nominal_target": 0.9,
+      "mean_coverage": 0.8995,
+      "sd_coverage": 0.0298,
+      "mc_se": 0.0007,
+      "p05_coverage": 0.845,
+      "avg_set_size": 1.6535
+    },
+    "aps": {
+      "n_trials": 2000,
+      "n_cal": 200,
+      "n_test": 200,
+      "nominal_target": 0.9,
+      "mean_coverage": 0.9257,
+      "sd_coverage": 0.0221,
+      "mc_se": 0.0005,
+      "p05_coverage": 0.8898,
+      "avg_set_size": 2.0977
+    }
+  },
+  "mondrian_imbalanced": {
+    "marginal": {
+      "n_trials": 1500,
+      "nominal_target": 0.9,
+      "marginal_mean": 0.8994,
+      "avg_set_size": 1.3674,
+      "per_class_mean": {
+        "class_0": 0.9824,
+        "class_1": 0.6432,
+        "class_2": 0.9016,
+        "class_3": 0.9006
+      },
+      "hard_minority_class_1_mean": 0.6432,
+      "hard_minority_class_1_p05": 0.52
+    },
+    "class_conditional": {
+      "n_trials": 1500,
+      "nominal_target": 0.9,
+      "marginal_mean": 0.9012,
+      "avg_set_size": 1.5161,
+      "per_class_mean": {
+        "class_0": 0.9015,
+        "class_1": 0.9015,
+        "class_2": 0.9011,
+        "class_3": 0.9009
+      },
+      "hard_minority_class_1_mean": 0.9015,
+      "hard_minority_class_1_p05": 0.8
+    }
+  },
+  "clustered_unequal_sizes": {
+    "marginal": {
+      "n_trials": 1500,
+      "n_clusters_cal": 25,
+      "n_clusters_test": 25,
+      "nominal_target": 0.9,
+      "cluster_weighted_mean_cov": 0.8186,
+      "cluster_weighted_sd_cov": 0.0625,
+      "cluster_weighted_p05_cov": 0.71,
+      "slice_mean_cov": 0.9477,
+      "slice_sd_cov": 0.0226,
+      "avg_set_size": 1.0029
+    },
+    "cluster_weighted_marginal": {
+      "n_trials": 1500,
+      "n_clusters_cal": 25,
+      "n_clusters_test": 25,
+      "nominal_target": 0.9,
+      "cluster_weighted_mean_cov": 0.9254,
+      "cluster_weighted_sd_cov": 0.0536,
+      "cluster_weighted_p05_cov": 0.8211,
+      "slice_mean_cov": 0.9792,
+      "slice_sd_cov": 0.0162,
+      "avg_set_size": 1.2732
+    }
+  }
+}

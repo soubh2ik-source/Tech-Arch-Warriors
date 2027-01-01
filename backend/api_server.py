@@ -464,6 +464,49 @@ def run_inference(image_bytes):
         except Exception:
             ben_out = None
 
+        # Additive conformal prediction set (fingerprint-checked; never alters main prediction)
+        try:
+            try:
+                from backend.conformal.runtime import build_prediction_set, build_unavailable_prediction_set
+            except ImportError:
+                from conformal.runtime import build_prediction_set, build_unavailable_prediction_set
+            prediction_set_payload = build_prediction_set(
+                probabilities=probabilities,
+                config=getattr(V2_ENGINE, "conformal_config", None),
+                active_fingerprint=getattr(V2_ENGINE, "conformal_fingerprint", None),
+            )
+        except Exception:
+            prediction_set_payload = {
+                "available": False,
+                "status": "unavailable",
+                "summary_code": "UNAVAILABLE",
+                "classes": [],
+                "size": 0,
+                "detection_view": "unavailable",
+                "cancer_types_possible": [],
+                "caveats": ["Possible results list is not available right now."],
+                "fingerprint_matched": False,
+            }
+
+        # Conformal -> triage hook: DETECTION_UNSURE escalates to refer_to_radiologist;
+        # CANCER_TYPE_UNSURE adds the existing SUBTYPE_UNCERTAIN caution flag (non-referral).
+        if prediction_set_payload.get("available") is True:
+            ps_code = prediction_set_payload.get("summary_code")
+            reasons_list = confidence_payload.setdefault("reasons", [])
+            if ps_code == "DETECTION_UNSURE" and confidence_payload.get("triage_state") != "unavailable":
+                confidence_payload["triage_state"] = "refer_to_radiologist"
+                if not any(r.get("code") == "CONFORMAL_DETECTION_UNSURE" for r in reasons_list):
+                    reasons_list.append({
+                        "code": "CONFORMAL_DETECTION_UNSURE",
+                        "text": "Both normal lungs and cancer are still in the possible results list. Please ask a chest scan doctor.",
+                    })
+            elif ps_code == "CANCER_TYPE_UNSURE" and confidence_payload.get("triage_state") != "unavailable":
+                if not any(r.get("code") == "SUBTYPE_UNCERTAIN" for r in reasons_list):
+                    reasons_list.append({
+                        "code": "SUBTYPE_UNCERTAIN",
+                        "text": "More than one cancer type is still in the possible results list. Treat the exact cancer type with care.",
+                    })
+
         # Decision B2 hook: when benign check is active and flagged, escalate "confident" -> "review_recommended"
         if ben_out is not None and ben_out.get("flagged") is True and confidence_payload.get("triage_state") == "confident":
             confidence_payload["triage_state"] = "review_recommended"
@@ -511,6 +554,7 @@ def run_inference(image_bytes):
             },
             "source": "python_backend",
             "confidence_triage": confidence_payload,
+            "prediction_set": prediction_set_payload,
         }
         if ben_out is not None:
             response["benign_check"] = ben_out
@@ -801,6 +845,17 @@ class MedicalApiHandler(BaseHTTPRequestHandler):
                 "explain_available": bool(V2_ENGINE is not None and getattr(V2_ENGINE, "explainer", None) is not None),
                 "benign_mode": ben_mode,
                 "benign_config_version": ben_ver,
+                "conformal_available": bool(
+                    V2_ENGINE is not None
+                    and getattr(V2_ENGINE, "conformal_config", None) is not None
+                    and str(V2_ENGINE.conformal_config.get("fingerprint", ""))
+                    == str(getattr(V2_ENGINE, "conformal_fingerprint", ""))
+                ),
+                "conformal_config_version": (
+                    V2_ENGINE.conformal_config.get("version")
+                    if (V2_ENGINE is not None and getattr(V2_ENGINE, "conformal_config", None) is not None)
+                    else None
+                ),
                 "dicom_supported": _dicom_supported(),
                 "multi_slice_supported": True,
                 "max_series_slices": _max_series_slices(),

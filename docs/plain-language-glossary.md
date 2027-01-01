@@ -29,3 +29,4 @@ One shared list of words used across **PulmoAI**. Code source of truth: [`fronte
 | **Average confidence gap (ECE)** | The average gap between the tool's confidence and how often it was right. Closer to 0% is better. | Technical details in reliability results |
 | **Chest scan doctor (radiologist)** | A doctor trained to read medical scans like CT images. | Results warnings, banners, and reports |
 | **Tissue test (biopsy)** | A medical test where a doctor checks a tiny sample of tissue under a microscope to confirm cancer. | Cancer guide and report notes |
+| **Possible results list (prediction set)** | A short list of lung groups that could still match this scan. More than one item means the tool could not narrow it down to one choice. | Results card, test results, and summary report |

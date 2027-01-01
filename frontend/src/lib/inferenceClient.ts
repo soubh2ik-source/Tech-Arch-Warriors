@@ -107,6 +107,8 @@ export interface HealthStatus {
   status?: string;
   dicom_supported?: boolean;
   multi_slice_supported?: boolean;
+  conformal_available?: boolean;
+  conformal_config_version?: string;
 }
 
 export async function checkBackendHealth(signal?: AbortSignal): Promise<HealthStatus> {
@@ -130,6 +132,8 @@ export async function checkBackendHealth(signal?: AbortSignal): Promise<HealthSt
     status: typeof data?.status === "string" ? data.status : undefined,
     dicom_supported: Boolean(data?.dicom_supported),
     multi_slice_supported: Boolean(data?.multi_slice_supported),
+    conformal_available: Boolean(data?.conformal_available),
+    conformal_config_version: typeof data?.conformal_config_version === "string" ? data.conformal_config_version : undefined,
   };
 }
 

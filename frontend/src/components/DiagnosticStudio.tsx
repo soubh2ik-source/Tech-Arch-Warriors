@@ -27,6 +27,7 @@ import {
   ConfidenceTriagePayload,
   ExplainResult,
   BenignCheckPayload,
+  PredictionSetPayload,
   DicomWindowPreset,
   SeriesPredictionResponse,
   SeriesSliceResult
@@ -42,6 +43,7 @@ import {
   SeriesValidationError
 } from "@/lib/inferenceClient";
 import { ConfidencePanel } from "@/components/ConfidencePanel";
+import { PossibleResultsPanel } from "@/components/PossibleResultsPanel";
 import { ModelAttentionPanel } from "@/components/ModelAttentionPanel";
 import { BenignCheckPanel } from "@/components/BenignCheckPanel";
 import { GlossaryTooltip } from "@/components/GlossaryTooltip";
@@ -85,6 +87,73 @@ const DEV_FIXTURES: Record<"confident" | "review_recommended" | "refer_to_radiol
     ],
     config_version: triagePublicData.config_version,
   },
+};
+
+const DEV_PSET_FIXTURES: Record<"single" | "type_unsure" | "det_unsure" | "unavailable", PredictionSetPayload | null> = {
+  single: {
+    available: true,
+    status: "ok",
+    config_version: "1.0.0",
+    method: "lac",
+    calibration_mode: "cluster_weighted_marginal",
+    level: 0.9,
+    coverage_target: 0.9,
+    classes: ["Adenocarcinoma"],
+    size: 1,
+    summary_code: "SINGLE_CLASS",
+    detection_view: "cancer_only",
+    cancer_types_possible: ["Adenocarcinoma"],
+    measured_test_coverage: null,
+    calibration_sizes: null,
+    small_sample_flag: true,
+    experimental: true,
+    fallback_classes: [],
+    caveats: ["Dev preview fixture."],
+    fingerprint_matched: true,
+  },
+  type_unsure: {
+    available: true,
+    status: "ok",
+    config_version: "1.0.0",
+    method: "lac",
+    calibration_mode: "cluster_weighted_marginal",
+    level: 0.9,
+    coverage_target: 0.9,
+    classes: ["Adenocarcinoma", "Squamous Cell Carcinoma"],
+    size: 2,
+    summary_code: "CANCER_TYPE_UNSURE",
+    detection_view: "cancer_only",
+    cancer_types_possible: ["Adenocarcinoma", "Squamous Cell Carcinoma"],
+    measured_test_coverage: null,
+    calibration_sizes: null,
+    small_sample_flag: true,
+    experimental: true,
+    fallback_classes: [],
+    caveats: ["Dev preview fixture."],
+    fingerprint_matched: true,
+  },
+  det_unsure: {
+    available: true,
+    status: "ok",
+    config_version: "1.0.0",
+    method: "lac",
+    calibration_mode: "cluster_weighted_marginal",
+    level: 0.9,
+    coverage_target: 0.9,
+    classes: ["Adenocarcinoma", "Normal (Healthy Lung)"],
+    size: 2,
+    summary_code: "DETECTION_UNSURE",
+    detection_view: "both_possible",
+    cancer_types_possible: ["Adenocarcinoma"],
+    measured_test_coverage: null,
+    calibration_sizes: null,
+    small_sample_flag: true,
+    experimental: true,
+    fallback_classes: [],
+    caveats: ["Dev preview fixture."],
+    fingerprint_matched: true,
+  },
+  unavailable: null,
 };
 
 const DEV_BENIGN_FIXTURES: Record<"off" | "consistent" | "conflict" | "demo", BenignCheckPayload | null> = {
@@ -376,6 +445,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
   const [validationError, setValidationError] = useState<ValidationErrorPayload | null>(null);
   const [validationLatency, setValidationLatency] = useState<number | null>(null);
   const [devPreviewState, setDevPreviewState] = useState<"live" | "confident" | "review_recommended" | "refer_to_radiologist">("live");
+  const [devPsetMode, setDevPsetMode] = useState<"live" | "single" | "type_unsure" | "det_unsure" | "unavailable">("live");
   const [devBenignMode, setDevBenignMode] = useState<"live" | "off" | "consistent" | "conflict" | "demo">("live");
   const [viewport, setViewport] = useState<ViewportState>({
     zoom: 1.0,
@@ -1534,6 +1604,16 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                   />
                 )}
 
+                {result && !isSeriesMode && (
+                  <PossibleResultsPanel
+                    predictionSet={
+                      process.env.NODE_ENV !== "production" && devPsetMode !== "live"
+                        ? DEV_PSET_FIXTURES[devPsetMode]
+                        : result.prediction_set
+                    }
+                  />
+                )}
+
                 {(result || isAnalyzing) && (
                   <BenignCheckPanel
                     loading={isAnalyzing && !result}
@@ -1556,6 +1636,22 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                         onClick={() => setDevPreviewState(st)}
                       >
                         {st === "live" ? "Live" : st === "confident" ? "High" : st === "review_recommended" ? "Review" : "Ask doctor"}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {process.env.NODE_ENV !== "production" && result && (
+                  <div className="benign-dev-bar" role="group" aria-label="Preview possible results states">
+                    <span>Preview list:</span>
+                    {(["live", "single", "type_unsure", "det_unsure", "unavailable"] as const).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        className={`benign-dev-btn ${devPsetMode === m ? "is-active" : ""}`}
+                        onClick={() => setDevPsetMode(m)}
+                      >
+                        {m === "live" ? "Live" : m === "single" ? "One" : m === "type_unsure" ? "Types" : m === "det_unsure" ? "Both" : "Hidden"}
                       </button>
                     ))}
                   </div>

@@ -49,6 +49,7 @@ export const REPORT_COPY = {
     resultSummary: "Result summary",
     modelScores: "Model scores",
     confidence: "Confidence and reliability",
+    possibleResults: "Possible results list",
     heatmap: "Model attention heatmap",
     benign: "Benign nodule check, experimental",
     importantInfo: "Important information",
@@ -116,7 +117,23 @@ export const REPORT_COPY = {
     modelScoreSuffix: "top model score",
   },
 
-  // Figures & Section 5: Model attention heatmap
+  // Section: Possible results list (conformal prediction set)
+  possibleResults: {
+    headingSingle: "Only one result looks likely:",
+    headingTypeUnsure: "The tool cannot tell these cancer types apart:",
+    headingDetUnsure: "Both normal lungs and cancer are still possible:",
+    statusSingle: "One choice",
+    statusTypeUnsure: "Cancer type unsure",
+    statusDetUnsure: "Normal and cancer both possible",
+    caveat:
+      "This is an average over many scans, not a score for this one scan. Only tested on scans from two hospitals. Not a diagnosis.",
+    smallSampleNote:
+      "Trial list: some lung groups had very few scans during setup, so misses can happen more often.",
+    measuredTemplate: (measuredPct: string, goalPct: string) =>
+      `When tested on unseen scans, the right answer was in the list ${measuredPct}% of the time (goal: ${goalPct}%).`,
+  },
+
+  // Section 5: Model attention heatmap
   scan: {
     figure1Caption: "Figure 1. Uploaded axial chest CT image.",
     figure1ResizedNote: "Image resized for this report.",

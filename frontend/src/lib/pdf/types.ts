@@ -99,12 +99,24 @@ export interface DisplayHeatmapSummary {
   overlayDataUrl: string;
 }
 
+export interface DisplayPredictionSetSummary {
+  summaryCode: "SINGLE_CLASS" | "CANCER_TYPE_UNSURE" | "DETECTION_UNSURE";
+  classes: string[];
+  smallSampleFlag: boolean;
+  measuredPctText: string | null;
+  goalPctText: string;
+  belowTargetBeyondError: boolean;
+  belowTargetClassesBeyondError: string[];
+  rangeText: string | null;
+}
+
 export interface ReportDisplayModel {
   prediction: DiagnosticClass | string;
   isMalignant: boolean;
   topScorePercentText: string;
   probabilities: DisplayProbabilityRow[];
   confidence: DisplayConfidenceSummary | null;
+  predictionSet: DisplayPredictionSetSummary | null;
   benign: DisplayBenignSummary | null;
   heatmap: DisplayHeatmapSummary | null;
   scanCheckPassed: boolean | null;
@@ -125,6 +137,7 @@ export type PdfSectionKey =
   | "resultSummary"
   | "modelScores"
   | "confidenceDetails"
+  | "possibleResults"
   | "heatmap"
   | "benignCheck"
   | "importantInfo"

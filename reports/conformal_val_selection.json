@@ -1,0 +1,1203 @@
+{
+  "generated_at_utc": "2027-01-01 08:39:58 UTC",
+  "git_commit": "1342083 (dirty)",
+  "fingerprint": "84e1fa79a9efe4eb28d3d17cb40122cb49d7bde76fd3bee2d622cec7db729e4d",
+  "n_splits": 200,
+  "cal_frac": 0.5,
+  "seed": 20270101,
+  "slack": 0.02,
+  "simplicity_tie_eps": 0.05,
+  "val_calibration_sizes": {
+    "total_slices": 121,
+    "total_units": 30,
+    "per_class": {
+      "Adenocarcinoma": {
+        "slices": 40,
+        "units": 13,
+        "min_n_required": 9,
+        "below_min_slices": false,
+        "below_min_units": false
+      },
+      "Large Cell Carcinoma": {
+        "slices": 8,
+        "units": 4,
+        "min_n_required": 9,
+        "below_min_slices": true,
+        "below_min_units": true
+      },
+      "Normal (Healthy Lung)": {
+        "slices": 66,
+        "units": 9,
+        "min_n_required": 9,
+        "below_min_slices": false,
+        "below_min_units": false
+      },
+      "Squamous Cell Carcinoma": {
+        "slices": 7,
+        "units": 4,
+        "min_n_required": 9,
+        "below_min_slices": true,
+        "below_min_units": true
+      }
+    },
+    "per_dataset": {
+      "chest_ct": {
+        "slices": 69,
+        "units": 24
+      },
+      "iqoth_normal_only": {
+        "slices": 52,
+        "units": 6
+      }
+    },
+    "excluded_val_iqoth_malignant": {
+      "slices": 71,
+      "units": 5
+    },
+    "excluded_val_iqoth_benign": {
+      "slices": 16,
+      "units": 2
+    }
+  },
+  "candidates": [
+    {
+      "name": "lac_marginal_90",
+      "method": "lac",
+      "mode": "marginal",
+      "alphas": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "targets": [
+        0.9,
+        0.9,
+        0.9,
+        0.9
+      ],
+      "small_class_fallback": "include_class",
+      "raps_lam": 0.05,
+      "raps_k_reg": 1,
+      "simplicity_rank": 1,
+      "marginal_cov_mean": 0.9298,
+      "marginal_cov_sd": 0.0507,
+      "marginal_cov_p05": 0.8524,
+      "marginal_cov_p95": 1.0,
+      "group_weighted_cov_mean": 0.872,
+      "group_weighted_cov_sd": 0.085,
+      "avg_set_size_mean": 1.0853,
+      "avg_set_size_sd": 0.1392,
+      "singleton_rate_mean": 0.93,
+      "det_unsure_rate_mean": 0.0144,
+      "raw_empty_rate_mean": 0.0235,
+      "per_class": {
+        "Adenocarcinoma": {
+          "target": 0.9,
+          "mean_cov": 0.9418,
+          "sd_cov": 0.0681,
+          "p05_cov": 0.8119,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        },
+        "Large Cell": {
+          "target": 0.9,
+          "mean_cov": 0.3587,
+          "sd_cov": 0.3753,
+          "p05_cov": 0.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": false
+        },
+        "Normal": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        },
+        "Squamous": {
+          "target": 0.9,
+          "mean_cov": 0.8415,
+          "sd_cov": 0.2123,
+          "p05_cov": 0.5,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": false
+        }
+      },
+      "meets_all_class_targets": false
+    },
+    {
+      "name": "aps_marginal_90",
+      "method": "aps",
+      "mode": "marginal",
+      "alphas": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "targets": [
+        0.9,
+        0.9,
+        0.9,
+        0.9
+      ],
+      "small_class_fallback": "include_class",
+      "raps_lam": 0.05,
+      "raps_k_reg": 1,
+      "simplicity_rank": 2,
+      "marginal_cov_mean": 0.9927,
+      "marginal_cov_sd": 0.008,
+      "marginal_cov_p05": 0.9808,
+      "marginal_cov_p95": 1.0,
+      "group_weighted_cov_mean": 0.9712,
+      "group_weighted_cov_sd": 0.0312,
+      "avg_set_size_mean": 2.0739,
+      "avg_set_size_sd": 0.1639,
+      "singleton_rate_mean": 0.4055,
+      "det_unsure_rate_mean": 0.4895,
+      "raw_empty_rate_mean": 0.1349,
+      "per_class": {
+        "Adenocarcinoma": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        },
+        "Large Cell": {
+          "target": 0.9,
+          "mean_cov": 0.8497,
+          "sd_cov": 0.1832,
+          "p05_cov": 0.5,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": false
+        },
+        "Normal": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        },
+        "Squamous": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        }
+      },
+      "meets_all_class_targets": false
+    },
+    {
+      "name": "raps_marginal_90",
+      "method": "raps",
+      "mode": "marginal",
+      "alphas": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "targets": [
+        0.9,
+        0.9,
+        0.9,
+        0.9
+      ],
+      "small_class_fallback": "include_class",
+      "raps_lam": 0.05,
+      "raps_k_reg": 1,
+      "simplicity_rank": 3,
+      "marginal_cov_mean": 0.9688,
+      "marginal_cov_sd": 0.0228,
+      "marginal_cov_p05": 0.9344,
+      "marginal_cov_p95": 1.0,
+      "group_weighted_cov_mean": 0.9466,
+      "group_weighted_cov_sd": 0.0345,
+      "avg_set_size_mean": 1.4222,
+      "avg_set_size_sd": 0.1755,
+      "singleton_rate_mean": 0.594,
+      "det_unsure_rate_mean": 0.1096,
+      "raw_empty_rate_mean": 0.1046,
+      "per_class": {
+        "Adenocarcinoma": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        },
+        "Large Cell": {
+          "target": 0.9,
+          "mean_cov": 0.5502,
+          "sd_cov": 0.2653,
+          "p05_cov": 0.2,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": false
+        },
+        "Normal": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        },
+        "Squamous": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        }
+      },
+      "meets_all_class_targets": false
+    },
+    {
+      "name": "lac_cw_marginal_90",
+      "method": "lac",
+      "mode": "cluster_weighted_marginal",
+      "alphas": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "targets": [
+        0.9,
+        0.9,
+        0.9,
+        0.9
+      ],
+      "small_class_fallback": "include_class",
+      "raps_lam": 0.05,
+      "raps_k_reg": 1,
+      "simplicity_rank": 4,
+      "marginal_cov_mean": 0.9621,
+      "marginal_cov_sd": 0.04,
+      "marginal_cov_p05": 0.9016,
+      "marginal_cov_p95": 1.0,
+      "group_weighted_cov_mean": 0.947,
+      "group_weighted_cov_sd": 0.0668,
+      "avg_set_size_mean": 1.3658,
+      "avg_set_size_sd": 0.2165,
+      "singleton_rate_mean": 0.7479,
+      "det_unsure_rate_mean": 0.0771,
+      "raw_empty_rate_mean": 0.0,
+      "per_class": {
+        "Adenocarcinoma": {
+          "target": 0.9,
+          "mean_cov": 0.9945,
+          "sd_cov": 0.0278,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        },
+        "Large Cell": {
+          "target": 0.9,
+          "mean_cov": 0.5637,
+          "sd_cov": 0.4276,
+          "p05_cov": 0.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": false
+        },
+        "Normal": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        },
+        "Squamous": {
+          "target": 0.9,
+          "mean_cov": 0.9615,
+          "sd_cov": 0.1267,
+          "p05_cov": 0.5,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        }
+      },
+      "meets_all_class_targets": false
+    },
+    {
+      "name": "aps_cw_marginal_90",
+      "method": "aps",
+      "mode": "cluster_weighted_marginal",
+      "alphas": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "targets": [
+        0.9,
+        0.9,
+        0.9,
+        0.9
+      ],
+      "small_class_fallback": "include_class",
+      "raps_lam": 0.05,
+      "raps_k_reg": 1,
+      "simplicity_rank": 5,
+      "marginal_cov_mean": 0.9927,
+      "marginal_cov_sd": 0.008,
+      "marginal_cov_p05": 0.9808,
+      "marginal_cov_p95": 1.0,
+      "group_weighted_cov_mean": 0.9712,
+      "group_weighted_cov_sd": 0.0312,
+      "avg_set_size_mean": 3.1185,
+      "avg_set_size_sd": 0.9641,
+      "singleton_rate_mean": 0.1818,
+      "det_unsure_rate_mean": 0.7692,
+      "raw_empty_rate_mean": 0.0637,
+      "per_class": {
+        "Adenocarcinoma": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        },
+        "Large Cell": {
+          "target": 0.9,
+          "mean_cov": 0.8497,
+          "sd_cov": 0.1832,
+          "p05_cov": 0.5,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": false
+        },
+        "Normal": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        },
+        "Squamous": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        }
+      },
+      "meets_all_class_targets": false
+    },
+    {
+      "name": "raps_cw_marginal_90",
+      "method": "raps",
+      "mode": "cluster_weighted_marginal",
+      "alphas": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "targets": [
+        0.9,
+        0.9,
+        0.9,
+        0.9
+      ],
+      "small_class_fallback": "include_class",
+      "raps_lam": 0.05,
+      "raps_k_reg": 1,
+      "simplicity_rank": 6,
+      "marginal_cov_mean": 0.9842,
+      "marginal_cov_sd": 0.0231,
+      "marginal_cov_p05": 0.9344,
+      "marginal_cov_p95": 1.0,
+      "group_weighted_cov_mean": 0.9626,
+      "group_weighted_cov_sd": 0.0435,
+      "avg_set_size_mean": 3.0313,
+      "avg_set_size_sd": 1.0891,
+      "singleton_rate_mean": 0.1147,
+      "det_unsure_rate_mean": 0.7667,
+      "raw_empty_rate_mean": 0.028,
+      "per_class": {
+        "Adenocarcinoma": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        },
+        "Large Cell": {
+          "target": 0.9,
+          "mean_cov": 0.7387,
+          "sd_cov": 0.315,
+          "p05_cov": 0.2,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": false
+        },
+        "Normal": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        },
+        "Squamous": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        }
+      },
+      "meets_all_class_targets": false
+    },
+    {
+      "name": "lac_mondrian_90_incl",
+      "method": "lac",
+      "mode": "class_conditional",
+      "alphas": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "targets": [
+        0.9,
+        0.9,
+        0.9,
+        0.9
+      ],
+      "small_class_fallback": "include_class",
+      "raps_lam": 0.05,
+      "raps_k_reg": 1,
+      "simplicity_rank": 7,
+      "marginal_cov_mean": 0.874,
+      "marginal_cov_sd": 0.1149,
+      "marginal_cov_p05": 0.6491,
+      "marginal_cov_p95": 0.9867,
+      "group_weighted_cov_mean": 0.8628,
+      "group_weighted_cov_sd": 0.0983,
+      "avg_set_size_mean": 2.8019,
+      "avg_set_size_sd": 0.1696,
+      "singleton_rate_mean": 0.0,
+      "det_unsure_rate_mean": 0.4589,
+      "raw_empty_rate_mean": 0.0,
+      "per_class": {
+        "Adenocarcinoma": {
+          "target": 0.9,
+          "mean_cov": 0.8953,
+          "sd_cov": 0.1459,
+          "p05_cov": 0.6353,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.04,
+          "meets_target_minus_slack": true
+        },
+        "Large Cell": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": true
+        },
+        "Normal": {
+          "target": 0.9,
+          "mean_cov": 0.8222,
+          "sd_cov": 0.1953,
+          "p05_cov": 0.4444,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": false
+        },
+        "Squamous": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": true
+        }
+      },
+      "meets_all_class_targets": false
+    },
+    {
+      "name": "lac_mondrian_90_pool",
+      "method": "lac",
+      "mode": "class_conditional",
+      "alphas": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "targets": [
+        0.9,
+        0.9,
+        0.9,
+        0.9
+      ],
+      "small_class_fallback": "pooled_quantile",
+      "raps_lam": 0.05,
+      "raps_k_reg": 1,
+      "simplicity_rank": 8,
+      "marginal_cov_mean": 0.9239,
+      "marginal_cov_sd": 0.0447,
+      "marginal_cov_p05": 0.8524,
+      "marginal_cov_p95": 1.0,
+      "group_weighted_cov_mean": 0.8614,
+      "group_weighted_cov_sd": 0.076,
+      "avg_set_size_mean": 1.057,
+      "avg_set_size_sd": 0.0953,
+      "singleton_rate_mean": 0.948,
+      "det_unsure_rate_mean": 0.0,
+      "raw_empty_rate_mean": 0.1175,
+      "per_class": {
+        "Adenocarcinoma": {
+          "target": 0.9,
+          "mean_cov": 0.9252,
+          "sd_cov": 0.0772,
+          "p05_cov": 0.8,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.04,
+          "meets_target_minus_slack": true
+        },
+        "Large Cell": {
+          "target": 0.9,
+          "mean_cov": 0.3587,
+          "sd_cov": 0.3753,
+          "p05_cov": 0.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": false
+        },
+        "Normal": {
+          "target": 0.9,
+          "mean_cov": 0.9999,
+          "sd_cov": 0.0014,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        },
+        "Squamous": {
+          "target": 0.9,
+          "mean_cov": 0.8405,
+          "sd_cov": 0.2129,
+          "p05_cov": 0.5,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": false
+        }
+      },
+      "meets_all_class_targets": false
+    },
+    {
+      "name": "aps_mondrian_90_incl",
+      "method": "aps",
+      "mode": "class_conditional",
+      "alphas": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "targets": [
+        0.9,
+        0.9,
+        0.9,
+        0.9
+      ],
+      "small_class_fallback": "include_class",
+      "raps_lam": 0.05,
+      "raps_k_reg": 1,
+      "simplicity_rank": 9,
+      "marginal_cov_mean": 0.8758,
+      "marginal_cov_sd": 0.1075,
+      "marginal_cov_p05": 0.6359,
+      "marginal_cov_p95": 0.9867,
+      "group_weighted_cov_mean": 0.9342,
+      "group_weighted_cov_sd": 0.0527,
+      "avg_set_size_mean": 3.1682,
+      "avg_set_size_sd": 0.1859,
+      "singleton_rate_mean": 0.0,
+      "det_unsure_rate_mean": 0.7933,
+      "raw_empty_rate_mean": 0.0,
+      "per_class": {
+        "Adenocarcinoma": {
+          "target": 0.9,
+          "mean_cov": 0.9372,
+          "sd_cov": 0.0563,
+          "p05_cov": 0.8333,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.04,
+          "meets_target_minus_slack": true
+        },
+        "Large Cell": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": true
+        },
+        "Normal": {
+          "target": 0.9,
+          "mean_cov": 0.8157,
+          "sd_cov": 0.1936,
+          "p05_cov": 0.3939,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": false
+        },
+        "Squamous": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": true
+        }
+      },
+      "meets_all_class_targets": false
+    },
+    {
+      "name": "aps_mondrian_90_pool",
+      "method": "aps",
+      "mode": "class_conditional",
+      "alphas": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "targets": [
+        0.9,
+        0.9,
+        0.9,
+        0.9
+      ],
+      "small_class_fallback": "pooled_quantile",
+      "raps_lam": 0.05,
+      "raps_k_reg": 1,
+      "simplicity_rank": 10,
+      "marginal_cov_mean": 0.9702,
+      "marginal_cov_sd": 0.0234,
+      "marginal_cov_p05": 0.9293,
+      "marginal_cov_p95": 1.0,
+      "group_weighted_cov_mean": 0.9558,
+      "group_weighted_cov_sd": 0.0378,
+      "avg_set_size_mean": 1.9427,
+      "avg_set_size_sd": 0.1499,
+      "singleton_rate_mean": 0.4525,
+      "det_unsure_rate_mean": 0.4425,
+      "raw_empty_rate_mean": 0.1017,
+      "per_class": {
+        "Adenocarcinoma": {
+          "target": 0.9,
+          "mean_cov": 0.9372,
+          "sd_cov": 0.0563,
+          "p05_cov": 0.8333,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.04,
+          "meets_target_minus_slack": true
+        },
+        "Large Cell": {
+          "target": 0.9,
+          "mean_cov": 0.8497,
+          "sd_cov": 0.1832,
+          "p05_cov": 0.5,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": false
+        },
+        "Normal": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        },
+        "Squamous": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": true
+        }
+      },
+      "meets_all_class_targets": false
+    },
+    {
+      "name": "raps_mondrian_90_pool",
+      "method": "raps",
+      "mode": "class_conditional",
+      "alphas": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "targets": [
+        0.9,
+        0.9,
+        0.9,
+        0.9
+      ],
+      "small_class_fallback": "pooled_quantile",
+      "raps_lam": 0.05,
+      "raps_k_reg": 1,
+      "simplicity_rank": 11,
+      "marginal_cov_mean": 0.9452,
+      "marginal_cov_sd": 0.0316,
+      "marginal_cov_p05": 0.8939,
+      "marginal_cov_p95": 1.0,
+      "group_weighted_cov_mean": 0.9144,
+      "group_weighted_cov_sd": 0.0461,
+      "avg_set_size_mean": 1.3697,
+      "avg_set_size_sd": 0.1014,
+      "singleton_rate_mean": 0.6422,
+      "det_unsure_rate_mean": 0.0903,
+      "raw_empty_rate_mean": 0.1038,
+      "per_class": {
+        "Adenocarcinoma": {
+          "target": 0.9,
+          "mean_cov": 0.9294,
+          "sd_cov": 0.0679,
+          "p05_cov": 0.8119,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.04,
+          "meets_target_minus_slack": true
+        },
+        "Large Cell": {
+          "target": 0.9,
+          "mean_cov": 0.5502,
+          "sd_cov": 0.2653,
+          "p05_cov": 0.2,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": false
+        },
+        "Normal": {
+          "target": 0.9,
+          "mean_cov": 0.9962,
+          "sd_cov": 0.0262,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        },
+        "Squamous": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": true
+        }
+      },
+      "meets_all_class_targets": false
+    },
+    {
+      "name": "lac_cw_mondrian_90_incl",
+      "method": "lac",
+      "mode": "cluster_weighted_mondrian",
+      "alphas": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "targets": [
+        0.9,
+        0.9,
+        0.9,
+        0.9
+      ],
+      "small_class_fallback": "include_class",
+      "raps_lam": 0.05,
+      "raps_k_reg": 1,
+      "simplicity_rank": 12,
+      "marginal_cov_mean": 1.0,
+      "marginal_cov_sd": 0.0,
+      "marginal_cov_p05": 1.0,
+      "marginal_cov_p95": 1.0,
+      "group_weighted_cov_mean": 1.0,
+      "group_weighted_cov_sd": 0.0,
+      "avg_set_size_mean": 4.0,
+      "avg_set_size_sd": 0.0,
+      "singleton_rate_mean": 0.0,
+      "det_unsure_rate_mean": 1.0,
+      "raw_empty_rate_mean": 0.0,
+      "per_class": {
+        "Adenocarcinoma": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": true
+        },
+        "Large Cell": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": true
+        },
+        "Normal": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": true
+        },
+        "Squamous": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": true
+        }
+      },
+      "meets_all_class_targets": true
+    },
+    {
+      "name": "lac_cw_mondrian_90_pool",
+      "method": "lac",
+      "mode": "cluster_weighted_mondrian",
+      "alphas": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "targets": [
+        0.9,
+        0.9,
+        0.9,
+        0.9
+      ],
+      "small_class_fallback": "pooled_quantile",
+      "raps_lam": 0.05,
+      "raps_k_reg": 1,
+      "simplicity_rank": 13,
+      "marginal_cov_mean": 0.9621,
+      "marginal_cov_sd": 0.04,
+      "marginal_cov_p05": 0.9016,
+      "marginal_cov_p95": 1.0,
+      "group_weighted_cov_mean": 0.947,
+      "group_weighted_cov_sd": 0.0668,
+      "avg_set_size_mean": 1.3658,
+      "avg_set_size_sd": 0.2165,
+      "singleton_rate_mean": 0.7479,
+      "det_unsure_rate_mean": 0.0771,
+      "raw_empty_rate_mean": 0.0,
+      "per_class": {
+        "Adenocarcinoma": {
+          "target": 0.9,
+          "mean_cov": 0.9945,
+          "sd_cov": 0.0278,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": true
+        },
+        "Large Cell": {
+          "target": 0.9,
+          "mean_cov": 0.5637,
+          "sd_cov": 0.4276,
+          "p05_cov": 0.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": false
+        },
+        "Normal": {
+          "target": 0.9,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": true
+        },
+        "Squamous": {
+          "target": 0.9,
+          "mean_cov": 0.9615,
+          "sd_cov": 0.1267,
+          "p05_cov": 0.5,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": true
+        }
+      },
+      "meets_all_class_targets": false
+    },
+    {
+      "name": "lac_asym_95_90_incl",
+      "method": "lac",
+      "mode": "class_conditional",
+      "alphas": [
+        0.05,
+        0.05,
+        0.1,
+        0.05
+      ],
+      "targets": [
+        0.95,
+        0.95,
+        0.9,
+        0.95
+      ],
+      "small_class_fallback": "include_class",
+      "raps_lam": 0.05,
+      "raps_k_reg": 1,
+      "simplicity_rank": 14,
+      "marginal_cov_mean": 0.8879,
+      "marginal_cov_sd": 0.1095,
+      "marginal_cov_p05": 0.6667,
+      "marginal_cov_p95": 0.988,
+      "group_weighted_cov_mean": 0.8867,
+      "group_weighted_cov_sd": 0.0861,
+      "avg_set_size_mean": 3.1017,
+      "avg_set_size_sd": 0.3383,
+      "singleton_rate_mean": 0.0,
+      "det_unsure_rate_mean": 0.4589,
+      "raw_empty_rate_mean": 0.0,
+      "per_class": {
+        "Adenocarcinoma": {
+          "target": 0.95,
+          "mean_cov": 0.9352,
+          "sd_cov": 0.1225,
+          "p05_cov": 0.7333,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.515,
+          "meets_target_minus_slack": true
+        },
+        "Large Cell": {
+          "target": 0.95,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": true
+        },
+        "Normal": {
+          "target": 0.9,
+          "mean_cov": 0.8222,
+          "sd_cov": 0.1953,
+          "p05_cov": 0.4444,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": false
+        },
+        "Squamous": {
+          "target": 0.95,
+          "mean_cov": 1.0,
+          "sd_cov": 0.0,
+          "p05_cov": 1.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": true
+        }
+      },
+      "meets_all_class_targets": false
+    },
+    {
+      "name": "lac_asym_95_90_pool",
+      "method": "lac",
+      "mode": "class_conditional",
+      "alphas": [
+        0.05,
+        0.05,
+        0.1,
+        0.05
+      ],
+      "targets": [
+        0.95,
+        0.95,
+        0.9,
+        0.95
+      ],
+      "small_class_fallback": "pooled_quantile",
+      "raps_lam": 0.05,
+      "raps_k_reg": 1,
+      "simplicity_rank": 15,
+      "marginal_cov_mean": 0.9367,
+      "marginal_cov_sd": 0.0508,
+      "marginal_cov_p05": 0.842,
+      "marginal_cov_p95": 1.0,
+      "group_weighted_cov_mean": 0.8983,
+      "group_weighted_cov_sd": 0.0806,
+      "avg_set_size_mean": 1.259,
+      "avg_set_size_sd": 0.249,
+      "singleton_rate_mean": 0.8118,
+      "det_unsure_rate_mean": 0.0001,
+      "raw_empty_rate_mean": 0.0948,
+      "per_class": {
+        "Adenocarcinoma": {
+          "target": 0.95,
+          "mean_cov": 0.937,
+          "sd_cov": 0.1061,
+          "p05_cov": 0.7619,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.515,
+          "meets_target_minus_slack": true
+        },
+        "Large Cell": {
+          "target": 0.95,
+          "mean_cov": 0.537,
+          "sd_cov": 0.4494,
+          "p05_cov": 0.0,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": false
+        },
+        "Normal": {
+          "target": 0.9,
+          "mean_cov": 0.9927,
+          "sd_cov": 0.0156,
+          "p05_cov": 0.9522,
+          "p95_cov": 1.0,
+          "fallback_rate": 0.0,
+          "meets_target_minus_slack": true
+        },
+        "Squamous": {
+          "target": 0.95,
+          "mean_cov": 0.899,
+          "sd_cov": 0.1849,
+          "p05_cov": 0.5,
+          "p95_cov": 1.0,
+          "fallback_rate": 1.0,
+          "meets_target_minus_slack": false
+        }
+      },
+      "meets_all_class_targets": false
+    }
+  ],
+  "selected": "lac_cw_marginal_90",
+  "selection_rationale": "Excluded 8 trivial/noisy candidate(s) (avg_size >= 3.0 or det_unsure >= 0.35). None of the 7 usable candidates met every class target minus 0.02 slack across 200 VAL splits (tiny Large Cell n=8 / 4 groups and Squamous n=7 / 4 groups); chose highest worst-class gap 'lac_cw_marginal_90' (worst_gap=-0.336, avg_size=1.366, group_cov=0.947, marginal_cov=0.962).",
+  "final_full_val_calibration": {
+    "method": "lac",
+    "mode": "cluster_weighted_marginal",
+    "alphas": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "raps_lam": 0.05,
+    "raps_k_reg": 1,
+    "small_class_fallback": "include_class",
+    "pooled_quantile": 0.71819457,
+    "pooled_info": {
+      "n": 121,
+      "effective_units": 30.0,
+      "alpha": 0.1,
+      "target_weight": 27.9,
+      "total_weight": 30.0,
+      "is_fallback": false,
+      "fallback_reason": null
+    },
+    "quantiles": [
+      0.71819457,
+      0.71819457,
+      0.71819457,
+      0.71819457
+    ],
+    "fallback_classes": [],
+    "class_info": [
+      {
+        "class_idx": 0,
+        "alpha": 0.1,
+        "n_slices": 40,
+        "n_units": 13,
+        "quantile": 0.71819457,
+        "is_fallback": false,
+        "fallback_used": null,
+        "min_n_required": 9
+      },
+      {
+        "class_idx": 1,
+        "alpha": 0.1,
+        "n_slices": 8,
+        "n_units": 4,
+        "quantile": 0.71819457,
+        "is_fallback": false,
+        "fallback_used": null,
+        "min_n_required": 9
+      },
+      {
+        "class_idx": 2,
+        "alpha": 0.1,
+        "n_slices": 66,
+        "n_units": 9,
+        "quantile": 0.71819457,
+        "is_fallback": false,
+        "fallback_used": null,
+        "min_n_required": 9
+      },
+      {
+        "class_idx": 3,
+        "alpha": 0.1,
+        "n_slices": 7,
+        "n_units": 4,
+        "quantile": 0.71819457,
+        "is_fallback": false,
+        "fallback_used": null,
+        "min_n_required": 9
+      }
+    ]
+  }
+}
