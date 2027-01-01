@@ -88,6 +88,8 @@ async function renderAttempt(
     benignCheckOverride: sanitizedData.benignCheckOverride,
     includeHeatmap: sanitizedData.includeHeatmap,
     scanCheckPassed: sanitizedData.scanCheckPassed,
+    customCutoff: sanitizedData.customCutoff ?? null,
+    cutoffRatesLine: sanitizedData.cutoffRatesLine ?? null,
   });
 
   const firstPage = doc.addPage([A4_WIDTH, A4_HEIGHT]);

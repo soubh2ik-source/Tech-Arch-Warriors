@@ -181,6 +181,15 @@ export interface PredictionSetPayload {
   reason?: string;
 }
 
+export interface DecisionPayload {
+  p_malignant: number;
+  default_cutoff: number;
+  label_at_default: "Malignant" | "Normal";
+  class_at_default: DiagnosticClass | string;
+  top_cancer_type: DiagnosticClass | string;
+  fingerprint: string | null;
+}
+
 export interface PredictionResult {
   prediction: DiagnosticClass;
   confidence: number;
@@ -209,6 +218,7 @@ export interface PredictionResult {
   confidence_triage?: ConfidenceTriagePayload;
   benign_check?: BenignCheckPayload;
   prediction_set?: PredictionSetPayload;
+  decision?: DecisionPayload;
 }
 
 export interface SampleScan {

@@ -109,6 +109,8 @@ export interface HealthStatus {
   multi_slice_supported?: boolean;
   conformal_available?: boolean;
   conformal_config_version?: string;
+  model_fingerprint?: string;
+  default_cutoff?: number;
 }
 
 export async function checkBackendHealth(signal?: AbortSignal): Promise<HealthStatus> {
@@ -134,6 +136,8 @@ export async function checkBackendHealth(signal?: AbortSignal): Promise<HealthSt
     multi_slice_supported: Boolean(data?.multi_slice_supported),
     conformal_available: Boolean(data?.conformal_available),
     conformal_config_version: typeof data?.conformal_config_version === "string" ? data.conformal_config_version : undefined,
+    model_fingerprint: typeof data?.model_fingerprint === "string" ? data.model_fingerprint : undefined,
+    default_cutoff: typeof data?.default_cutoff === "number" ? data.default_cutoff : undefined,
   };
 }
 

@@ -44,6 +44,7 @@ import {
 } from "@/lib/inferenceClient";
 import { ConfidencePanel } from "@/components/ConfidencePanel";
 import { PossibleResultsPanel } from "@/components/PossibleResultsPanel";
+import { CutoffExplorer } from "@/components/CutoffExplorer";
 import { ModelAttentionPanel } from "@/components/ModelAttentionPanel";
 import { BenignCheckPanel } from "@/components/BenignCheckPanel";
 import { GlossaryTooltip } from "@/components/GlossaryTooltip";
@@ -337,6 +338,8 @@ interface DiagnosticStudioProps {
   setExplainResult: (val: ExplainResult | null) => void;
   onSeriesResultChange?: (val: SeriesPredictionResponse | null) => void;
   onDevBenignChange?: (val: BenignCheckPayload | null | undefined) => void;
+  customCutoff?: number;
+  onCustomCutoffChange?: (val: number) => void;
 }
 
 interface DefaultClinicalView {
@@ -425,8 +428,13 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
   explainResult,
   setExplainResult,
   onSeriesResultChange,
-  onDevBenignChange
+  onDevBenignChange,
+  customCutoff = 0.5,
+  onCustomCutoffChange
 }) => {
+  const [modelFingerprint, setModelFingerprint] = useState<string | null>(null);
+  const [cutoffOpen, setCutoffOpen] = useState<boolean>(false);
+  const cutoffRowRef = useRef<HTMLDivElement>(null);
   const [uploadMode, setUploadMode] = useState<"single" | "series">("single");
   const [windowPreset, setWindowPreset] = useState<DicomWindowPreset>("lung");
   const [seriesResult, setSeriesResult] = useState<SeriesPredictionResponse | null>(null);
@@ -472,6 +480,9 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
         if (cancelled) return;
         if (health.online && health.ready) {
           setServerStatus("ready");
+          if (health.model_fingerprint) {
+            setModelFingerprint(health.model_fingerprint);
+          }
           return;
         }
       } catch {
@@ -584,6 +595,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     setValidationState("VALID_READY");
     setValidationError(null);
     setExplainResult(null);
+    onCustomCutoffChange?.(0.5);
     setIsAnalyzing(true);
     try {
       const res = await requestPrediction(sample.path, sample);
@@ -729,6 +741,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     setValidationError(null);
     setResult(null);
     setExplainResult(null);
+    onCustomCutoffChange?.(0.5);
 
     // Stage A: Client-Side Instant Pre-Flight Check (< 5ms)
     const preflight = await runClientPreFlightCheck(fileEntry.file);
@@ -912,6 +925,7 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
     setAnalysisError(null);
     setValidationState("ANALYZING");
     setExplainResult(null);
+    onCustomCutoffChange?.(0.5);
     try {
       const res = await requestPrediction(activeScan.dataUrl, activeScan.isSample ? activeScan.meta : null);
       setResult(res);
@@ -1625,6 +1639,36 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
                   />
                 )}
 
+                {result && !isSeriesMode && (
+                  <button
+                    type="button"
+                    className="cutoff-compact-trigger"
+                    aria-expanded={cutoffOpen}
+                    aria-controls="cutoff-fullwidth-panel"
+                    onClick={() => {
+                      setCutoffOpen((prev) => {
+                        const next = !prev;
+                        if (next) {
+                          window.setTimeout(() => {
+                            cutoffRowRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                          }, 80);
+                        }
+                        return next;
+                      });
+                    }}
+                  >
+                    <span className="cutoff-toggle-left">
+                      <span className="cutoff-toggle-title">Explore the cutoff</span>
+                      {Math.abs(customCutoff - 0.5) > 1e-6 && (
+                        <span className="cutoff-mini-badge">Custom {customCutoff.toFixed(2)}</span>
+                      )}
+                    </span>
+                    <span className="cutoff-toggle-caret" aria-hidden="true">
+                      {cutoffOpen ? "Hide below" : "Open below"}
+                    </span>
+                  </button>
+                )}
+
                 {process.env.NODE_ENV !== "production" && result && (
                   <div className="conf-dev-bar" role="group" aria-label="Preview sureness states">
                     <span>Preview sureness:</span>
@@ -1791,6 +1835,21 @@ export const DiagnosticStudio: React.FC<DiagnosticStudioProps> = ({
         {/* COLUMN 3: Diagnosis + Confidence & Triage */}
         {diagnosisPanel}
       </div>
+
+      {/* Full-width Cutoff Explorer panel (keeps the 3-column Studio grid compact & balanced) */}
+      {cutoffOpen && result && !isSeriesMode && (
+        <div id="cutoff-fullwidth-panel" ref={cutoffRowRef} className="cutoff-fullwidth-wrap">
+          <CutoffExplorer
+            mode="studio"
+            hideToggle
+            onClose={() => setCutoffOpen(false)}
+            result={result}
+            activeFingerprint={modelFingerprint || result.decision?.fingerprint || null}
+            cutoff={customCutoff}
+            onCutoffChange={(v) => onCustomCutoffChange?.(v)}
+          />
+        </div>
+      )}
 
       {/* Lower Insights Row: side by side when both Probability Curve and Model Attention appear */}
       {(() => {

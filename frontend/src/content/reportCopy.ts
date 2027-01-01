@@ -50,6 +50,7 @@ export const REPORT_COPY = {
     modelScores: "Model scores",
     confidence: "Confidence and reliability",
     possibleResults: "Possible results list",
+    cutoffView: "Cutoff setting used",
     heatmap: "Model attention heatmap",
     benign: "Benign nodule check, experimental",
     importantInfo: "Important information",
@@ -133,7 +134,19 @@ export const REPORT_COPY = {
       `When tested on unseen scans, the right answer was in the list ${measuredPct}% of the time (goal: ${goalPct}%).`,
   },
 
-  // Section 5: Model attention heatmap
+  // Section: Cutoff setting used
+  cutoffView: {
+    cutoffRow: "Cutoff used",
+    standardCutoffRow: "Result at standard cutoff (0.50)",
+    customResultRow: "Result at custom cutoff",
+    ratesRow: "Unseen test rates at this cutoff",
+    flipCaution:
+      "At the standard cutoff (0.50) this scan would be flagged as a possible cancer-like pattern. A higher cutoff misses more cancers.",
+    customNote:
+      "Custom cutoff preview only. Standard server default (0.50) was not changed. Checks were tested at the standard cutoff.",
+  },
+
+  // Figures & Section 5: Model attention heatmap
   scan: {
     figure1Caption: "Figure 1. Uploaded axial chest CT image.",
     figure1ResizedNote: "Image resized for this report.",

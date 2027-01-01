@@ -93,3 +93,11 @@ No API field names, machine error codes, layout structures, color schemes, or be
 | `frontend/src/components/ConformalBenchmarksSection.tsx` | Added "How Often the List Had the Right Answer" subsection with plain-language lead, shortfall callout, goal-vs-test chart, and per-class table. |
 | `frontend/src/content/reportCopy.ts` & `frontend/src/lib/pdf/` | Added auto-numbered "Possible results list" PDF/preview section using banned-term-safe wording ("score for this one scan", never "chance" or "guarantee"). |
 | `backend/conformal/runtime.py` & `backend/api_server.py` | Plain caveats and triage reason texts (`CONFORMAL_DETECTION_UNSURE`, `SUBTYPE_UNCERTAIN`). |
+
+## Cutoff Explorer (`feature/cutoff-explorer`, 2027-01-01)
+
+| File | What changed and why |
+| :--- | :--- |
+| `frontend/src/content/glossary.ts` & `docs/plain-language-glossary.md` | Added `cutoff`, `roc_curve` ("Trade-off chart (ROC curve)"), and `false_alarm`. |
+| `frontend/src/components/CutoffExplorer.tsx` | Added plain-language slider, presets, view selector, trade-off chart & score spread SVGs, 1,000-scan example, and all 6 safety notices (`ROC curve` / AUC / TP-FP-TN-FN placed inside `<details data-technical-details>`). |
+| `frontend/src/content/reportCopy.ts` & `frontend/src/lib/pdf/` | Added optional `Cutoff setting used` section for custom cutoffs using plain banned-term-safe copy. |

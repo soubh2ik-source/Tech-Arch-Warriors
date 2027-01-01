@@ -1,4 +1,5 @@
 import { CLASS_SHORT_LABELS } from "../../content/reportCopy";
+import { applyCutoffDecision, DEFAULT_CUTOFF, probsRecordToTuple } from "../decision";
 import type {
   BenignCheckPayload,
   ExplainResult,
@@ -7,6 +8,7 @@ import type {
 import type {
   DisplayBenignSummary,
   DisplayConfidenceSummary,
+  DisplayCutoffSummary,
   DisplayHeatmapSummary,
   DisplayPredictionSetSummary,
   DisplayProbabilityRow,
@@ -28,6 +30,8 @@ export function getReportDisplayModel(params: {
   benignCheckOverride?: BenignCheckPayload | null;
   includeHeatmap?: boolean;
   scanCheckPassed?: boolean | null;
+  customCutoff?: number | null;
+  cutoffRatesLine?: string | null;
 }): ReportDisplayModel {
   const {
     result,
@@ -35,6 +39,8 @@ export function getReportDisplayModel(params: {
     benignCheckOverride,
     includeHeatmap = true,
     scanCheckPassed = true,
+    customCutoff = null,
+    cutoffRatesLine = null,
   } = params;
 
   const isMalignant = result.prediction.toLowerCase().includes("carcinoma");
@@ -161,6 +167,22 @@ export function getReportDisplayModel(params: {
     };
   }
 
+  let cutoffInfo: DisplayCutoffSummary | null = null;
+  if (customCutoff !== null && customCutoff !== undefined && Math.abs(customCutoff - DEFAULT_CUTOFF) > 1e-6) {
+    const pMal = result.decision?.p_malignant ?? null;
+    const tuple = probsRecordToTuple(result.probabilities);
+    const stdDec = applyCutoffDecision(tuple, DEFAULT_CUTOFF, pMal);
+    const cusDec = applyCutoffDecision(tuple, customCutoff, pMal);
+    cutoffInfo = {
+      cutoffUsed: customCutoff,
+      isCustom: true,
+      standardResult: stdDec.predicted_class,
+      customResult: cusDec.predicted_class,
+      flippedToNormal: stdDec.is_malignant && !cusDec.is_malignant,
+      ratesLine: cutoffRatesLine,
+    };
+  }
+
   return {
     prediction: result.prediction,
     isMalignant,
@@ -168,6 +190,7 @@ export function getReportDisplayModel(params: {
     probabilities,
     confidence,
     predictionSet,
+    cutoffInfo,
     benign,
     heatmap,
     scanCheckPassed,

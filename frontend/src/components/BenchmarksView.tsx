@@ -11,6 +11,7 @@ import {
 import { TrustReliabilitySection } from "@/components/TrustReliabilitySection";
 import { BenignBenchmarksSection } from "@/components/BenignBenchmarksSection";
 import { ConformalBenchmarksSection } from "@/components/ConformalBenchmarksSection";
+import { CutoffExplorer } from "@/components/CutoffExplorer";
 
 function IntervalBar({ entry }: { entry: BenchmarkEntry }) {
   const isDeg = Boolean(entry.cluster_ci.degenerate);
@@ -524,6 +525,8 @@ export const BenchmarksView: React.FC = () => {
 
       {/* Conformal prediction set subsection rendered directly from frontend/src/data/conformal_public.json */}
       <ConformalBenchmarksSection />
+      {/* Interactive Cutoff Explorer (no scan marker) driven by roc_data_public.json */}
+      <CutoffExplorer mode="benchmarks" />
 
       {/* Benign class check subsection rendered directly from reports/benign_check.json */}
       <BenignBenchmarksSection />

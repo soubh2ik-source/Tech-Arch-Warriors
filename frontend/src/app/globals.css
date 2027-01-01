@@ -7360,3 +7360,548 @@ a {
 .pset-tech-body p {
   margin: 0;
 }
+
+/* ================================================================
+   CUTOFF EXPLORER (STUDIO COLLAPSIBLE + BENCHMARKS SECTION)
+   ================================================================ */
+.cutoff-studio-card {
+  margin-top: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(2, 255, 224, 0.22);
+  background: rgba(5, 20, 24, 0.72);
+  overflow: hidden;
+}
+
+.cutoff-toggle-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: transparent;
+  border: 0;
+  color: #f8fafc;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cutoff-toggle-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cutoff-toggle-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cutoff-mini-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.cutoff-toggle-caret {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #5eead4;
+}
+
+.cutoff-body {
+  padding: 12px 14px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cutoff-unavailable-note {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.cutoff-custom-banner {
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: rgba(69, 26, 3, 0.68);
+  border: 1.5px solid rgba(245, 158, 11, 0.65);
+  color: #fde68a;
+  font-size: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.cutoff-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cutoff-compare-box {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.68);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cutoff-compare-box.is-flip {
+  border-color: rgba(245, 158, 11, 0.7);
+  background: rgba(69, 26, 3, 0.55);
+}
+
+.cutoff-compare-k {
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+.cutoff-compare-v {
+  font-size: 12.5px;
+  color: #f8fafc;
+}
+
+.cutoff-compare-sub {
+  font-size: 10.5px;
+  color: #cbd5e1;
+}
+
+.cutoff-flip-caution {
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(249, 115, 22, 0.75);
+  background: rgba(67, 20, 7, 0.72);
+  color: #fed7aa;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.cutoff-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cutoff-view-switch {
+  display: inline-flex;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.cutoff-view-btn {
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: rgba(15, 23, 42, 0.72);
+  color: #cbd5e1;
+  border: 0;
+  cursor: pointer;
+}
+
+.cutoff-view-btn.is-active {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.cutoff-reset-btn {
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.75);
+  color: #5eead4;
+  border: 1px solid rgba(94, 234, 212, 0.4);
+  cursor: pointer;
+}
+
+.cutoff-reset-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cutoff-presets-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.cutoff-preset-btn {
+  padding: 7px 9px;
+  border-radius: 9px;
+  text-align: left;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  color: #f1f5f9;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+}
+
+.cutoff-preset-btn.is-active {
+  border-color: #02ffe0;
+  background: rgba(15, 118, 110, 0.35);
+}
+
+.cutoff-preset-val {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #5eead4;
+}
+
+.cutoff-preset-desc {
+  font-size: 10.5px;
+  color: #cbd5e1;
+  line-height: 1.3;
+}
+
+.cutoff-slider-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cutoff-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cutoff-slider-label {
+  font-size: 12.5px;
+  color: #f8fafc;
+}
+
+.cutoff-mode-chip {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 9999px;
+}
+
+.cutoff-mode-chip.is-preset {
+  background: rgba(16, 185, 129, 0.16);
+  color: #5eead4;
+}
+
+.cutoff-mode-chip.is-exp {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}
+
+.cutoff-slider-input {
+  width: 100%;
+  accent-color: #02ffe0;
+}
+
+.cutoff-slider-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+.cutoff-live-summary {
+  margin: 0;
+  font-size: 12.5px;
+  color: #f1f5f9;
+  line-height: 1.45;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+#cutoff-explorer .cutoff-live-summary,
+#cutoff-explorer .cutoff-slider-label,
+#cutoff-explorer .cutoff-overfit-note {
+  color: #051a15;
+}
+
+#cutoff-explorer .cutoff-live-summary {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(5, 26, 21, 0.18);
+}
+
+#cutoff-explorer .cutoff-slider-scale {
+  color: #0f2e28;
+}
+
+.cutoff-flags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cutoff-warn-chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.8);
+  color: #fde68a;
+  border: 1px solid rgba(245, 158, 11, 0.48);
+}
+
+.cutoff-warn-chip.is-danger {
+  background: rgba(67, 20, 7, 0.82);
+  color: #fed7aa;
+  border-color: rgba(249, 115, 22, 0.7);
+}
+
+.cutoff-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cutoff-chart-card {
+  background: #071923;
+  border: 1px solid rgba(2, 255, 224, 0.22);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.cutoff-chart-title {
+  margin: 0 0 6px 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.cutoff-chart-note {
+  margin: 4px 0 0 0;
+  font-size: 10.5px;
+  color: #94b8cc;
+  line-height: 1.35;
+}
+
+.cutoff-ex1000-card {
+  background: #071923;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #e2e8f0;
+}
+
+.cutoff-ex1000-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cutoff-ex1000-head h5 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.cutoff-ex1000-input-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.cutoff-ex1000-input-label input {
+  width: 66px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(2, 255, 224, 0.35);
+  background: #041016;
+  color: #f8fafc;
+  font-size: 12px;
+}
+
+.cutoff-ex1000-disclaimer {
+  margin: 4px 0 8px 0;
+  font-size: 10.5px;
+  color: #94b8cc;
+}
+
+.cutoff-ex1000-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cutoff-ex-tile {
+  padding: 6px 7px;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+}
+
+.cutoff-ex-tile span {
+  font-size: 10px;
+  color: #94b8cc;
+}
+
+.cutoff-ex-tile strong {
+  font-size: 14px;
+  color: #02ffe0;
+}
+
+.cutoff-overfit-note,
+.cutoff-triage-tie-note {
+  margin: 0;
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.cutoff-tech-body {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cutoff-tech-body p {
+  margin: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .cutoff-charts-grid,
+  .cutoff-compare-grid,
+  .cutoff-presets-row {
+    grid-template-columns: 1fr;
+  }
+
+  .cutoff-ex1000-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cutoff-ex-tile.is-wide {
+    grid-column: span 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cutoff-slider-input,
+  .cutoff-toggle-header,
+  .cutoff-preset-btn {
+    transition: none !important;
+  }
+}
+
+
+/* ================================================================
+   CUTOFF EXPLORER FULL-WIDTH LAYOUT FIX (keeps 3-col grid balanced)
+   ================================================================ */
+.cutoff-compact-trigger {
+  margin-top: 12px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(2, 255, 224, 0.28);
+  background: rgba(5, 20, 24, 0.72);
+  color: #f8fafc;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.cutoff-compact-trigger:hover {
+  border-color: rgba(2, 255, 224, 0.55);
+  background: rgba(15, 42, 46, 0.8);
+}
+
+.cutoff-fullwidth-wrap {
+  margin-top: 16px;
+  width: 100%;
+}
+
+.cutoff-studio-card.is-fullwidth {
+  margin-top: 0;
+  width: 100%;
+  padding: 16px 18px;
+  box-sizing: border-box;
+}
+
+.cutoff-fullwidth-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.cutoff-fullwidth-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.cutoff-studio-card.is-fullwidth .cutoff-body {
+  padding: 12px 0 0 0;
+}
+
+.cutoff-studio-card.is-fullwidth .cutoff-presets-row,
+#cutoff-explorer .cutoff-presets-row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.cutoff-studio-card.is-fullwidth .cutoff-charts-grid {
+  gap: 14px;
+}
+
+@media (max-width: 960px) {
+  .cutoff-studio-card.is-fullwidth .cutoff-presets-row,
+  #cutoff-explorer .cutoff-presets-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .cutoff-studio-card.is-fullwidth .cutoff-presets-row,
+  #cutoff-explorer .cutoff-presets-row {
+    grid-template-columns: 1fr;
+  }
+}

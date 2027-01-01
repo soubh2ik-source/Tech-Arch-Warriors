@@ -15,7 +15,7 @@
   <b>An end-to-end medical deep learning platform featuring scanner-invariant CT preprocessing, a 2-tier Out-of-Distribution (OOD) modality gatekeeper, and a multi-task Vision Transformer + ConvNet ensemble for axial chest CT analysis.</b>
 </p>
 
-[What's New in V2](#whats-new-in-v2) · [Architecture](#system-architecture) · [Benchmarks](#clinical-benchmarks) · [Confidence & Triage](#confidence-triage) · [Explainability](#explainability-grad-cam) · [Benign Check](#benign-nodule-check) · [Multi-Slice & DICOM](#multi-slice-dicom) · [PDF Report](#pdf-report-export) · [Plain-Language UI](#plain-language-ui) · [Deployment](#public-deployment) · [Quickstart](#quickstart) · [Repository Structure](#repository-structure)
+[What's New in V2](#whats-new-in-v2) · [Architecture](#system-architecture) · [Benchmarks](#clinical-benchmarks) · [Confidence & Triage](#confidence-triage) · [Possible Results](#conformal-prediction-sets) · [Cutoff Explorer](#cutoff-explorer) · [Explainability](#explainability-grad-cam) · [Benign Check](#benign-nodule-check) · [Multi-Slice & DICOM](#multi-slice-dicom) · [PDF Report](#pdf-report-export) · [Plain-Language UI](#plain-language-ui) · [Deployment](#public-deployment) · [Quickstart](#quickstart) · [Repository Structure](#repository-structure)
 
 ---
 
@@ -181,6 +181,33 @@ See [`docs/confidence_triage.md`](docs/confidence_triage.md), [`docs/DECISIONS_c
 
 ---
 
+<a id="conformal-prediction-sets"></a>
+
+## 🎯 Possible Results List (Conformal Prediction Sets — Experimental)
+
+Every `/api/predict` response also returns an additive, SHA-256 fingerprint-checked **`prediction_set`** field (`conformal_available` / `conformal_config_version` on `GET /api/health`) — **without changing the headline prediction or probabilities**. Instead of showing only one label, [`PossibleResultsPanel`](frontend/src/components/PossibleResultsPanel.tsx) lists the lung groups that could still match the scan, hooks into triage (`DETECTION_UNSURE` → `refer_to_radiologist`; `CANCER_TYPE_UNSURE` → `SUBTYPE_UNCERTAIN`), appears in `Benchmarks` ([`ConformalBenchmarksSection`](frontend/src/components/ConformalBenchmarksSection.tsx)) and `ReportModal` / formal PDF exports, and hides cleanly if the model fingerprint changes. See [`docs/conformal_prediction.md`](docs/conformal_prediction.md) and [`docs/DECISIONS_conformal.md`](docs/DECISIONS_conformal.md).
+
+- **Method chosen strictly on `VAL` (`121` 4-class slices / `30` units; `TRAIN` unused):** Cluster-weighted marginal `LAC` (`lac_cw_marginal_90`, nominal goal **`90%`**, `q = 0.718195`, flagged **`experimental` / `small_sample_flag: true`** because `Large Cell` has only `8` slices / `4` groups and `Squamous` has `7` slices / `4` groups in `VAL`).
+- **One-shot held-out `TEST` verification (`207` 4-class slices / `31` units):** **`83.1%`** coverage (**`95%` cluster CI `71.0–94.5%`**, `6.9 pp` below the `90%` goal), average list size **`1.16`** (`84.1%` singletons, `15.9%` two-group lists, `0` raw empty sets). Per-class: `Adenocarcinoma` **`91.8%`** (`85.4–100.0%`), `Large Cell` **`73.3%`** (`0.0–97.1%`, *small*), `Normal` **`100.0%`** (`100.0–100.0%*`, *small degenerate bootstrap*), **`Squamous` `39.5%` (`25.0–80.0%`, *small — below `90%` goal beyond `95%` CI*)**.
+- **Detection-level & benign check:** Combined binary (`304` slices / `36` units) reached **`100.00%`** (`0/216` missed-cancer sets; `0/97` on `IQ-OTH Malignant`). All **`22/22`** unseen `IQ-OTH Benign` slices (`3` patients) returned **`Normal only`** (excluded from calibration and guarantees).
+- **Shift stress test (`48` held-out `TEST` scans):** Coverage fell under dimming (`62.5%`) and JPEG (`68.8%–70.8%`), and **collapsed to `25.0%` (`100.0%` missed-cancer sets)** under synthetic Gaussian noise (`noise_15` / `noise_30`).
+- **Caveat:** Average over many exchangeable scans from these two hospitals only — **not** a per-scan probability, **not** valid on new hospitals or benign nodules, and **not** a diagnosis or clearance.
+
+---
+
+<a id="cutoff-explorer"></a>
+
+## 🎚️ Cutoff Explorer (Interactive Trade-Off Preview)
+
+An interactive **Cutoff explorer** (`"Explore the cutoff"` in Diagnostic Studio and on the Benchmarks page) lets you slide the Normal-vs-Malignant cutoff across **`0.05–0.95`** using the shared Python/TypeScript decision rule ([`backend/decision.py`](backend/decision.py), [`frontend/src/lib/decision.ts`](frontend/src/lib/decision.ts)) and inspect a **trade-off chart** (ROC curve), score spread histogram, cluster-aware 95% ranges, and an adjustable **1,000-scan example calculator** (plus optional `"Cutoff setting used"` section in `ReportModal` / PDF export when custom ≠ `0.50`). See [`docs/cutoff_explorer.md`](docs/cutoff_explorer.md) and [`docs/DECISIONS_cutoff.md`](docs/DECISIONS_cutoff.md).
+
+- **Session-only & safe:** Never changes the server default (`0.50`), resets on every new scan, keeps the standard `0.50` result visible alongside any custom cutoff, warns prominently if a custom cutoff flips a scan to `Normal`, flags extra missed `TEST` cancers when raised above `0.50`, flags extreme edges (`<= 0.10`, `>= 0.90`, or `< 5` nearby scores), and pauses automatically if the model fingerprint changes.
+- **Full-width Studio layout:** Clicking **Explore the cutoff** (**Open below**) inside the **Result** column opens the explorer cleanly at full width directly below the 3-column Studio grid (`4`-column presets on desktop, `2` at `<=960px`, `1` at `<=720px`) so all 3 columns stay compact and balanced.
+- **Presets chosen strictly on `VAL` (`192` binary slices / `35` units; `IQ-OTH Benign` excluded):** **`Standard 0.50`**, **`Balanced 0.50`** (`45` tied cutoffs across the clean gap `[0.19, 0.63]`), **`Catch more cancers 0.65`** (highest `VAL` cutoff keeping ≥ `99%` caught), and **`Fewer false alarms 0.19`** (lowest `VAL` cutoff keeping ≥ `99%` healthy quiet) — the apparent inversion is documented transparently as an artifact of clean separation on a small `VAL` set (`9` healthy units).
+- **Held-out `TEST` highlights (`304` slices / `36` units, `AUC = 1.0000` degenerate across all views):** At **`0.50`**, combined `TP=216, FN=0, TN=86, FP=2` (cancer caught `100.0%`, exact unit CP `87.2–100.0%`; healthy quiet `97.7%`, bootstrap `91.5–100.0%`); `chest_ct` (`133/25`) had `FP=2` (`85.7%`, `60.0–100.0%`); `iqoth` (`171/11`) had `FP=0`. Raising the cutoff to **`0.90`** missed **`29` cancer scans** (`86.6%` caught, `69.7–98.8%`). Data lives in [`reports/roc_data.json`](reports/roc_data.json) & [`frontend/src/data/roc_data_public.json`](frontend/src/data/roc_data_public.json) (aggregate counts only; zero images or per-scan records).
+
+---
+
 <a id="explainability-grad-cam"></a>
 
 ## 🔍 Explainability (Grad-CAM)
@@ -194,10 +221,10 @@ After `/api/predict` finishes, the frontend asynchronously calls **`POST /api/ex
 - **Important caveat:** Heatmaps are **not** lesion segmentations and **not** diagnostic evidence; they only reflect relative sensitivity of `ConvNeXt-Tiny` within each scan.
 
 ### API Endpoints
-- `GET  /api/health` — readiness & capability flags (`ready`, `device`, `tta_views`, `env`, `triage_available`, `triage_config_version`, `triage_state_counts`, `explain_available`, `benign_mode`, `benign_config_version`, `dicom_supported`, `multi_slice_supported`, `max_series_slices`)
+- `GET  /api/health` — readiness & capability flags (`ready`, `device`, `tta_views`, `env`, `triage_available`, `triage_config_version`, `triage_state_counts`, `conformal_available`, `conformal_config_version`, `model_fingerprint`, `default_cutoff`, `explain_available`, `benign_mode`, `benign_config_version`, `dicom_supported`, `multi_slice_supported`, `max_series_slices`)
 - `GET  /api/samples` — curated sample CT scan metadata
 - `POST /api/validate` — 2-tier OOD modality gatekeeper (`200` or `422`)
-- `POST /api/predict` — Tri-Ensemble 4-class prediction with 5-view TTA + additive `confidence_triage` (with Decision B2 `BENIGN_PATTERN_CONFLICT` escalation when active) + optional `benign_check` (omitted when `off`; `200`, `422`, `429`, or `503`)
+- `POST /api/predict` — Tri-Ensemble 4-class prediction with 5-view TTA + additive `confidence_triage` (with conformal `DETECTION_UNSURE` / `CANCER_TYPE_UNSURE` and Decision B2 `BENIGN_PATTERN_CONFLICT` hooks) + `prediction_set` + `decision` + optional `benign_check` (omitted when `off`; `200`, `422`, `429`, or `503`)
 - `POST /api/explain` — `ConvNeXt-Tiny` Grad-CAM / LayerCAM overlay (`target`, `method`, `predicted_class`; `200`, `422` gatekeeper pass-through, or `500 EXPLAIN_FAILED`)
 - `POST /api/predict_series` — multipart upload for single `.dcm`, multi-slice `.dcm`/`.png`/`.jpg`/`.webp`, or `.zip` archive (max `250` slices, strict in-memory PHI stripping, HU window presets `lung | mediastinum | auto`, rolling 3-slice peak aggregation; `200` or `422 NO_VALID_CT_SLICES`)
 
@@ -247,9 +274,9 @@ User-facing copy across pages, modals, tooltips, and backend messages follows th
 
 ## 🖥️ Diagnostic Studio, Report & Benchmarks Updates
 
-- **3-column Diagnostic Studio layout:** Probability Distribution / Match Scores sits beneath **Upload CT Scan** in the left column with aligned bottom edges across all 3 columns; **Per-Slice Probability Curve** and **Model attention** automatically render **side by side** whenever both are visible (stacking cleanly on narrow screens).
-- **Integrated diagnostic panels:** [`ConfidencePanel`](frontend/src/components/ConfidencePanel.tsx), [`BenignCheckPanel`](frontend/src/components/BenignCheckPanel.tsx), [`ModelAttentionPanel`](frontend/src/components/ModelAttentionPanel.tsx), [`SliceSliderViewer`](frontend/src/components/SliceSliderViewer.tsx), [`SliceProbabilityCurve`](frontend/src/components/SliceProbabilityCurve.tsx), [`GlossaryTooltip`](frontend/src/components/GlossaryTooltip.tsx), server waking-up banner, and upload privacy notice.
-- **Benchmarks View ([`BenchmarksView.tsx`](frontend/src/components/BenchmarksView.tsx)):** Fully data-driven from [`benchmark_intervals_public.json`](frontend/src/data/benchmark_intervals_public.json) (legacy hardcoded 315-scan cards removed!), displaying cluster-aware 95% dot-and-whisker bars, `Small test` badges, `"at least X%"` bounds for zero-error scores, non-paired legacy disclaimer, expandable **Technical details**, plus [`TrustReliabilitySection`](frontend/src/components/TrustReliabilitySection.tsx) and [`BenignBenchmarksSection`](frontend/src/components/BenignBenchmarksSection.tsx).
+- **3-column Diagnostic Studio layout:** Probability Distribution / Match Scores sits beneath **Upload CT Scan** in the left column with aligned bottom edges across all 3 columns; clicking **Explore the cutoff** opens the full-width [`CutoffExplorer`](frontend/src/components/CutoffExplorer.tsx) directly below the grid so all 3 columns stay balanced; **Per-Slice Probability Curve** and **Model attention** automatically render **side by side** whenever both are visible (stacking cleanly on narrow screens).
+- **Integrated diagnostic panels:** [`ConfidencePanel`](frontend/src/components/ConfidencePanel.tsx), [`PossibleResultsPanel`](frontend/src/components/PossibleResultsPanel.tsx), [`BenignCheckPanel`](frontend/src/components/BenignCheckPanel.tsx), [`CutoffExplorer`](frontend/src/components/CutoffExplorer.tsx), [`ModelAttentionPanel`](frontend/src/components/ModelAttentionPanel.tsx), [`SliceSliderViewer`](frontend/src/components/SliceSliderViewer.tsx), [`SliceProbabilityCurve`](frontend/src/components/SliceProbabilityCurve.tsx), [`GlossaryTooltip`](frontend/src/components/GlossaryTooltip.tsx), server waking-up banner, and upload privacy notice. Both **Possible results list** and **Cutoff setting used** (when custom ≠ `0.50`) also integrate into [`ReportModal`](frontend/src/components/ReportModal.tsx) and the client-side A4 PDF export with automatic section renumbering.
+- **Benchmarks View ([`BenchmarksView.tsx`](frontend/src/components/BenchmarksView.tsx)):** Fully data-driven from [`benchmark_intervals_public.json`](frontend/src/data/benchmark_intervals_public.json) (legacy hardcoded 315-scan cards removed!), displaying cluster-aware 95% dot-and-whisker bars, `Small test` badges, `"at least X%"` bounds for zero-error scores, non-paired legacy disclaimer, expandable **Technical details**, plus [`TrustReliabilitySection`](frontend/src/components/TrustReliabilitySection.tsx), [`ConformalBenchmarksSection`](frontend/src/components/ConformalBenchmarksSection.tsx), [`CutoffExplorer`](frontend/src/components/CutoffExplorer.tsx) (`benchmarks` mode), and [`BenignBenchmarksSection`](frontend/src/components/BenignBenchmarksSection.tsx).
 
 ---
 
@@ -265,11 +292,14 @@ Tech-Arch-Warriors/
 ├── frontend/                          # Next.js 16 Clinical Diagnostic Studio
 │   ├── src/app/                       # App Router pages & /api/{health,validate,predict,explain,predict_series}
 │   ├── src/components/                # DiagnosticStudio, SliceSliderViewer, SliceProbabilityCurve, ConfidencePanel,
-│   │                                  # BenignCheckPanel, ModelAttentionPanel, GlossaryTooltip, BenchmarksView, ReportModal
+│   │                                  # PossibleResultsPanel, BenignCheckPanel, CutoffExplorer, ModelAttentionPanel,
+│   │                                  # GlossaryTooltip, BenchmarksView, ConformalBenchmarksSection, ReportModal
 │   ├── src/content/                   # glossary.ts, reportCopy.ts
-│   ├── src/data/                      # benchmark_intervals_public.json, confidence_triage_public.json, benign_check_public.json
+│   ├── src/data/                      # benchmark_intervals_public.json, confidence_triage_public.json,
+│   │                                  # conformal_public.json, roc_data_public.json, benign_check_public.json
+│   ├── src/lib/decision.ts            # Shared cutoff decision rule & 1,000-scan example calculator
 │   ├── src/lib/pdf/                   # Pure browser/Node formal A4 PDF builder (pdf-lib)
-│   ├── tests/pdfReport.test.mjs       # Node unit tests for formal PDF report export
+│   ├── tests/                         # pdfReport.test.mjs, decisionParity.test.mjs
 │   └── public/samples/                # Sample axial CT scans
 │
 ├── backend/                           # V2 Inference API Server & Preprocessing
@@ -279,18 +309,24 @@ Tech-Arch-Warriors/
 │   ├── series_aggregator.py           # Rolling 3-slice peak fusion & patient triage escalation
 │   ├── benign/                        # Evidence-gated head_iqoth benign nodule check (currently auto -> off)
 │   ├── confidence/                    # Uncertainty signals, calibration & triage rule (v1.0.0, T=1.0)
+│   ├── conformal/                     # Experimental split conformal prediction sets (LAC/APS/RAPS, fingerprint-checked)
+│   ├── decision.py                    # Shared cutoff decision function, model fingerprint & base-rate calculator
 │   ├── explain/                       # ConvNeXt-Tiny Grad-CAM / LayerCAM, approx. lung mask & rendering
 │   ├── v2_ensemble.py                 # V2 PyTorch Multi-Task Tri-Ensemble + Frozen DINOv2 Gatekeeper (CPU/CUDA/offline)
 │   ├── ct_preprocess.py               # Scanner-invariant border strip + body mask + 3-channel windowing
 │   ├── validator.py                   # Tier 1 pixel/geometry/blank/pixel-bomb heuristics & ScanValidationError
 │   ├── Dockerfile                     # Portable python:3.11-slim CPU-only container (non-root UID 1000)
 │   ├── requirements-deploy.txt / lock # Pinned CPU deploy deps & local Python 3.14 snapshot
-│   ├── models/ensemble_v2/            # Committed V2 weights (.pt) & calibration/triage/benign configs
+│   ├── models/ensemble_v2/            # Committed V2 weights (.pt) & calibration/triage/benign/conformal configs
 │   └── requirements.txt               # Backend Python dependencies (incl. pydicom>=2.4.0)
 │
 ├── scripts/                           # Reproducible Data, Training, Evaluation & Verification Scripts
 │   ├── benchmark_intervals/           # Wilson, Clopper-Pearson, cluster bootstrap, coverage sim & forest plot
 │   ├── compute_benchmark_intervals.py # One-command cache, reconciliation, 95% CIs & forest plot generator
+│   ├── calibrate_conformal.py         # VAL-only conformal method selection & quantile calibration
+│   ├── evaluate_conformal.py          # One-shot TEST verification, shift stress test & conformal figures
+│   ├── simulate_conformal.py          # Synthetic i.i.d. / Mondrian / clustered conformal coverage checks
+│   ├── compute_roc_data.py            # VAL presets + TEST ROC/histogram/CI grid -> roc_data*.json
 │   ├── assemble_hf_space.py           # Builds gitignored deploy/hf-space/ bundle
 │   ├── predeploy_check.py             # Re-runnable readiness gate -> reports/predeploy_report.md
 │   ├── load_test_deploy.py            # CPU latency & RSS load-test script
@@ -302,13 +338,15 @@ Tech-Arch-Warriors/
 ├── tests/                             # pytest suites + golden regression fixtures
 │   ├── test_dicom_series.py           # PHI stripping, HU windowing, sorting, zip-slip, aggregator & /api/predict_series
 │   ├── test_benchmark_intervals.py    # Clopper-Pearson, Wilson, degenerate scores, cluster bootstrap & schema
+│   ├── test_conformal.py              # Split conformal scores, Mondrian fallbacks, fingerprint & API hooks
+│   ├── test_cutoff_explorer.py        # Shared decision vectors, VAL preset discipline, ROC invariants & API fields
 │   ├── test_deploy_hardening.py       # Security, 413/415/429/503, CORS, offline startup & parity tests
 │   └── test_gradcam.py / test_confidence_triage.py / test_benign_check.py
 │
-├── reports/                           # Executed JSONs, reconciliation, PDF samples, forest plot & anonymized cache
-├── BENCHMARKS.md                      # Zero-leakage benchmarks w/ 95% CIs, §6 Reliability & §7 Benign Check
-└── docs/                              # gradcam, confidence_triage, benign_check, benchmark_intervals_methods,
-                                       # plain-language, pdf_report, deployment, DEPLOY_STEPS & DECISIONS_*.md
+├── reports/                           # Executed JSONs, reconciliation, PDF samples, conformal/ROC artifacts & caches
+├── BENCHMARKS.md                      # Zero-leakage benchmarks w/ 95% CIs, conformal, cutoff, §6 Reliability & §7 Benign
+└── docs/                              # gradcam, confidence_triage, conformal_prediction, cutoff_explorer, benign_check,
+                                       # benchmark_intervals_methods, plain-language, pdf_report, deployment & DECISIONS_*.md
 ```
 
 *(Note: `Lung-cancer-model-train/` retains the original legacy training scripts for historical reference, while all legacy `.h5` weights and Xception centroid files have been removed.)*
@@ -360,14 +398,18 @@ python -u scripts/evaluate_and_calibrate_v2.py
 ### 5. Running Test Suites & Quality Checks (Optional)
 
 ```bash
-# Python regression, DICOM/multi-slice, interval & deploy hardening tests
-python -m pytest -v tests/test_dicom_series.py tests/test_benchmark_intervals.py tests/test_gradcam.py tests/test_confidence_triage.py tests/test_benign_check.py tests/test_deploy_hardening.py
+# Python regression, DICOM/multi-slice, interval, conformal, cutoff & deploy hardening tests
+RATE_LIMIT_PER_MIN=0 python -m pytest -v tests/test_dicom_series.py tests/test_benchmark_intervals.py tests/test_conformal.py tests/test_cutoff_explorer.py tests/test_gradcam.py tests/test_confidence_triage.py tests/test_benign_check.py tests/test_deploy_hardening.py
 
-# Regenerate benchmark confidence intervals & forest plot
+# Regenerate benchmark confidence intervals, conformal calibration/eval, and ROC cutoff data
 python scripts/compute_benchmark_intervals.py
+python scripts/calibrate_conformal.py
+python scripts/evaluate_conformal.py
+python scripts/compute_roc_data.py
 
-# Frontend PDF tests, copy check & hardcoded-number guard
+# Frontend PDF tests, decision-rule parity check, copy check & hardcoded-number guard
 node --test frontend/tests/pdfReport.test.mjs
+node --test frontend/tests/decisionParity.test.mjs
 node scripts/check-copy.mjs
 node scripts/check_benchmark_numbers.mjs
 
@@ -395,12 +437,3 @@ python scripts/predeploy_check.py
 *PulmoAI is intended for clinical decision support and investigational research. Always correlate algorithmic predictions with certified radiological review and histopathological confirmation.*
 
 </div>
-
-
-## Possible Results List (Conformal Prediction Sets — Experimental)
-
-PulmoAI now optionally returns an additive, fingerprint-checked `prediction_set` field from `POST /api/predict` (plus `conformal_available` / `conformal_config_version` on `GET /api/health`). Instead of replacing the headline label, it displays a plain-language **"Possible results"** list below the main result, integrates with the triage banner (`DETECTION_UNSURE` → `refer_to_radiologist`; `CANCER_TYPE_UNSURE` → `SUBTYPE_UNCERTAIN`), appears in `Benchmarks` and `ReportModal` / formal PDF exports, and hides cleanly if the model fingerprint changes.
-
-- **Method (selected strictly on `VAL` — 121 slices / 30 units):** Cluster-weighted marginal `LAC` (`lac_cw_marginal_90`, goal **90%**, `q = 0.718195`, flagged experimental due to small `Large Cell` [8/4] and `Squamous` [7/4] validation classes).
-- **Verified once on held-out `TEST` (`207` 4-class slices / `31` units):** **83.1%** coverage (`95%` cluster CI `71.0–94.5%`), average list size **1.16** (`84.1%` singletons). `Squamous` fell below the 90% goal beyond the 95% CI (**39.5%**, `25.0–80.0%`). Detection-level binary coverage across `304` slices (`36` units) was **100.0%** (`0/216` missed-cancer sets). All `22` unseen benign slices received `Normal only` sets (excluded from guarantees). Under synthetic Gaussian noise (`noise_15`/`noise_30`), coverage collapsed to **25.0%** (`100%` missed-cancer sets).
-- **Limitations:** Average over many scans (not a per-scan probability), tested on two hospitals only, not a diagnosis or clearance. See [`docs/conformal_prediction.md`](docs/conformal_prediction.md) and [`docs/DECISIONS_conformal.md`](docs/DECISIONS_conformal.md).
