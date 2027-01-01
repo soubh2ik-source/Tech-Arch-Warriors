@@ -115,6 +115,15 @@ export interface BenignCheckPayload {
   config_version: string;
 }
 
+export interface DecisionPayload {
+  p_malignant: number;
+  default_cutoff: number;
+  label_at_default: "Malignant" | "Normal";
+  class_at_default: DiagnosticClass | string;
+  top_cancer_type: DiagnosticClass | string;
+  fingerprint: string | null;
+}
+
 export interface PredictionResult {
   prediction: DiagnosticClass;
   confidence: number;
@@ -142,6 +151,7 @@ export interface PredictionResult {
   source?: "python_backend" | "in_browser_analytical_engine";
   confidence_triage?: ConfidenceTriagePayload;
   benign_check?: BenignCheckPayload;
+  decision?: DecisionPayload;
 }
 
 export interface SampleScan {

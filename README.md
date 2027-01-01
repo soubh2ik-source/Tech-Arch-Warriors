@@ -395,3 +395,11 @@ python scripts/predeploy_check.py
 *PulmoAI is intended for clinical decision support and investigational research. Always correlate algorithmic predictions with certified radiological review and histopathological confirmation.*
 
 </div>
+
+
+## Cutoff Explorer (Interactive Preview)
+
+An interactive **Cutoff explorer** (`"Explore the cutoff"` in Diagnostic Studio and on the Benchmarks page) lets you move the Normal-vs-Malignant cutoff (`0.05–0.95`) and inspect the **trade-off chart** (ROC curve), score spread, 95% cluster-aware ranges, and an adjustable **1,000-scan example calculator**.
+
+- **Session-only & safe:** Never changes the server default (`0.50`), resets on every new scan, keeps the standard `0.50` result visible alongside any custom cutoff, warns prominently if a custom cutoff flips a scan to `Normal`, and pauses automatically if the model fingerprint changes.
+- **Data discipline:** Presets (`Standard 0.50`, `Balanced 0.50`, `Catch more cancers 0.65`, `Fewer false alarms 0.19`) were chosen strictly on `VAL` (`192` slices / `35` units, cleanly separated across `[0.19, 0.63]`). See [`docs/cutoff_explorer.md`](docs/cutoff_explorer.md) and [`docs/DECISIONS_cutoff.md`](docs/DECISIONS_cutoff.md).

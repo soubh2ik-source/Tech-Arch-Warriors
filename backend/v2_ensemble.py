@@ -229,6 +229,7 @@ class V2EnsembleEngine:
         self.gatekeeper_threshold: float = 0.522
         self.triage_config: Optional[Dict[str, Any]] = None
         self.benign_config: Optional[Dict[str, Any]] = None
+        self.model_fingerprint: Optional[str] = None
         self.explainer = None
         self._load_all()
 
@@ -286,6 +287,17 @@ class V2EnsembleEngine:
 
         self.reload_triage_config()
         self.reload_benign_config()
+        try:
+            from backend.decision import compute_model_fingerprint
+        except ImportError:
+            from decision import compute_model_fingerprint
+        self.model_fingerprint = compute_model_fingerprint(
+            models_dir=self.models_dir,
+            tta_views=self.tta_views,
+            calibration=self.calibration,
+            classes=CLASSES,
+        )
+        print(f"[V2 Decision] Active model fingerprint: {self.model_fingerprint[:12]}...")
 
         if "convnext_tiny" in self.models:
             try:

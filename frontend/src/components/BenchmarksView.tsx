@@ -10,6 +10,7 @@ import {
 } from "@/lib/benchmarkIntervals";
 import { TrustReliabilitySection } from "@/components/TrustReliabilitySection";
 import { BenignBenchmarksSection } from "@/components/BenignBenchmarksSection";
+import { CutoffExplorer } from "@/components/CutoffExplorer";
 
 function IntervalBar({ entry }: { entry: BenchmarkEntry }) {
   const isDeg = Boolean(entry.cluster_ci.degenerate);
@@ -520,6 +521,9 @@ export const BenchmarksView: React.FC = () => {
 
       {/* Trust and Reliability subsection rendered directly from reports/confidence_triage.json */}
       <TrustReliabilitySection />
+
+      {/* Interactive Cutoff Explorer (no scan marker) driven by roc_data_public.json */}
+      <CutoffExplorer mode="benchmarks" />
 
       {/* Benign class check subsection rendered directly from reports/benign_check.json */}
       <BenignBenchmarksSection />

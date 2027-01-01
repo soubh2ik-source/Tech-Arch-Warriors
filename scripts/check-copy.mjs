@@ -42,6 +42,7 @@ const FRONTEND_FILES = [
   "frontend/src/components/HeroOrbitalVisualizer/HeroOrbitalVisualizer.tsx",
   "frontend/src/components/DiagnosticStudio.tsx",
   "frontend/src/components/ConfidencePanel.tsx",
+  "frontend/src/components/CutoffExplorer.tsx",
   "frontend/src/components/BenignCheckPanel.tsx",
   "frontend/src/components/ModelAttentionPanel.tsx",
   "frontend/src/components/ReportModal.tsx",

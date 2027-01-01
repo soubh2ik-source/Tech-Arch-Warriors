@@ -49,6 +49,7 @@ export const REPORT_COPY = {
     resultSummary: "Result summary",
     modelScores: "Model scores",
     confidence: "Confidence and reliability",
+    cutoffView: "Cutoff setting used",
     heatmap: "Model attention heatmap",
     benign: "Benign nodule check, experimental",
     importantInfo: "Important information",
@@ -114,6 +115,18 @@ export const REPORT_COPY = {
       "Ask a doctor or radiologist to review the original chest CT scan.",
     confidenceUnavailableValue: "Confidence check unavailable",
     modelScoreSuffix: "top model score",
+  },
+
+  // Section: Cutoff setting used
+  cutoffView: {
+    cutoffRow: "Cutoff used",
+    standardCutoffRow: "Result at standard cutoff (0.50)",
+    customResultRow: "Result at custom cutoff",
+    ratesRow: "Unseen test rates at this cutoff",
+    flipCaution:
+      "At the standard cutoff (0.50) this scan would be flagged as a possible cancer-like pattern. A higher cutoff misses more cancers.",
+    customNote:
+      "Custom cutoff preview only. Standard server default (0.50) was not changed. Checks were tested at the standard cutoff.",
   },
 
   // Figures & Section 5: Model attention heatmap

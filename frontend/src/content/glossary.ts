@@ -161,4 +161,22 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: "A medical test where a doctor checks a tiny sample of tissue under a microscope to confirm cancer.",
     where: "Cancer guide and report notes",
   },
+  cutoff: {
+    key: "cutoff",
+    term: "Cutoff",
+    plain: "The score line where the tool switches between calling a scan healthy or cancer-like. Raising it misses more cancers; lowering it raises more false alarms.",
+    where: "Explore the cutoff panel, test results, and summary report",
+  },
+  roc_curve: {
+    key: "roc_curve",
+    term: "Trade-off chart (ROC curve)",
+    plain: "A chart showing how catching more cancer scans trades off against wrongly flagging healthy scans as you move the cutoff.",
+    where: "Explore the cutoff panel and test results",
+  },
+  false_alarm: {
+    key: "false_alarm",
+    term: "False alarm",
+    plain: "A healthy scan that the tool flagged as cancer-like.",
+    where: "Explore the cutoff panel and 1,000-scan example",
+  },
 };

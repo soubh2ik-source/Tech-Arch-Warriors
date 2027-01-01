@@ -82,3 +82,12 @@ No API field names, machine error codes, layout structures, color schemes, or be
 | `validator.py` & `api_server.py` | `"Non-Lung Anatomical Structure"` / `"Extracted anatomical features deviate..."` | `"Not a chest CT scan"` / `"This does not look like a chest CT scan. Please upload a black-and-white CT image of the chest."` | Plain message; error code unchanged. |
 | `constants.ts` | `"Zero missed cancer guarantee (99.62% Malignancy Recall benchmark)"` | `"In the earlier 315-scan test, 99.62% of cancer scans were found. This is not a promise for new scans."` | Removes overstated guarantee; preserves number. |
 | `Header.tsx`, `NavigationDrawer.tsx` | `"PulmoVision AI"` / `"PulmoVision"` | `"PulmoAI"` | One product name everywhere. |
+
+
+## Cutoff Explorer (`feature/cutoff-explorer`, 2027-01-01)
+
+| File | What changed and why |
+| :--- | :--- |
+| `frontend/src/content/glossary.ts` & `docs/plain-language-glossary.md` | Added `cutoff`, `roc_curve` ("Trade-off chart (ROC curve)"), and `false_alarm`. |
+| `frontend/src/components/CutoffExplorer.tsx` | Added plain-language slider, presets, view selector, trade-off chart & score spread SVGs, 1,000-scan example, and all 6 safety notices (`ROC curve` / AUC / TP-FP-TN-FN placed inside `<details data-technical-details>`). |
+| `frontend/src/content/reportCopy.ts` & `frontend/src/lib/pdf/` | Added optional `Cutoff setting used` section for custom cutoffs using plain banned-term-safe copy. |

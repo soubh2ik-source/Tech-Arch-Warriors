@@ -17,6 +17,7 @@ export default function Home() {
   const [explainResult, setExplainResult] = useState<ExplainResult | null>(null);
   const [seriesResult, setSeriesResult] = useState<SeriesPredictionResponse | null>(null);
   const [devBenignOverride, setDevBenignOverride] = useState<BenignCheckPayload | null | undefined>(undefined);
+  const [customCutoff, setCustomCutoff] = useState<number>(0.5);
   const [reportOpen, setReportOpen] = useState(false);
 
   return (
@@ -39,6 +40,8 @@ export default function Home() {
             setExplainResult={setExplainResult}
             onSeriesResultChange={setSeriesResult}
             onDevBenignChange={setDevBenignOverride}
+            customCutoff={customCutoff}
+            onCustomCutoffChange={setCustomCutoff}
           />
         </div>
       </section>
@@ -123,6 +126,7 @@ export default function Home() {
         explainResult={explainResult}
         seriesResult={seriesResult}
         benignCheckOverride={process.env.NODE_ENV !== "production" ? devBenignOverride : undefined}
+        customCutoff={customCutoff}
         user={{
           name: "Dr. S. Mukherjee, MD",
           role: "Lead Chest Scan Doctor",

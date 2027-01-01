@@ -755,6 +755,50 @@ export const REPORT_SECTIONS: PdfSectionDefinition[] = [
     },
   },
   {
+    key: "cutoffView",
+    shouldRender: (ctx) => ctx.display.cutoffInfo !== null,
+    render: (ctx, sectionNumber) => {
+      const ci = ctx.display.cutoffInfo!;
+      const { palette, fontBold, fontRegular, marginX, contentWidth } = ctx;
+      const rows: Array<[string, string]> = [
+        [REPORT_COPY.cutoffView.cutoffRow, `${ci.cutoffUsed.toFixed(2)} (preview only; default is 0.50)`],
+        [REPORT_COPY.cutoffView.standardCutoffRow, sanitizePdfText(ci.standardResult)],
+        [REPORT_COPY.cutoffView.customResultRow, sanitizePdfText(ci.customResult)],
+      ];
+      if (ci.ratesLine) {
+        rows.push([REPORT_COPY.cutoffView.ratesRow, sanitizePdfText(ci.ratesLine)]);
+      }
+      const labelW = 160;
+      const valW = contentWidth - labelW;
+      const layouts = rows.map(([k, v]) => {
+        const kl = wrapTextToWidth(k, fontBold, 8.6, labelW - 12);
+        const vl = wrapTextToWidth(v, fontRegular, 8.6, valW - 12);
+        return { kl, vl, h: Math.max(16, Math.max(kl.length, vl.length) * 11 + 4) };
+      });
+      const noteText = ci.flippedToNormal
+        ? REPORT_COPY.cutoffView.flipCaution
+        : REPORT_COPY.cutoffView.customNote;
+      const noteLines = wrapTextToWidth(noteText, ci.flippedToNormal ? fontBold : fontRegular, 8.4, contentWidth - 12);
+      const totalH = 22 + layouts.reduce((a, r) => a + r.h, 0) + 6 + noteLines.length * 10.8;
+
+      ctx.ensureSpace(totalH + sectionGap(ctx));
+      drawNumberedHeading(ctx, sectionNumber, REPORT_COPY.sectionTitles.cutoffView);
+      const page = ctx.pages[ctx.pageIndex];
+      let ry = ctx.y;
+      for (const r of layouts) {
+        const bottom = ry - r.h;
+        page.drawRectangle({ x: marginX, y: bottom, width: labelW, height: r.h, color: palette.headerShade, borderColor: palette.muted, borderWidth: 0.45 });
+        page.drawRectangle({ x: marginX + labelW, y: bottom, width: valW, height: r.h, color: palette.white, borderColor: palette.muted, borderWidth: 0.45 });
+        drawWrappedLines(page, r.kl, marginX + 6, ry - 3, fontBold, 8.6, 11, palette.text);
+        drawWrappedLines(page, r.vl, marginX + labelW + 6, ry - 3, fontRegular, 8.6, 11, palette.text);
+        ry = bottom;
+      }
+      ry -= 5;
+      ry = drawWrappedLines(page, noteLines, marginX + 4, ry, ci.flippedToNormal ? fontBold : fontRegular, 8.4, 10.8, palette.text);
+      ctx.y = ry - sectionGap(ctx);
+    },
+  },
+  {
     key: "heatmap",
     shouldRender: (ctx) => Boolean(ctx.display.heatmap && ctx.embeddedHeatmap),
     render: (ctx, sectionNumber) => {

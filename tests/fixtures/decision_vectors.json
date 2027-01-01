@@ -1,0 +1,98 @@
+{
+  "description": "Shared decision-rule test vectors verified identically in Python (pytest) and TypeScript (Node).",
+  "vectors": [
+    {
+      "name": "exact_boundary_050_malignant",
+      "probabilities": [0.30, 0.10, 0.50, 0.10],
+      "cutoff": 0.50,
+      "p_malignant_override": null,
+      "expected_binary_label": "Malignant",
+      "expected_predicted_class": "Adenocarcinoma",
+      "expected_top_cancer_type": "Adenocarcinoma",
+      "expected_p_malignant": 0.50
+    },
+    {
+      "name": "just_below_boundary_050_normal",
+      "probabilities": [0.2999, 0.10, 0.5001, 0.10],
+      "cutoff": 0.50,
+      "p_malignant_override": null,
+      "expected_binary_label": "Normal",
+      "expected_predicted_class": "Normal (Healthy Lung)",
+      "expected_top_cancer_type": "Adenocarcinoma",
+      "expected_p_malignant": 0.4999
+    },
+    {
+      "name": "split_cancer_mass_beats_argmax_normal",
+      "probabilities": [0.20, 0.19, 0.45, 0.16],
+      "cutoff": 0.50,
+      "p_malignant_override": 0.55,
+      "expected_binary_label": "Malignant",
+      "expected_predicted_class": "Adenocarcinoma",
+      "expected_top_cancer_type": "Adenocarcinoma",
+      "expected_p_malignant": 0.55
+    },
+    {
+      "name": "custom_higher_cutoff_flips_to_normal",
+      "probabilities": [0.10, 0.05, 0.35, 0.50],
+      "cutoff": 0.70,
+      "p_malignant_override": 0.65,
+      "expected_binary_label": "Normal",
+      "expected_predicted_class": "Normal (Healthy Lung)",
+      "expected_top_cancer_type": "Squamous Cell Carcinoma",
+      "expected_p_malignant": 0.65
+    },
+    {
+      "name": "custom_lower_cutoff_catches_borderline",
+      "probabilities": [0.05, 0.15, 0.80, 0.00],
+      "cutoff": 0.20,
+      "p_malignant_override": 0.20,
+      "expected_binary_label": "Malignant",
+      "expected_predicted_class": "Large Cell Carcinoma",
+      "expected_top_cancer_type": "Large Cell Carcinoma",
+      "expected_p_malignant": 0.20
+    },
+    {
+      "name": "cancer_subtype_tie_breaks_lowest_index",
+      "probabilities": [0.30, 0.30, 0.10, 0.30],
+      "cutoff": 0.50,
+      "p_malignant_override": null,
+      "expected_binary_label": "Malignant",
+      "expected_predicted_class": "Adenocarcinoma",
+      "expected_top_cancer_type": "Adenocarcinoma",
+      "expected_p_malignant": 0.90
+    },
+    {
+      "name": "extreme_cutoff_zero",
+      "probabilities": [0.0, 0.0, 1.0, 0.0],
+      "cutoff": 0.0,
+      "p_malignant_override": 0.0,
+      "expected_binary_label": "Malignant",
+      "expected_predicted_class": "Adenocarcinoma",
+      "expected_top_cancer_type": "Adenocarcinoma",
+      "expected_p_malignant": 0.0
+    },
+    {
+      "name": "extreme_cutoff_one",
+      "probabilities": [0.99, 0.0, 0.01, 0.0],
+      "cutoff": 1.0,
+      "p_malignant_override": 0.99,
+      "expected_binary_label": "Normal",
+      "expected_predicted_class": "Normal (Healthy Lung)",
+      "expected_top_cancer_type": "Adenocarcinoma",
+      "expected_p_malignant": 0.99
+    }
+  ],
+  "example_1000_cases": [
+    {
+      "name": "spec_example_10pct_95sens_90spec",
+      "cancer_per_1000": 100,
+      "tpr": 0.95,
+      "tnr": 0.90,
+      "expected_cancers_caught": 95.0,
+      "expected_cancers_missed": 5.0,
+      "expected_false_alarms": 90.0,
+      "expected_healthy_correct": 810.0,
+      "expected_ppv": 0.5135135135
+    }
+  ]
+}

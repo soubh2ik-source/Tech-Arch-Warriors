@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { DocumentIcon, CloseIcon, PrintIcon } from "@/components/Icons";
 import { REPORT_COPY } from "@/content/reportCopy";
+import rocDataRaw from "@/data/roc_data_public.json";
 import { exportReportPdfInBrowser } from "@/lib/pdf/browserExport";
 import { getReportDisplayModel } from "@/lib/pdf/displayModel";
 import {
@@ -31,6 +32,7 @@ interface ReportModalProps {
   explainResult?: ExplainResult | null;
   seriesResult?: SeriesPredictionResponse | null;
   benignCheckOverride?: BenignCheckPayload | null;
+  customCutoff?: number | null;
 }
 
 function DownloadPdfIcon({ size = 16 }: { size?: number }) {
@@ -60,6 +62,7 @@ const ReportModalContent: React.FC<Omit<ReportModalProps, "isOpen" | "user">> = 
   explainResult,
   seriesResult,
   benignCheckOverride,
+  customCutoff = null,
 }) => {
   const [includeHeatmap, setIncludeHeatmap] = useState(true);
   const [includeReviewerNotes, setIncludeReviewerNotes] = useState(true);
@@ -108,6 +111,18 @@ const ReportModalContent: React.FC<Omit<ReportModalProps, "isOpen" | "user">> = 
     };
   }, []);
 
+  const cutoffRatesLine = useMemo(() => {
+    if (customCutoff === null || customCutoff === undefined || Math.abs(customCutoff - 0.5) <= 1e-6) {
+      return null;
+    }
+    const comb = (rocDataRaw as { views: { combined: { sizes: { total_slices: number; total_units: number }; cutoffs: Array<{ cutoff: number; sensitivity: { point: number }; specificity: { point: number } }> } } }).views.combined;
+    const hit = comb.cutoffs.find((c) => Math.abs(c.cutoff - customCutoff) < 1e-6);
+    if (!hit) return null;
+    const caught = Math.round(hit.sensitivity.point * 100);
+    const flagged = Math.round((1 - hit.specificity.point) * 100);
+    return `About ${caught} of 100 cancer scans caught; about ${flagged} of 100 healthy scans wrongly flagged (${comb.sizes.total_slices} test scans, ${comb.sizes.total_units} patients/groups).`;
+  }, [customCutoff]);
+
   const display = useMemo(() => {
     if (!result) return null;
     return getReportDisplayModel({
@@ -116,13 +131,16 @@ const ReportModalContent: React.FC<Omit<ReportModalProps, "isOpen" | "user">> = 
       benignCheckOverride,
       includeHeatmap: Boolean(includeHeatmap && explainResult),
       scanCheckPassed: true,
+      customCutoff,
+      cutoffRatesLine,
     });
-  }, [result, explainResult, benignCheckOverride, includeHeatmap]);
+  }, [result, explainResult, benignCheckOverride, includeHeatmap, customCutoff, cutoffRatesLine]);
 
   const cleanCaseLabel = sanitizeCaseLabel(caseLabel);
   const showHeatmapSection = Boolean(display?.heatmap);
   const showBenignSection = Boolean(display?.benign);
   const showConfidenceSection = Boolean(display?.confidence);
+  const showCutoffSection = Boolean(display?.cutoffInfo);
 
   // Compute exact sequential section numbers matching buildReportPdf.ts.
   const sectionNumbers = useMemo(() => {
@@ -136,6 +154,7 @@ const ReportModalContent: React.FC<Omit<ReportModalProps, "isOpen" | "user">> = 
       resultSummary: next(),
       modelScores: next(),
       confidence: showConfidenceSection ? next() : null,
+      cutoffView: showCutoffSection ? next() : null,
       heatmap: showHeatmapSection ? next() : null,
       benign: showBenignSection ? next() : null,
       importantInfo: next(),
@@ -144,6 +163,7 @@ const ReportModalContent: React.FC<Omit<ReportModalProps, "isOpen" | "user">> = 
     };
   }, [
     showConfidenceSection,
+    showCutoffSection,
     showHeatmapSection,
     showBenignSection,
     includeReviewerNotes,
@@ -221,6 +241,8 @@ const ReportModalContent: React.FC<Omit<ReportModalProps, "isOpen" | "user">> = 
         scanCheckPassed: true,
         reportId: sessionStamp.reportId,
         generatedAt: sessionStamp.date,
+        customCutoff,
+        cutoffRatesLine,
       });
       setExportState(outcome.mode === "opened_tab" ? "opened_tab" : "success");
     } catch {
@@ -545,6 +567,48 @@ const ReportModalContent: React.FC<Omit<ReportModalProps, "isOpen" | "user">> = 
                         )}
                       </>
                     )}
+                  </section>
+                )}
+
+                {/* Section: Cutoff setting used (only when custom cutoff != 0.50) */}
+                {showCutoffSection && display.cutoffInfo && sectionNumbers.cutoffView && (
+                  <section className="formal-section">
+                    <h2 className="formal-section-heading">
+                      {sectionNumbers.cutoffView}. {REPORT_COPY.sectionTitles.cutoffView}
+                    </h2>
+                    <table className="formal-kv-table">
+                      <tbody>
+                        <tr>
+                          <th>{REPORT_COPY.cutoffView.cutoffRow}</th>
+                          <td>{display.cutoffInfo.cutoffUsed.toFixed(2)} (preview only; default is 0.50)</td>
+                        </tr>
+                        <tr>
+                          <th>{REPORT_COPY.cutoffView.standardCutoffRow}</th>
+                          <td>{display.cutoffInfo.standardResult}</td>
+                        </tr>
+                        <tr>
+                          <th>{REPORT_COPY.cutoffView.customResultRow}</th>
+                          <td>{display.cutoffInfo.customResult}</td>
+                        </tr>
+                        {display.cutoffInfo.ratesLine && (
+                          <tr>
+                            <th>{REPORT_COPY.cutoffView.ratesRow}</th>
+                            <td>{display.cutoffInfo.ratesLine}</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                    <p
+                      className="formal-body-p"
+                      style={{
+                        marginTop: 6,
+                        fontWeight: display.cutoffInfo.flippedToNormal ? 700 : 400,
+                      }}
+                    >
+                      {display.cutoffInfo.flippedToNormal
+                        ? REPORT_COPY.cutoffView.flipCaution
+                        : REPORT_COPY.cutoffView.customNote}
+                    </p>
                   </section>
                 )}
 

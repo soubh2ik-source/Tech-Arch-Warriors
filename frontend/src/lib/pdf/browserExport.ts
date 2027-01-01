@@ -117,6 +117,8 @@ export interface BrowserPdfExportOptions {
   /** Optional values reused from the on-screen preview so preview, print, and PDF match 1:1. */
   reportId?: string;
   generatedAt?: Date;
+  customCutoff?: number | null;
+  cutoffRatesLine?: string | null;
 }
 
 export interface BrowserPdfExportOutcome {
@@ -170,6 +172,8 @@ export async function exportReportPdfInBrowser(
     result: options.result,
     explainResult: options.explainResult ?? null,
     benignCheckOverride: options.benignCheckOverride,
+    customCutoff: options.customCutoff ?? null,
+    cutoffRatesLine: options.cutoffRatesLine ?? null,
   };
 
   const pdfBytes = await buildReportPdf(data, assets);

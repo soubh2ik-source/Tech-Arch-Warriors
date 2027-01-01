@@ -29,3 +29,6 @@ One shared list of words used across **PulmoAI**. Code source of truth: [`fronte
 | **Average confidence gap (ECE)** | The average gap between the tool's confidence and how often it was right. Closer to 0% is better. | Technical details in reliability results |
 | **Chest scan doctor (radiologist)** | A doctor trained to read medical scans like CT images. | Results warnings, banners, and reports |
 | **Tissue test (biopsy)** | A medical test where a doctor checks a tiny sample of tissue under a microscope to confirm cancer. | Cancer guide and report notes |
+| **Cutoff** | The score line where the tool switches between calling a scan healthy or cancer-like. Raising it misses more cancers; lowering it raises more false alarms. | Explore the cutoff panel, test results, and summary report |
+| **Trade-off chart (ROC curve)** | A chart showing how catching more cancer scans trades off against wrongly flagging healthy scans as you move the cutoff. | Explore the cutoff panel and test results |
+| **False alarm** | A healthy scan that the tool flagged as cancer-like. | Explore the cutoff panel and 1,000-scan example |

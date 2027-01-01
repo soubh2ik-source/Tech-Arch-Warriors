@@ -488,6 +488,29 @@ def run_inference(image_bytes):
         w_sw = int(round(w_map.get("swin_tiny", 0.33) * 100))
         w_di = int(round(w_map.get("dinov2_small", 0.33) * 100))
         elapsed_ms = int((time.time() - start_time) * 1000)
+        try:
+            try:
+                from backend.decision import apply_cutoff_decision
+            except ImportError:
+                from decision import apply_cutoff_decision
+            default_cutoff = float(V2_ENGINE.calibration.get("malig_threshold", 0.50))
+            p_mal_fused = float(v2_out["p_bin"][1])
+            dec_info = apply_cutoff_decision(
+                probabilities=probabilities,
+                cutoff=default_cutoff,
+                p_malignant_override=p_mal_fused,
+                classes=CLASSES,
+            )
+            decision_payload = {
+                "p_malignant": dec_info["p_malignant"],
+                "default_cutoff": dec_info["cutoff"],
+                "label_at_default": dec_info["binary_label"],
+                "class_at_default": dec_info["predicted_class"],
+                "top_cancer_type": dec_info["top_cancer_type"],
+                "fingerprint": getattr(V2_ENGINE, "model_fingerprint", None),
+            }
+        except Exception:
+            decision_payload = None
         response = {
             "prediction": top_class,
             "confidence": confidence,
@@ -512,6 +535,8 @@ def run_inference(image_bytes):
             "source": "python_backend",
             "confidence_triage": confidence_payload,
         }
+        if decision_payload is not None:
+            response["decision"] = decision_payload
         if ben_out is not None:
             response["benign_check"] = ben_out
         return response
@@ -801,6 +826,11 @@ class MedicalApiHandler(BaseHTTPRequestHandler):
                 "explain_available": bool(V2_ENGINE is not None and getattr(V2_ENGINE, "explainer", None) is not None),
                 "benign_mode": ben_mode,
                 "benign_config_version": ben_ver,
+                "model_fingerprint": getattr(V2_ENGINE, "model_fingerprint", None) if V2_ENGINE is not None else None,
+                "default_cutoff": (
+                    float(V2_ENGINE.calibration.get("malig_threshold", 0.50))
+                    if V2_ENGINE is not None else 0.50
+                ),
                 "dicom_supported": _dicom_supported(),
                 "multi_slice_supported": True,
                 "max_series_slices": _max_series_slices(),

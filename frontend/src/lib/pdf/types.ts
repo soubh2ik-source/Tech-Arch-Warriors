@@ -42,6 +42,9 @@ export interface ReportData {
   includeHeatmap: boolean;
   /** Defaults to true when omitted. */
   includeReviewerNotes?: boolean;
+  /** Optional session-only cutoff preview value (defaults to 0.50). */
+  customCutoff?: number | null;
+  cutoffRatesLine?: string | null;
   result: PredictionResult;
   explainResult?: ExplainResult | null;
   benignCheckOverride?: BenignCheckPayload | null;
@@ -99,12 +102,22 @@ export interface DisplayHeatmapSummary {
   overlayDataUrl: string;
 }
 
+export interface DisplayCutoffSummary {
+  cutoffUsed: number;
+  isCustom: boolean;
+  standardResult: string;
+  customResult: string;
+  flippedToNormal: boolean;
+  ratesLine: string | null;
+}
+
 export interface ReportDisplayModel {
   prediction: DiagnosticClass | string;
   isMalignant: boolean;
   topScorePercentText: string;
   probabilities: DisplayProbabilityRow[];
   confidence: DisplayConfidenceSummary | null;
+  cutoffInfo: DisplayCutoffSummary | null;
   benign: DisplayBenignSummary | null;
   heatmap: DisplayHeatmapSummary | null;
   scanCheckPassed: boolean | null;
@@ -125,6 +138,7 @@ export type PdfSectionKey =
   | "resultSummary"
   | "modelScores"
   | "confidenceDetails"
+  | "cutoffView"
   | "heatmap"
   | "benignCheck"
   | "importantInfo"
