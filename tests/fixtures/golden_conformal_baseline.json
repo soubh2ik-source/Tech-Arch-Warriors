@@ -1,0 +1,245 @@
+{
+  "health": {
+    "status": "online",
+    "ready": true,
+    "uptime_s": 243.94,
+    "env": "development",
+    "system": "PulmoVision AI Tri-Ensemble Clinical Inference Engine",
+    "version": "3.0.0-v2-multitask",
+    "active_engine": "v2_multitask_scanner_invariant",
+    "device": "cuda",
+    "tta_views": 5,
+    "max_upload_bytes": 10485760,
+    "max_concurrent_inference": 1,
+    "rate_limit_per_min": 20,
+    "models_loaded": {
+      "convnext_tiny": true,
+      "swin_tiny": true,
+      "dinov2_small": true,
+      "xception": false,
+      "efficientnet": false,
+      "densenet": false
+    },
+    "total_backbones_active": 3,
+    "triage_available": true,
+    "triage_config_version": "1.0.0",
+    "triage_state_counts": {
+      "confident": 0,
+      "review_recommended": 0,
+      "refer_to_radiologist": 0,
+      "unavailable": 0
+    },
+    "explain_available": true,
+    "benign_mode": "off",
+    "benign_config_version": "1.0.0",
+    "dicom_supported": true,
+    "multi_slice_supported": true,
+    "max_series_slices": 250,
+    "benchmark_accuracy": "99.34% cross-hospital",
+    "cancer_sensitivity": "100.0%",
+    "classes": [
+      "Adenocarcinoma",
+      "Large Cell Carcinoma",
+      "Normal (Healthy Lung)",
+      "Squamous Cell Carcinoma"
+    ]
+  },
+  "samples": {
+    "sample_adeno": {
+      "filename": "adenocarcinoma.png",
+      "prediction": "Adenocarcinoma",
+      "confidence": 0.9129381989699334,
+      "probabilities": {
+        "Adenocarcinoma": 0.9129381989699334,
+        "Large Cell Carcinoma": 0.010372559160573393,
+        "Normal (Healthy Lung)": 0.05788661539554585,
+        "Squamous Cell Carcinoma": 0.01880262647394737
+      },
+      "backbones": {
+        "densenet": {
+          "name": "Main model (40% vote)",
+          "ensemble_weight": 0.4,
+          "top_class": "Adenocarcinoma",
+          "confidence": 0.9304028195448553,
+          "role": "Looks at fine lung texture and small spot outlines",
+          "p_normal": 0.05027395486831665,
+          "p_malignant": 0.9497259855270386
+        },
+        "efficientnet": {
+          "name": "Second model (40% vote)",
+          "ensemble_weight": 0.4,
+          "top_class": "Adenocarcinoma",
+          "confidence": 0.9120491255541971,
+          "role": "Looks at both lungs as a whole",
+          "p_normal": 0.06550923734903336,
+          "p_malignant": 0.9344907999038696
+        },
+        "xception": {
+          "name": "Third model (20% vote)",
+          "ensemble_weight": 0.2,
+          "top_class": "Adenocarcinoma",
+          "confidence": 0.8802438732356564,
+          "role": "Helps handle scans from different machines",
+          "p_normal": 0.05786677449941635,
+          "p_malignant": 0.9421332478523254
+        }
+      },
+      "consensus": {
+        "algorithm": "Multi-Task Scanner-Invariant Tri-Ensemble (V2)",
+        "weights": "40% ConvNeXt-Tiny + 40% Swin-Tiny + 20% DINOv2-Small",
+        "tta_applied": "5-View Geometric & Luminance TTA + Body-Masked Multi-Window Preprocessing",
+        "benchmark_accuracy": "99.3% cross-hospital binary (AUC 1.000)",
+        "cancer_sensitivity": "100.0% on unseen IQ-OTH/NCCD patients"
+      },
+      "source": "python_backend",
+      "triage_state": "confident"
+    },
+    "sample_large": {
+      "filename": "large_cell.png",
+      "prediction": "Large Cell Carcinoma",
+      "confidence": 0.9344997123165687,
+      "probabilities": {
+        "Adenocarcinoma": 0.005285412342471269,
+        "Large Cell Carcinoma": 0.9344997123165687,
+        "Normal (Healthy Lung)": 0.05517813563346863,
+        "Squamous Cell Carcinoma": 0.005036739707491426
+      },
+      "backbones": {
+        "densenet": {
+          "name": "Main model (40% vote)",
+          "ensemble_weight": 0.4,
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.9358307388430478,
+          "role": "Looks at fine lung texture and small spot outlines",
+          "p_normal": 0.05249987170100212,
+          "p_malignant": 0.9475001096725464
+        },
+        "efficientnet": {
+          "name": "Second model (40% vote)",
+          "ensemble_weight": 0.4,
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.9379429712401747,
+          "role": "Looks at both lungs as a whole",
+          "p_normal": 0.05169936269521713,
+          "p_malignant": 0.9483006596565247
+        },
+        "xception": {
+          "name": "Third model (20% vote)",
+          "ensemble_weight": 0.2,
+          "top_class": "Large Cell Carcinoma",
+          "confidence": 0.9248859936039431,
+          "role": "Helps handle scans from different machines",
+          "p_normal": 0.06749217212200165,
+          "p_malignant": 0.9325078129768372
+        }
+      },
+      "consensus": {
+        "algorithm": "Multi-Task Scanner-Invariant Tri-Ensemble (V2)",
+        "weights": "40% ConvNeXt-Tiny + 40% Swin-Tiny + 20% DINOv2-Small",
+        "tta_applied": "5-View Geometric & Luminance TTA + Body-Masked Multi-Window Preprocessing",
+        "benchmark_accuracy": "99.3% cross-hospital binary (AUC 1.000)",
+        "cancer_sensitivity": "100.0% on unseen IQ-OTH/NCCD patients"
+      },
+      "source": "python_backend",
+      "triage_state": "confident"
+    },
+    "sample_normal": {
+      "filename": "normal_lung.png",
+      "prediction": "Normal (Healthy Lung)",
+      "confidence": 0.9917694211471826,
+      "probabilities": {
+        "Adenocarcinoma": 0.0027890418653881846,
+        "Large Cell Carcinoma": 0.003269843128116199,
+        "Normal (Healthy Lung)": 0.9917694211471826,
+        "Squamous Cell Carcinoma": 0.0021716938593130323
+      },
+      "backbones": {
+        "densenet": {
+          "name": "Main model (40% vote)",
+          "ensemble_weight": 0.4,
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.9917464945465326,
+          "role": "Looks at fine lung texture and small spot outlines",
+          "p_normal": 0.9917465448379517,
+          "p_malignant": 0.008253505453467369
+        },
+        "efficientnet": {
+          "name": "Second model (40% vote)",
+          "ensemble_weight": 0.4,
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.9948739712126553,
+          "role": "Looks at both lungs as a whole",
+          "p_normal": 0.9948738813400269,
+          "p_malignant": 0.005126028787344694
+        },
+        "xception": {
+          "name": "Third model (20% vote)",
+          "ensemble_weight": 0.2,
+          "top_class": "Normal (Healthy Lung)",
+          "confidence": 0.9856061758473516,
+          "role": "Helps handle scans from different machines",
+          "p_normal": 0.9856061935424805,
+          "p_malignant": 0.014393824152648449
+        }
+      },
+      "consensus": {
+        "algorithm": "Multi-Task Scanner-Invariant Tri-Ensemble (V2)",
+        "weights": "40% ConvNeXt-Tiny + 40% Swin-Tiny + 20% DINOv2-Small",
+        "tta_applied": "5-View Geometric & Luminance TTA + Body-Masked Multi-Window Preprocessing",
+        "benchmark_accuracy": "99.3% cross-hospital binary (AUC 1.000)",
+        "cancer_sensitivity": "100.0% on unseen IQ-OTH/NCCD patients"
+      },
+      "source": "python_backend",
+      "triage_state": "confident"
+    },
+    "sample_squamous": {
+      "filename": "squamous_cell.png",
+      "prediction": "Squamous Cell Carcinoma",
+      "confidence": 0.9168568738021171,
+      "probabilities": {
+        "Adenocarcinoma": 0.008105863331209856,
+        "Large Cell Carcinoma": 0.01448465091961336,
+        "Normal (Healthy Lung)": 0.06055261194705963,
+        "Squamous Cell Carcinoma": 0.9168568738021171
+      },
+      "backbones": {
+        "densenet": {
+          "name": "Main model (40% vote)",
+          "ensemble_weight": 0.4,
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.9308681974146588,
+          "role": "Looks at fine lung texture and small spot outlines",
+          "p_normal": 0.052182894200086594,
+          "p_malignant": 0.9478170275688171
+        },
+        "efficientnet": {
+          "name": "Second model (40% vote)",
+          "ensemble_weight": 0.4,
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.9171126889801832,
+          "role": "Looks at both lungs as a whole",
+          "p_normal": 0.06755317747592926,
+          "p_malignant": 0.9324468374252319
+        },
+        "xception": {
+          "name": "Third model (20% vote)",
+          "ensemble_weight": 0.2,
+          "top_class": "Squamous Cell Carcinoma",
+          "confidence": 0.8885593231834151,
+          "role": "Helps handle scans from different machines",
+          "p_normal": 0.06329084187746048,
+          "p_malignant": 0.9367091059684753
+        }
+      },
+      "consensus": {
+        "algorithm": "Multi-Task Scanner-Invariant Tri-Ensemble (V2)",
+        "weights": "40% ConvNeXt-Tiny + 40% Swin-Tiny + 20% DINOv2-Small",
+        "tta_applied": "5-View Geometric & Luminance TTA + Body-Masked Multi-Window Preprocessing",
+        "benchmark_accuracy": "99.3% cross-hospital binary (AUC 1.000)",
+        "cancer_sensitivity": "100.0% on unseen IQ-OTH/NCCD patients"
+      },
+      "source": "python_backend",
+      "triage_state": "confident"
+    }
+  }
+}

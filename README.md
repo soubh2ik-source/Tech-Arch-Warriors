@@ -395,3 +395,12 @@ python scripts/predeploy_check.py
 *PulmoAI is intended for clinical decision support and investigational research. Always correlate algorithmic predictions with certified radiological review and histopathological confirmation.*
 
 </div>
+
+
+## Possible Results List (Conformal Prediction Sets — Experimental)
+
+PulmoAI now optionally returns an additive, fingerprint-checked `prediction_set` field from `POST /api/predict` (plus `conformal_available` / `conformal_config_version` on `GET /api/health`). Instead of replacing the headline label, it displays a plain-language **"Possible results"** list below the main result, integrates with the triage banner (`DETECTION_UNSURE` → `refer_to_radiologist`; `CANCER_TYPE_UNSURE` → `SUBTYPE_UNCERTAIN`), appears in `Benchmarks` and `ReportModal` / formal PDF exports, and hides cleanly if the model fingerprint changes.
+
+- **Method (selected strictly on `VAL` — 121 slices / 30 units):** Cluster-weighted marginal `LAC` (`lac_cw_marginal_90`, goal **90%**, `q = 0.718195`, flagged experimental due to small `Large Cell` [8/4] and `Squamous` [7/4] validation classes).
+- **Verified once on held-out `TEST` (`207` 4-class slices / `31` units):** **83.1%** coverage (`95%` cluster CI `71.0–94.5%`), average list size **1.16** (`84.1%` singletons). `Squamous` fell below the 90% goal beyond the 95% CI (**39.5%**, `25.0–80.0%`). Detection-level binary coverage across `304` slices (`36` units) was **100.0%** (`0/216` missed-cancer sets). All `22` unseen benign slices received `Normal only` sets (excluded from guarantees). Under synthetic Gaussian noise (`noise_15`/`noise_30`), coverage collapsed to **25.0%** (`100%` missed-cancer sets).
+- **Limitations:** Average over many scans (not a per-scan probability), tested on two hospitals only, not a diagnosis or clearance. See [`docs/conformal_prediction.md`](docs/conformal_prediction.md) and [`docs/DECISIONS_conformal.md`](docs/DECISIONS_conformal.md).

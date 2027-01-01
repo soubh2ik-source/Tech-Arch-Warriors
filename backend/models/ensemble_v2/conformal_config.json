@@ -1,0 +1,173 @@
+{
+  "version": "1.0.0",
+  "created_at_utc": "2027-01-01 08:39:58 UTC",
+  "git_commit": "1342083 (dirty)",
+  "fingerprint": "84e1fa79a9efe4eb28d3d17cb40122cb49d7bde76fd3bee2d622cec7db729e4d",
+  "weights_sha256": {
+    "convnext_tiny.pt": "4547e8364c41d1f70f58a9d4432cc09ea81cd2e88fe10ca1f3ffc39c09e8e8b5",
+    "swin_tiny.pt": "c9a6a14159b20c6ae60d87d87b93365422db0fd49ca384ec7228077ddde4e302",
+    "dinov2_small.pt": "f14e3a6df7e1faeb25cee6470f71e8309b0bc84b0e2573a0fa4322af36172273"
+  },
+  "splits_sha256": "3c3a8aa98e8f478439013320d4f1cdc5ba5d6d47c9eb236e40d3f1e91e937cf4",
+  "calibration_sha256": "a66e997878a10f486afb40484d84942ea3144648447fb7ae79a6889c32427535",
+  "tta_views": 5,
+  "classes": [
+    "Adenocarcinoma",
+    "Large Cell Carcinoma",
+    "Normal (Healthy Lung)",
+    "Squamous Cell Carcinoma"
+  ],
+  "selected_name": "lac_cw_marginal_90",
+  "selection_rationale": "Excluded 8 trivial/noisy candidate(s) (avg_size >= 3.0 or det_unsure >= 0.35). None of the 7 usable candidates met every class target minus 0.02 slack across 200 VAL splits (tiny Large Cell n=8 / 4 groups and Squamous n=7 / 4 groups); chose highest worst-class gap 'lac_cw_marginal_90' (worst_gap=-0.336, avg_size=1.366, group_cov=0.947, marginal_cov=0.962).",
+  "method": "lac",
+  "mode": "cluster_weighted_marginal",
+  "raps_lam": 0.05,
+  "raps_k_reg": 1,
+  "small_class_fallback": "include_class",
+  "level": 0.9,
+  "coverage_target": 0.9,
+  "alpha_targets_per_class": {
+    "Adenocarcinoma": 0.1,
+    "Large Cell Carcinoma": 0.1,
+    "Normal (Healthy Lung)": 0.1,
+    "Squamous Cell Carcinoma": 0.1
+  },
+  "quantiles": [
+    0.71819457,
+    0.71819457,
+    0.71819457,
+    0.71819457
+  ],
+  "pooled_quantile": 0.71819457,
+  "calibration_sizes": {
+    "total_slices": 121,
+    "total_units": 30,
+    "per_class": {
+      "Adenocarcinoma": {
+        "slices": 40,
+        "units": 13,
+        "min_n_required": 9,
+        "below_min_slices": false,
+        "below_min_units": false
+      },
+      "Large Cell Carcinoma": {
+        "slices": 8,
+        "units": 4,
+        "min_n_required": 9,
+        "below_min_slices": true,
+        "below_min_units": true
+      },
+      "Normal (Healthy Lung)": {
+        "slices": 66,
+        "units": 9,
+        "min_n_required": 9,
+        "below_min_slices": false,
+        "below_min_units": false
+      },
+      "Squamous Cell Carcinoma": {
+        "slices": 7,
+        "units": 4,
+        "min_n_required": 9,
+        "below_min_slices": true,
+        "below_min_units": true
+      }
+    },
+    "per_dataset": {
+      "chest_ct": {
+        "slices": 69,
+        "units": 24
+      },
+      "iqoth_normal_only": {
+        "slices": 52,
+        "units": 6
+      }
+    },
+    "excluded_val_iqoth_malignant": {
+      "slices": 71,
+      "units": 5
+    },
+    "excluded_val_iqoth_benign": {
+      "slices": 16,
+      "units": 2
+    }
+  },
+  "fallback_classes": [],
+  "small_sample_flag": true,
+  "experimental": true,
+  "caveats": [
+    "Test coverage (83.1%) sat slightly below the 90% goal, within the 95% test range (71.3\u201394.5%).",
+    "This is an average over many scans, not a score for this one scan.",
+    "Only tested on scans from two hospitals. New hospitals or scanners may miss more often.",
+    "Slices from the same person are linked, so the coverage goal is only approximate.",
+    "Some lung groups had very few validation scans (fewer than 10 groups or below the minimum count needed for the goal), so this list is experimental.",
+    "Some lung groups fell below their goal on unseen test scans: Large Cell, Squamous.",
+    "Benign nodules are not included in this list: all 22 unseen benign slices (3 patients) received Normal-only sets."
+  ],
+  "test_verification": {
+    "evaluated_at_utc": "2027-01-01 08:44:28 UTC",
+    "target_overall": 0.9,
+    "marginal_coverage": 0.8309,
+    "ci_low": 0.713,
+    "ci_high": 0.9441,
+    "ci_low_pct_outward": 71.3,
+    "ci_high_pct_outward": 94.5,
+    "n_test_slices": 207,
+    "n_test_units": 31,
+    "avg_set_size": 1.1594,
+    "singleton_rate": 0.8406,
+    "detection_unsure_rate": 0.0193,
+    "missed_cancer_sets_count": 0,
+    "cancer_slices_total": 216,
+    "below_target_point": true,
+    "below_target_beyond_error": false,
+    "below_target_classes": [
+      "Large Cell",
+      "Squamous"
+    ],
+    "below_target_classes_beyond_error": [
+      "Squamous"
+    ],
+    "per_class_coverage": {
+      "Adenocarcinoma": {
+        "target": 0.9,
+        "point": 0.918,
+        "ci_low_pct_outward": 85.4,
+        "ci_high_pct_outward": 100.0,
+        "n_slices": 61,
+        "n_units": 13,
+        "small_cell": false,
+        "below_target_beyond_error": false
+      },
+      "Large Cell Carcinoma": {
+        "target": 0.9,
+        "point": 0.7333,
+        "ci_low_pct_outward": 0.0,
+        "ci_high_pct_outward": 97.1,
+        "n_slices": 15,
+        "n_units": 4,
+        "small_cell": true,
+        "below_target_beyond_error": false
+      },
+      "Normal (Healthy Lung)": {
+        "target": 0.9,
+        "point": 1.0,
+        "ci_low_pct_outward": 100.0,
+        "ci_high_pct_outward": 100.0,
+        "n_slices": 88,
+        "n_units": 9,
+        "small_cell": true,
+        "below_target_beyond_error": false
+      },
+      "Squamous Cell Carcinoma": {
+        "target": 0.9,
+        "point": 0.3953,
+        "ci_low_pct_outward": 25.0,
+        "ci_high_pct_outward": 80.0,
+        "n_slices": 43,
+        "n_units": 5,
+        "small_cell": true,
+        "below_target_beyond_error": true
+      }
+    }
+  }
+}

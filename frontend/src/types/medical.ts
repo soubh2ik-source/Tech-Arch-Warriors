@@ -115,6 +115,72 @@ export interface BenignCheckPayload {
   config_version: string;
 }
 
+export type PredictionSetSummaryCode =
+  | "SINGLE_CLASS"
+  | "CANCER_TYPE_UNSURE"
+  | "DETECTION_UNSURE"
+  | "UNAVAILABLE";
+
+export interface PredictionSetMeasuredCoverage {
+  evaluated_at_utc?: string;
+  target_overall: number;
+  marginal_coverage: number;
+  ci_low: number;
+  ci_high: number;
+  ci_low_pct_outward: number;
+  ci_high_pct_outward: number;
+  n_test_slices: number;
+  n_test_units: number;
+  avg_set_size: number;
+  singleton_rate: number;
+  detection_unsure_rate: number;
+  missed_cancer_sets_count: number;
+  cancer_slices_total: number;
+  below_target_point: boolean;
+  below_target_beyond_error: boolean;
+  below_target_classes: string[];
+  below_target_classes_beyond_error: string[];
+  per_class_coverage?: Record<string, {
+    target: number;
+    point: number;
+    ci_low_pct_outward: number;
+    ci_high_pct_outward: number;
+    n_slices: number;
+    n_units: number;
+    small_cell: boolean;
+    below_target_beyond_error: boolean;
+  }>;
+}
+
+export interface PredictionSetPayload {
+  available: boolean;
+  status: "ok" | "unavailable";
+  config_version: string | null;
+  method: string | null;
+  calibration_mode: string | null;
+  level: number | null;
+  coverage_target: number | null;
+  alpha_targets_per_class?: Record<string, number>;
+  classes: DiagnosticClass[] | string[];
+  size: number;
+  raw_empty?: boolean;
+  summary_code: PredictionSetSummaryCode;
+  detection_view: "normal_only" | "cancer_only" | "both_possible" | "unavailable";
+  cancer_types_possible: string[];
+  measured_test_coverage: PredictionSetMeasuredCoverage | null;
+  calibration_sizes: {
+    total_slices: number;
+    total_units: number;
+    per_class: Record<string, { slices: number; units: number; min_n_required: number; below_min_slices: boolean; below_min_units: boolean }>;
+  } | null;
+  small_sample_flag: boolean;
+  experimental: boolean;
+  fallback_classes: Array<{ class: string; n_slices: number; n_units: number; alpha: number; fallback_used: string; reason: string }>;
+  caveats: string[];
+  fingerprint_matched: boolean;
+  reason?: string;
+}
+
 export interface PredictionResult {
   prediction: DiagnosticClass;
   confidence: number;
@@ -142,6 +208,7 @@ export interface PredictionResult {
   source?: "python_backend" | "in_browser_analytical_engine";
   confidence_triage?: ConfidenceTriagePayload;
   benign_check?: BenignCheckPayload;
+  prediction_set?: PredictionSetPayload;
 }
 
 export interface SampleScan {

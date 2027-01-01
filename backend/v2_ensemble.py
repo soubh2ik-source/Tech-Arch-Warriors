@@ -229,6 +229,8 @@ class V2EnsembleEngine:
         self.gatekeeper_threshold: float = 0.522
         self.triage_config: Optional[Dict[str, Any]] = None
         self.benign_config: Optional[Dict[str, Any]] = None
+        self.conformal_config: Optional[Dict[str, Any]] = None
+        self.conformal_fingerprint: Optional[str] = None
         self.explainer = None
         self._load_all()
 
@@ -286,6 +288,7 @@ class V2EnsembleEngine:
 
         self.reload_triage_config()
         self.reload_benign_config()
+        self.reload_conformal_config()
 
         if "convnext_tiny" in self.models:
             try:
@@ -327,6 +330,31 @@ class V2EnsembleEngine:
         mode = resolve_benign_mode(self.benign_config)
         print(f"[V2 Benign] Loaded config={cfg_path.name if self.benign_config else 'missing'} -> mode='{mode}'.")
         return self.benign_config
+
+    def reload_conformal_config(self, path: Optional[Path] = None) -> Optional[Dict[str, Any]]:
+        try:
+            from backend.conformal.config import compute_model_fingerprint, load_conformal_config
+        except ImportError:
+            from conformal.config import compute_model_fingerprint, load_conformal_config
+        cfg_path = Path(path) if path is not None else (self.models_dir / "conformal_config.json")
+        self.conformal_config = load_conformal_config(cfg_path)
+        self.conformal_fingerprint = compute_model_fingerprint(
+            models_dir=self.models_dir,
+            tta_views=self.tta_views,
+            calibration=self.calibration,
+            triage_config=self.triage_config,
+            classes=CLASSES,
+        )
+        if self.conformal_config is None:
+            print(f"[V2 Conformal] Note: conformal config not found at {cfg_path.name}; prediction_set will report 'unavailable'.")
+        elif str(self.conformal_config.get("fingerprint")) != str(self.conformal_fingerprint):
+            print("[V2 Conformal] WARNING: fingerprint mismatch! prediction_set will report 'unavailable'.")
+        else:
+            print(
+                f"[V2 Conformal] Loaded conformal_config v{self.conformal_config.get('version', 'unknown')} "
+                f"({self.conformal_config.get('selected_name', self.conformal_config.get('method'))}, fingerprint matched)."
+            )
+        return self.conformal_config
 
     @torch.inference_mode()
     def check_ood_dinov2(self, image_bytes: bytes) -> Tuple[bool, Dict[str, Any]]:

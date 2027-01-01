@@ -161,4 +161,10 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     plain: "A medical test where a doctor checks a tiny sample of tissue under a microscope to confirm cancer.",
     where: "Cancer guide and report notes",
   },
+  prediction_set: {
+    key: "prediction_set",
+    term: "Possible results list (prediction set)",
+    plain: "A short list of lung groups that could still match this scan. More than one item means the tool could not narrow it down to one choice.",
+    where: "Results card, test results, and summary report",
+  },
 };

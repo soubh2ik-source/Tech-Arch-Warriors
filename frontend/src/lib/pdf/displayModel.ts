@@ -8,6 +8,7 @@ import type {
   DisplayBenignSummary,
   DisplayConfidenceSummary,
   DisplayHeatmapSummary,
+  DisplayPredictionSetSummary,
   DisplayProbabilityRow,
   ReportDisplayModel,
 } from "./types";
@@ -130,12 +131,43 @@ export function getReportDisplayModel(params: {
     };
   }
 
+  let predictionSet: DisplayPredictionSetSummary | null = null;
+  const ps = result.prediction_set;
+  if (
+    ps &&
+    ps.available &&
+    ps.status !== "unavailable" &&
+    ps.summary_code !== "UNAVAILABLE" &&
+    Array.isArray(ps.classes) &&
+    ps.classes.length > 0
+  ) {
+    const mc = ps.measured_test_coverage;
+    const goalPct = mc
+      ? (mc.target_overall * 100).toFixed(0)
+      : ps.level !== null
+        ? (ps.level * 100).toFixed(0)
+        : "90";
+    predictionSet = {
+      summaryCode: ps.summary_code,
+      classes: ps.classes.map((c) => CLASS_SHORT_LABELS[c] ?? c),
+      smallSampleFlag: Boolean(ps.small_sample_flag),
+      measuredPctText: mc ? `${(mc.marginal_coverage * 100).toFixed(1)}` : null,
+      goalPctText: goalPct,
+      belowTargetBeyondError: Boolean(mc?.below_target_beyond_error),
+      belowTargetClassesBeyondError: mc?.below_target_classes_beyond_error || [],
+      rangeText: mc
+        ? `${mc.ci_low_pct_outward.toFixed(1)}% to ${mc.ci_high_pct_outward.toFixed(1)}%`
+        : null,
+    };
+  }
+
   return {
     prediction: result.prediction,
     isMalignant,
     topScorePercentText,
     probabilities,
     confidence,
+    predictionSet,
     benign,
     heatmap,
     scanCheckPassed,

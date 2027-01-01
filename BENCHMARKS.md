@@ -111,3 +111,17 @@ Evaluated without retraining or modifying weights (`40/40/20` ensemble weights, 
   - Other-domain `chest_ct` → Benign: `0/69` (`0.0%`) / `0/133` (`0.0%`)
 - **Main 4-class pipeline on held-out benign `TEST` slices:** **`Normal (Healthy Lung): 22/22`** (`0` called Adenocarcinoma or any malignant class `>= 80%`).
 - **4-part evidence gate outcome:** **FAILED** on `test_benign_ovr_auc >= 0.75` (`test = 0.4838`). **`auto` mode resolved to `off`** (panel hidden, API omits `benign_check`). Full analysis: [`docs/benign_check.md`](docs/benign_check.md).
+
+
+---
+
+## Reliability of the list (Conformal Prediction Sets — `v1.0.0`, Experimental)
+
+*Existing benchmark numbers above are unchanged. Figures below come from `reports/conformal.json` (`lac_cw_marginal_90`, calibrated strictly on `VAL` — 121 slices / 30 units — and checked once on held-out `TEST` — 207 4-class slices / 31 units, plus 97 IQ-OTH Malignant detection-only slices / 5 patients).*
+
+- **Trade-off vs single guess:** Single top-1 accuracy was **76.3%** on combined 4-class unseen scans (**63.2%** on `chest_ct`). At the **90%** goal, the prediction list averaged **1.16 groups** (`84.1%` singletons, `15.9%` 2-group lists, `0` raw empty sets) and contained the true class **83.1%** of the time (**95% cluster CI: 71.0–94.5%** — 6.9 pp below goal).
+- **Per-class `TEST` coverage:** Adenocarcinoma **91.8%** (`85.4–100.0%`, 61/13); Large Cell **73.3%** (`0.0–97.1%`, 15/4, *small*); Normal **100.0%** (`100.0–100.0%*`, 88/9, *small, degenerate bootstrap*); **Squamous 39.5% (`25.0–80.0%`, 43/5, *small — below 90% goal beyond 95% CI*)**.
+- **Detection-level `TEST` coverage (`304` slices, `36` units):** **100.00%** (`0/216` missed-cancer sets; `0/97` on IQ-OTH Malignant).
+- **Benign exclusion (descriptive only):** All **22/22** unseen `IQ-OTH Benign` slices (3 patients) received `Normal only` sets (`size = 1.0`). Benign nodules are excluded from calibration and guarantees.
+- **Shift stress test (`48` `TEST` scans):** Drops under dimming (`62.5%`), JPEG (`68.8–70.8%`), and collapses completely under Gaussian noise (`noise_15` / `noise_30`: **25.0% coverage, 100.0% missed-cancer sets**).
+- Full details: [`docs/conformal_prediction.md`](docs/conformal_prediction.md) and [`docs/DECISIONS_conformal.md`](docs/DECISIONS_conformal.md).
